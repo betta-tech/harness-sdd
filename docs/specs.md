@@ -128,14 +128,13 @@ Contiene solo el objeto de la feature:
 | `title`       | string     | Título corto legible.                                             |
 | `description` | string     | Qué hace la feature.                                              |
 | `status`      | string     | Uno de los estados válidos.                                       |
-| `scope`       | string     | Dónde se genera el desarrollo: `harness` o `app` (ver «Scope de una feature»). Obligatorio en toda feature nueva: lo escribe `scripts/issue_import.mjs` al importar el issue, el leader en una feature de remediación (`app`) y quien da de alta una feature a mano. Las features anteriores a este campo pueden no tenerlo (no se migran). |
+| `scope`       | string     | Dónde se genera el desarrollo: `harness` o `app` (ver «Scope de una feature»). Obligatorio en toda feature: lo escribe `scripts/issue_import.mjs` al importar el issue, el leader en una feature de remediación (`app`) y quien da de alta una feature a mano. |
 | `acceptance`  | string[]   | Criterios de aceptación originales y, si se incorporó una remediación, los criterios de remediación que añade el leader (`docs/protocol.md`, «Remediación de vulnerabilidades»); el `spec_author` los traduce a `R<n>`. |
 | `issue`       | int (opcional) | Número del issue de GitHub de origen (entero positivo, no booleano). Lo escribe `scripts/issue_import.mjs`; `init.sh` lo valida y el leader añade `Closes #<issue>` al commit/PR que cierra la feature. |
 
-Esos son todos los campos vigentes; `issue` es opcional y `scope` es obligatorio en
-las features nuevas. `init.sh` falla si aparece un campo que no está en esta tabla o
-si `scope` tiene un valor distinto de `harness` o `app`; no falla si una feature no
-tiene `scope` (las anteriores a este campo).
+Esos son todos los campos vigentes; `issue` es opcional y `scope`, obligatorio.
+`init.sh` falla si aparece un campo que no está en esta tabla, si falta `scope` o si
+tiene un valor distinto de `harness` o `app`.
 
 No hay un campo de id: el `<id>` de una feature es el `<prefijo>` de su `name`
 (número del issue de GitHub o timestamp `yyyyMMddHHmm`). No es un contador, así
@@ -533,18 +532,32 @@ feature y, con ello, qué evidencia lleva cada `R<n>`:
   que el leader le pasa en `--scope` («Scope de un issue importado»); el leader al
   dar de alta una feature de remediación (`app`); quien da de alta una feature a
   mano.
-- **Features sin `scope`.** Las anteriores a este campo no se migran: `init` no
-  exige el campo. Antes de lanzar al `spec_author` o al `implementer` para una feature
-  sin `scope`, el leader pregunta al humano «¿harness o app?», registra la
-  respuesta como intervención `decisión` y escribe el campo.
+- **Qué modifica cada scope.** En la rama de una feature, el guard, el pre-commit y
+  la CI solo admiten cambios dentro del ámbito de su `scope` (regla de scope,
+  `docs/enforcement.md`, «Regla de scope»): una feature `harness` no modifica las
+  entradas de `dev_dirs`, salvo sus `docs/` y, con un criterio de remediación, la
+  entrada que remedia; una feature `app` solo modifica las entradas de `dev_dirs`, su
+  carpeta `specs/<name>/`, `progress/human_actions/<name>/` y los archivos de su
+  `## Documentación que se corrige`.
+- **Obligatorio.** Toda feature tiene `scope`: `init` falla si falta o si no es
+  `harness` ni `app`. Las features anteriores a este campo se migraron con
+  `scope: "harness"` en la feature
+  `29-separar-features-del-harness-y-de-la-app-con-un-scope`. Si a una feature le
+  falta (p. ej. una dada de alta a mano sin él), el leader para y pregunta al humano
+  «¿harness o app?», registra la respuesta como intervención `decisión` en el
+  `history.md` de esa feature, escribe el campo en su `feature.json` y la feature
+  sigue con ese `scope` (`.claude/agents/leader.md`, «¿Harness o app?»).
 - **Una feature `app` y la documentación.** Puede modificar archivos de
   arquitectura o de documentación (p. ej. `docs/architecture.md`,
   `docs/conventions.md` o los de `<entrada de dev_dirs>docs/`) cuando sus cambios
   internos contradigan lo que dicen, siempre con la aceptación del humano:
   - El `spec_author` detalla cada corrección en la sección
-    `## Documentación que se corrige` de `design.md` (archivo, sección, texto
-    actual, texto nuevo y `R<n>` que la origina). El humano la acepta al aprobar
-    el spec.
+    `## Documentación que se corrige` de `design.md`, en una tabla con las columnas
+    `Archivo`, `Sección`, `Texto actual`, `Texto nuevo` y `R<n>` (el que la
+    origina). `Archivo` lleva la ruta desde la raíz entre comillas invertidas (p. ej.
+    `` `docs/architecture.md` ``): esa columna es la lista de archivos que la regla de
+    scope admite fuera de las entradas de `dev_dirs`. El humano acepta las
+    correcciones al aprobar el spec.
   - No son `R<n>` propios: la task que las aplica cita el `R<n>` que las origina y
     el `reviewer` las comprueba por inspección contra esa sección.
   - Si la contradicción aparece al implementar, el `implementer` no la corrige:

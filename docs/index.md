@@ -96,6 +96,7 @@ repositorio. Este índice no es el de la base de conocimiento: ese es
 |---------|-------------|-----------------|
 | `acción humana` | Operación que el guard bloquea al `implementer` y que ejecuta el humano con un script de `progress/human_actions/`. | [docs/enforcement.md](enforcement.md), «Acciones bloqueadas: las ejecuta el humano» |
 | `agent_write_paths` | Mapa de `harness.json` con los archivos que puede escribir cada agente. | [docs/enforcement.md](enforcement.md), «Qué escribe cada agente (`agent_write_paths`)» |
+| `cambio de solo scope` | Cambio de un `feature.json` que solo le añade `scope`; no cuenta como carpeta de `specs/` en la capa 3 (así se migró el campo). | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
 | `Capa 1` | Instrucciones (`CLAUDE.md` y `.claude/agents/`): cubren solo la intención. | [docs/enforcement.md](enforcement.md), «Las 3 capas» |
 | `Capa 2` | Hooks de Claude Code: bloquean la llamada a la herramienta antes de ejecutarse. | [docs/enforcement.md](enforcement.md), «Las 3 capas» |
 | `Capa 3` | Chequeo en git (hooks de git y CI): rechaza commits y PR fuera del flujo, vengan de donde vengan. | [docs/enforcement.md](enforcement.md), «Las 3 capas» |
@@ -111,7 +112,7 @@ repositorio. Este índice no es el de la base de conocimiento: ese es
 | `harness.yml` | Workflow de CI que ejecuta el chequeo de la capa 3 sobre el rango del PR. | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
 | `harness_gate.mjs` | Script que ejecutan los hooks de git y la CI para rechazar commits y PR fuera del flujo. | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
 | `permissions.ask` | Lista de `.claude/settings.json` por la que Claude Code pide confirmación en cada `git push` y `gh pr create`. | [docs/enforcement.md](enforcement.md), «Commits, push y PR» |
-| `pre-commit` | Hook de git que rechaza commits sobre rutas protegidas sin feature, cambios de una carpeta de `specs/` fuera de su rama y commits de merge sin revisar. | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
+| `pre-commit` | Hook de git que rechaza commits sobre rutas protegidas sin feature, cambios de una carpeta de `specs/` fuera de su rama, cambios fuera del `scope` de la feature de la rama y commits de merge sin revisar. | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
 | `pre-merge-commit` | Hook de git que rechaza el commit automático de `git merge`. | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
 | `promoción` | Copia de los archivos del draft a su destino; la ejecuta solo el humano. | [docs/enforcement.md](enforcement.md), «Draft de enforcement» |
 | `@protected` | Patrón de `agent_write_paths` que equivale a las rutas protegidas que no son de enforcement; solo para el `implementer`. | [docs/enforcement.md](enforcement.md), «Qué escribe cada agente (`agent_write_paths`)» |
@@ -119,6 +120,7 @@ repositorio. Este índice no es el de la base de conocimiento: ese es
 | `protocol.mjs` | Hook de protocolo: un agente del flujo a la vez, worktree limpio y límite de vueltas. | [docs/enforcement.md](enforcement.md), «Capa 2 — hook de protocolo `protocol.mjs`» |
 | `registro de agentes en curso` | Archivo bajo el directorio git con los agentes del flujo lanzados y no terminados; el hook de protocolo lo usa para lanzarlos de uno en uno. | [docs/enforcement.md](enforcement.md), «Registro de agentes en curso» |
 | `Regla de rama` | Regla de la capa 3: un cambio que toca una carpeta `specs/<name>/` solo se acepta en su rama `<id>_<slug>`, uno que toca varias se rechaza y uno que no toca ninguna se acepta en cualquier rama. | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
+| `Regla de scope` | Regla del guard y de la capa 3: en la rama de una feature solo se modifica lo que admite su `scope`; una `harness` no toca las entradas de `dev_dirs` (salvo sus `docs/` y la remediación) y una `app` solo esas entradas, su carpeta, sus acciones humanas y su documentación corregida. | [docs/enforcement.md](enforcement.md), «Regla de scope» y «Capa 3 — chequeo en git» |
 | `vibe coding` | Modificar código por fuera del flujo SDD; el harness lo bloquea. | [docs/enforcement.md](enforcement.md), «Bloqueo del vibe coding» |
 
 ## Comandos y skills del leader
@@ -162,7 +164,7 @@ repositorio. Este índice no es el de la base de conocimiento: ese es
 | `remediación` | Corrección de vulnerabilidades altas o críticas y retirada de excepciones; se incorpora a la feature en curso o, si no la hay, va en una feature de remediación propia. | [docs/protocol.md](protocol.md), «Remediación de vulnerabilidades» |
 | `Requisitos reemplazados` | Sección obligatoria al final de todo `requirements.md`: los `R<n>` de otras features que la feature deja de cumplir, que el humano aprueba con el spec y que `reviewer` y `merger` consultan en un merge. | [docs/specs.md](specs.md), «Requisitos reemplazados»; [docs/protocol.md](protocol.md), «Requisitos reemplazados» |
 | `ronda` | Una invocación del `reviewer` en modo merge; máximo 3 por merge. | [.claude/agents/leader.md](../.claude/agents/leader.md), «Veredicto del reviewer» |
-| `scope` | Campo de `feature.json` (`harness` o `app`) que dice dónde se genera el desarrollo y, con ello, la evidencia de sus `R<n>`; al importar sale de la línea `**Scope:**` de «Orden y dependencias» del body del issue o, si no la tiene, de `--scope` con la respuesta del humano. | [docs/specs.md](specs.md), «Scope de una feature» y «Scope de un issue importado» |
+| `scope` | Campo obligatorio de `feature.json` (`harness` o `app`) que dice dónde se genera el desarrollo, con ello la evidencia de sus `R<n>`, y lo que se puede modificar en su rama (regla de scope); al importar sale de la línea `**Scope:**` de «Orden y dependencias» del body del issue o, si no la tiene, de `--scope` con la respuesta del humano. | [docs/specs.md](specs.md), «Scope de una feature» y «Scope de un issue importado»; [docs/enforcement.md](enforcement.md), «Regla de scope» |
 | `serie` | Vueltas contadas desde el último trailer de reinicio de la feature; máximo 3. | [docs/protocol.md](protocol.md), «Vueltas implementer ↔ reviewer» |
 | `Sesión actual` | Sección de `history.md` con el estado de la sesión en curso; se vacía al cerrarla. | [docs/specs.md](specs.md), «`history.md`» |
 | `trazabilidad` | Correspondencia entre cada `R<n>` y su evidencia (test del sistema o comprobación del harness). | [docs/specs.md](specs.md), «Trazabilidad (regla dura)» |
