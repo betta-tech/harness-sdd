@@ -16,6 +16,7 @@ _—_
 ### Notas
 
 - 2026-12-26 — leader: rama create 29_separar-features-del-harness-y-de-la-app-con-un-scope (origin/main 14245ba)
+- 2026-12-26 — leader: terminó spec_author — specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_spec_author.md
 
 ### Intervenciones del humano
 
@@ -31,3 +32,9 @@ Lanzar al `spec_author`.
 - **Agente:** leader (import-issue).
 - **Cambios:** alta de la feature en `pending` importada del issue #29.
 - **Próximo:** el leader lanza el `spec_author`.
+
+### 2026-12-26 — 29-separar-features-del-harness-y-de-la-app-con-un-scope (spec)
+- **Agente:** spec_author.
+- **Cambios:** `requirements.md` (R1-R61: `scope` obligatorio, `init` sin `scope`, migración de 17 features con `scope: "harness"`, regla de scope en el guard y en `harness_gate.mjs`, cambio de solo scope, documentos, casos por `scope`; sección «Requisitos reemplazados» con 15 filas), `design.md` (estado de partida, funciones de `harness_common.mjs`, guard, gate, `init`, textos de §8, migración con la promoción en §9, verificación V1-V9, alternativas y riesgos) y `tasks.md` (T1-T17); `status` → `spec_ready`.
+- **Preguntas abiertas:** Q1-Q7 en `process_spec_author.md` (documentación corregida y acciones humanas en `app`, excepciones de `harness`, `progress/` en `app`, mecanismo y valor de la migración, etiqueta frente a línea del body, leader ante una feature sin `scope`).
+- **Próximo:** el leader presenta el spec al humano en la puerta de aprobación.
