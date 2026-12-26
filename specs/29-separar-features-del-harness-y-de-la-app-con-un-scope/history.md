@@ -21,6 +21,7 @@ _—_
 ### Intervenciones del humano
 
 - 2026-12-26 — decisión — agente: leader — el issue #29 no define scope; el humano responde `harness` (se importa con `--scope harness`)
+- 2026-12-26 — pedido de cambio — agente: leader — sobre Q7: `./init.sh` falla ante una feature sin `scope`, pero si el humano define el scope, debe anotarse en algún lado (registro) y la feature continúa con ese scope. Aprobará el spec tras el cambio si no quedan otras dudas (aún no aprueba)
 
 ### Próximo paso
 
