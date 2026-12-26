@@ -30,8 +30,16 @@
 >   commit que toca varias carpetas de `specs/`. La migración se acepta con el
 >   **cambio de solo scope** (Glosario, R35-R39) y llega con la promoción (R10, Q4).
 >
+> - **Feature sin `scope` (Q7, pedido de cambio del humano, 2026-12-26).** `init`
+>   sigue fallando sin `scope`, pero el valor que el humano define se registra en dos
+>   sitios: la intervención `decisión` en la «Sesión actual» del `history.md` de esa
+>   feature (quién lo decidió y cuándo) y la clave `scope` de su `feature.json` (el
+>   valor que leen `init`, el guard y el gate). Con `./init.sh` en verde, la feature
+>   sigue el flujo desde su `status` con ese `scope` (R14, R62-R65).
+>
 > **Numeración.** R57-R61 salen de partir R33, R39, R41, R43 y R46 (un solo `DEBE`
-> por requisito) y se listan junto a ellos.
+> por requisito) y se listan junto a ellos. R62-R65 detallan el caso de una feature
+> sin `scope` (pedido de cambio sobre Q7) y se listan tras R14.
 
 ## Cobertura de los criterios de aceptación
 
@@ -39,7 +47,7 @@
 |---|-------------------------|--------------|
 | C1 | `feature.json` tiene un campo obligatorio `scope` con valor `harness` o `app`, documentado en la tabla de campos de `docs/specs.md`. | R1, R2, R3, R4 |
 | C2 | `scripts/init.mjs` falla si una feature no tiene `scope` o tiene un valor no válido, y las features existentes se migran. | R5, R6, R7, R8, R9, R10, R11 |
-| C3 | `/import-issue` asigna `scope` (por una etiqueta del issue o preguntando al humano) y el leader deja de preguntar «¿harness o sistema?» cuando el campo existe. | R12, R13, R14, R15 |
+| C3 | `/import-issue` asigna `scope` (por una etiqueta del issue o preguntando al humano) y el leader deja de preguntar «¿harness o sistema?» cuando el campo existe. | R12, R13, R14, R15, R62, R63, R64, R65 |
 | C4 | En una feature `app` solo se pueden modificar los directorios de `dev_dirs` y su propia carpeta `specs/<name>/`; el guard y `harness_gate.mjs` lo imponen. | R19, R20, R21, R22, R23, R24, R26, R27, R28, R29, R30, R31, R32, R33, R34, R40, R41, R42, R43, R57, R59, R60 |
 | C5 | En una feature `harness` no se pueden modificar los directorios de `dev_dirs`; el guard y `harness_gate.mjs` lo imponen. | R16, R17, R18, R21, R22, R23, R25, R26, R27, R28, R29, R30, R31, R32, R33, R40, R41, R42, R43, R59, R60 |
 | C6 | Las features de remediación que da de alta el leader (feature 13, `<yyyyMMddHHmm>-remediar-vulnerabilidades`) se crean con `scope: app`, sin preguntar. | R46, R47, R61 |
@@ -124,8 +132,10 @@ obligatorio, sin la frase «las anteriores pueden no tenerlo».
 ### R4
 La viñeta «Features sin `scope`» de `docs/specs.md`, «Scope de una feature», DEBE
 sustituirse por la viñeta «Obligatorio» de `design.md` §8.1: toda feature tiene
-`scope`, `init` falla sin él y las features anteriores se migraron en esta feature
-con `scope: "harness"`.
+`scope`, `init` falla sin él, las features anteriores se migraron en esta feature
+con `scope: "harness"` y, si a una feature le falta, el leader pregunta al humano,
+registra su respuesta como intervención `decisión` en el `history.md` de esa
+feature, escribe el campo en su `feature.json` y la feature sigue con ese `scope`.
 
 ## B — `init` y migración (C2)
 
@@ -178,9 +188,39 @@ preguntar «¿harness o app?» por una feature que lo tiene (texto de `design.md
 §8.6).
 
 ### R14
-SI `./init.sh` falla porque una feature no tiene `scope` ENTONCES el bloque «¿Harness
-o app?» de `.claude/agents/leader.md` DEBE ordenar parar y reportar (Protocolo de
-arranque), sin escribir el valor sin una `decisión` del humano registrada.
+SI `./init.sh` falla con la línea `falta 'scope'` de una feature ENTONCES el bloque
+«¿Harness o app?» de `.claude/agents/leader.md` DEBE ordenar parar y reportar
+(Protocolo de arranque) y preguntar en ese mismo mensaje «¿harness o app?» por cada
+feature que nombran esas líneas, salvo por la que ya tenga en su `history.md` una
+intervención `decisión` del humano con su scope (texto de `design.md` §8.6).
+
+### R62
+CUANDO el humano responde el scope de una feature que no tiene `scope`, el bloque
+«¿Harness o app?» de `.claude/agents/leader.md` DEBE ordenar registrar la respuesta,
+antes de escribir el valor, como intervención `decisión` en la «Sesión actual» del
+`history.md` de esa feature, con el resumen
+`` `<name>` no tenía `scope` (`./init.sh` falló): el humano responde `<valor>` ``
+(texto de `design.md` §8.6).
+
+### R63
+CUANDO el `history.md` de una feature sin `scope` registra la `decisión` del humano
+sobre su scope, el bloque «¿Harness o app?» de `.claude/agents/leader.md` DEBE ordenar
+escribir en su `feature.json` solo la clave `"scope"` con ese valor, sin cambiar las
+demás claves (un cambio de solo scope).
+
+### R64
+CUANDO el leader ha escrito el `scope` de una feature que no lo tenía, el bloque
+«¿Harness o app?» de `.claude/agents/leader.md` DEBE ordenar volver a ejecutar
+`./init.sh` y, si termina con código 0, seguir el flujo de esa feature desde su
+`status` con ese `scope`, sin volver a preguntarlo ni devolverla a la fase de spec por
+ese motivo.
+
+### R65
+El bloque «¿Harness o app?» de `.claude/agents/leader.md` DEBE ordenar que la
+intervención de R62 y el `scope` de R63 lleguen al repositorio en un mismo commit de
+la rama de esa feature: el siguiente commit si es la feature de la rama actual o, si
+no, el de la nota de «Comenzar o retomar un desarrollo» de esa feature (texto de
+`design.md` §8.6).
 
 ### R15
 La búsqueda `grep -rn "harness o sistema"` sobre `AGENTS.md`, `CLAUDE.md`,
@@ -448,8 +488,8 @@ tener `"scope": "harness"`.
 | `202612100750-scope-en-la-importacion-de-user-stories` | R6 (solo «no falla si una feature no tiene `scope`») | R2, R5 | `init` falla si falta `scope` |
 | `202612100750-scope-en-la-importacion-de-user-stories` | R7 (solo «en las features nuevas») | R3 | `scope` es obligatorio en todas |
 | `26-definir-como-se-verifica-el-harness` | R45 (solo «o no tiene `scope`») | R5, R7 | `init` falla si falta `scope` |
-| `26-definir-como-se-verifica-el-harness` | R53 (solo «las features sin `scope` no se migran: el leader pregunta … y escribe el campo») | R4, R14 | Las features se migran; sin `scope`, `init` falla y el leader para y reporta |
-| `26-definir-como-se-verifica-el-harness` | R58 (solo «solo si falta, preguntar al humano …, registrar la decisión y escribir `scope`») | R13, R14 | Toda feature tiene `scope`; si falta, `init` falla y el leader para y reporta |
+| `26-definir-como-se-verifica-el-harness` | R53 (solo «las features sin `scope` no se migran») | R4, R8 | Las features se migran e `init` falla si falta `scope`; el leader sigue preguntando y escribiendo el campo cuando falta (R14, R62-R65) |
+| `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R114 (solo «antes de lanzar al `spec_author` o al `implementer` para una feature, el leader pregunte al humano» por toda feature) | R13, R14 | Toda feature tiene `scope`: el leader lo lee y solo pregunta si falta (`init` falla) o al importar un issue sin scope |
 | `28-imponer-el-nombre-de-rama-y-actualizar-la-ci-a-node-24` | R7 (solo los commits con archivos fuera del ámbito permitido de la feature de la rama) | R24, R25, R26 | La regla de scope rechaza en la rama de la feature los cambios fuera de su `scope` |
 | `28-imponer-el-nombre-de-rama-y-actualizar-la-ci-a-node-24` | R15 (solo los cambios de solo scope) | R37 | Un cambio de solo scope no cuenta como carpeta de `specs/` |
 | `28-imponer-el-nombre-de-rama-y-actualizar-la-ci-a-node-24` | R16 (solo «excepción aprobada por el humano solo por la salida de emergencia», para los cambios de solo scope) | R39 | Los cambios de solo scope se aceptan sin salida de emergencia |

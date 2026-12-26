@@ -4,11 +4,25 @@
 
 ## Archivos escritos
 
-- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/requirements.md` — R1-R61 en EARS. R57-R61 salen de partir R33, R39, R41, R43 y R46 para que cada uno tenga un solo `DEBE`. Incluye el glosario (feature de la rama, ámbito permitido, cambio de solo scope, features a migrar) y la sección «Requisitos reemplazados».
-- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/design.md` — §1 estado de partida (lo que ya hicieron las features `26` y `202612100750`: C3, C6 y C7 ya se cumplen y solo se verifican), §4-§7 funciones y cambios de `harness_common.mjs`, `guard.mjs`, `harness_gate.mjs` e `init.mjs`, con los mensajes G1-G3 y S1-S3, §8 textos exactos de los documentos y agentes, §9 migración con la promoción, §10 verificación V1-V9 (H1-H25, P1-P20, C1-C9), §11 alternativas descartadas y §12 riesgos.
-- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/tasks.md` — T1-T17. T1-T7 van al draft de enforcement, T8-T14 se escriben en su sitio, T16 es el paso de la promoción y la migración, y T17 el cierre.
-- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/feature.json` — `status` → `spec_ready`.
-- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/history.md` — entrada en la Bitácora.
+Relanzamiento por el pedido de cambio del humano sobre Q7 (2026-12-26): `./init.sh`
+sigue fallando ante una feature sin `scope`, pero el valor que decide el humano se
+anota y la feature continúa con ese `scope`.
+
+- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/requirements.md`
+  - R14 reescrito: ante `falta 'scope'`, el leader para, reporta y pregunta «¿harness o app?» por cada feature nombrada, salvo que su `history.md` ya tenga la `decisión`.
+  - R62-R65 nuevos: registrar la intervención `decisión` en el `history.md` de esa feature con un resumen fijo (R62); escribir solo la clave `scope` en su `feature.json` (R63); volver a ejecutar `./init.sh` y seguir el flujo desde su `status` con ese `scope` (R64); commitear los dos cambios juntos en la rama de esa feature (R65).
+  - R4 incluye el caso en la viñeta «Obligatorio» de `docs/specs.md`. Se añadió una nota de lectura de Q7 y la cobertura de C3 (R62-R65).
+  - «Requisitos reemplazados» ajustada (ver abajo).
+- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/design.md`
+  - D6 nueva.
+  - §8.1, viñeta «Obligatorio», nueva.
+  - §8.6: bloque de `leader.md` con cinco pasos (parar y preguntar, registrar, escribir, commitear, seguir), más «Dónde se anota y por qué en los dos sitios» y «Cómo continúa el flujo».
+  - Caso H26 (el leader escribe el `history.md` de una feature sin `scope`) y P11 ampliado (commit de `feature.json` y `history.md`).
+  - V7 con la lectura de los cinco pasos y V10 nuevo (F1-F7: `init` falla, se registra, se escribe, `init` queda en verde, el commit pasa y el guard ya aplica el `scope` decidido).
+  - Alternativas A12-A15 y riesgos actualizados.
+- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/tasks.md` — T5, T15 y T16 ampliadas para cubrir R62-R65, H26 y V10. No hay tasks nuevas porque ninguna estaba marcada.
+- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/feature.json` — `status` sigue en `spec_ready`.
+- `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/history.md` — entrada nueva en la Bitácora.
 
 ## Requisitos reemplazados
 
@@ -16,8 +30,8 @@
 - `202612100750-scope-en-la-importacion-de-user-stories` R6 (solo «no falla si una feature no tiene `scope`»)
 - `202612100750-scope-en-la-importacion-de-user-stories` R7 (solo «en las features nuevas»)
 - `26-definir-como-se-verifica-el-harness` R45 (solo «o no tiene `scope`»)
-- `26-definir-como-se-verifica-el-harness` R53 (solo «las features sin `scope` no se migran: el leader pregunta … y escribe el campo»)
-- `26-definir-como-se-verifica-el-harness` R58 (solo «solo si falta, preguntar al humano …»)
+- `26-definir-como-se-verifica-el-harness` R53 (solo «las features sin `scope` no se migran»)
+- `3-migrar-los-scripts-del-harness-de-python-a-node-js` R114 (solo «el leader pregunte al humano» por toda feature antes de lanzar al `spec_author` o al `implementer`)
 - `28-imponer-el-nombre-de-rama-y-actualizar-la-ci-a-node-24` R7 (solo los commits fuera del ámbito permitido de la feature de la rama)
 - `28-imponer-el-nombre-de-rama-y-actualizar-la-ci-a-node-24` R15 (solo los cambios de solo scope)
 - `28-imponer-el-nombre-de-rama-y-actualizar-la-ci-a-node-24` R16 (solo la salida de emergencia para los cambios de solo scope)
@@ -27,6 +41,12 @@
 - `4-agente-merger-para-resolver-conflictos-de-merge` R48 (solo los PR fuera del ámbito permitido)
 - `11-definir-permisos-modelo-y-effort-de-cada-agente` R7 (solo las escrituras fuera del ámbito permitido en la rama de una feature)
 - `202612051440-harness-guard` R2, R4 (solo las escrituras fuera del ámbito permitido en la rama de una feature)
+
+Cambios respecto de la versión anterior:
+
+- `26` R58 deja de estar reemplazado: el leader vuelve a preguntar si falta `scope` (salvo que ya conste la respuesta), registra la decisión y escribe el campo antes de lanzar al agente.
+- `26` R53 se acota a «no se migran».
+- Se añade `3` R114: ya no se cumplía desde la feature `26`, pero esa feature no lo había declarado.
 
 ## Preguntas abiertas para el humano
 
@@ -38,7 +58,7 @@
 | Q4 | Para migrar hay que tocar 17 carpetas de `specs/` desde esta rama, y la regla de rama lo rechaza. Hoy eso solo se permite con la salida de emergencia, que en la CI desactiva todo el gate del PR. ¿Uso este mecanismo? | Sí. (a) Un **cambio de solo scope** (un `feature.json` al que solo se le añade `scope`) no cuenta como carpeta en la capa 3 (R35-R39). (b) La migración la aplicas tú con el script `progress/human_actions/<name>/T14.mjs`, justo después de la línea de promoción y en la misma terminal. El leader commitea las dos cosas juntas con `Agente: humano` (`design.md` §9.2). `leader.md` no describe este paso: el leader lo toma de este spec y del informe del `implementer`. La alternativa es la salida de emergencia (A1) |
 | Q5 | ¿Con qué `scope` se migran las 17 features que no lo tienen? | `harness` en las 17. En este repositorio, `frontend/` y `backend/` solo tienen sus `docs/` y todas esas features cambiaron el harness |
 | Q6 | C3 habla de «una etiqueta del issue». En la feature `26` (Q6) decidiste que el `scope` se define en la línea `- **Scope:**` del body, no con una etiqueta de GitHub. ¿La sigo? | Sí. C3 ya se cumple y solo se verifica (R12) |
-| Q7 | Si una feature no tiene `scope` (p. ej. una rama en curso creada antes de esta feature), ¿qué hace el leader? | `./init.sh` falla. El leader para y reporta, como con cualquier otro `[FAIL]`, y solo escribe el valor con tu `decisión` registrada (R14). Ya no lo pregunta por su cuenta antes de lanzar un agente |
+| Q7 | (Actualizada con tu pedido de cambio.) Si `./init.sh` falla porque una feature no tiene `scope` y tú das el valor, ¿dónde se anota y cómo sigue la feature? | Se anota en dos sitios. El registro es la intervención `` `<name>` no tenía `scope` (`./init.sh` falló): el humano responde `<valor>` ``, de tipo `decisión`, en la «Sesión actual» del `history.md` de esa feature (R62). El valor es la clave `scope` de su `feature.json`, y es lo único que se toca de ese archivo (R63). Los dos cambios van en un mismo commit de la rama de esa feature (R65). El leader vuelve a ejecutar `./init.sh` y, en verde, la feature sigue desde su `status` con ese `scope`, sin volver a preguntarlo (R64). Si su `history.md` ya tiene tu `decisión`, no se te pregunta otra vez (R14). Si la feature ya tenía un spec escrito con otro supuesto de evidencia, no se relanza al `spec_author` por esto: lo decides tú con un pedido de cambio (`design.md` §8.6) |
 
 C8 pide comprobaciones reproducibles, no tests, así que no hay criterios que pidan tests en esta feature `harness`. No encontré ninguna contradicción con el código de `frontend/` ni de `backend/`: los dos solo contienen documentos. No propongo issues.
 

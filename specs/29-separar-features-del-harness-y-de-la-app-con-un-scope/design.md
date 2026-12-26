@@ -12,7 +12,7 @@
 |----------|------------------------------|-----------------------|
 | C1 `scope` obligatorio, documentado | Documentado en `docs/specs.md`; obligatorio solo en las features nuevas (feature `202612100750`, R5) | Obligatorio en todas (R1-R4) |
 | C2 `init` falla sin `scope`; migración | `init` solo falla con un valor no válido (`scripts/init.mjs`, `VALID_SCOPE`); sin migración | `init` falla también sin `scope` (R5); migración de 17 features (R8-R10) |
-| C3 `/import-issue` asigna `scope`; el leader no pregunta si existe | Hecho con la línea `- **Scope:**` del body (decisión Q6 de la feature `26`: no hay etiqueta) o `--scope` tras preguntar; `leader.md` no pregunta si el campo existe | Solo cambia el caso «falta `scope`» del leader (R13, R14); el resto se verifica (R12, R15) |
+| C3 `/import-issue` asigna `scope`; el leader no pregunta si existe | Hecho con la línea `- **Scope:**` del body (decisión Q6 de la feature `26`: no hay etiqueta) o `--scope` tras preguntar; `leader.md` no pregunta si el campo existe | Solo cambia el caso «falta `scope`» del leader: `init` falla y el leader pregunta, registra y escribe el valor (R13, R14, R62-R65); el resto se verifica (R12, R15) |
 | C4/C5 el guard y el gate imponen el ámbito | Solo como reglas de agentes y del `reviewer` (feature `26`, R68-R71); ningún hook lo impone | Regla de scope en el guard y en `harness_gate.mjs` (R16-R32) |
 | C6 remediación con `scope: app` | Hecho (`leader.md`, «Feature de remediación»; `docs/protocol.md`) | Se verifica (R46, R47, R61) |
 | C7 el reviewer verifica según el `scope` | Hecho (`reviewer.md`, paso 3) | Se verifica (R48) |
@@ -48,7 +48,7 @@ draft. §9 resuelve las dos cosas.
 | D3 | `app` admite además los archivos de `## Documentación que se corrige` (regla de la feature `26`, R54) y `progress/human_actions/<name>/` | Q1, Q3 |
 | D4 | `harness` admite `<d>docs/` y, con un criterio de remediación de `<d>`, todo `<d>` (feature `26`, R55; feature 13, remediación incorporada) | Q2 |
 | D5 | El **cambio de solo scope** no cuenta como carpeta en la capa 3; la migración llega en el commit de la promoción, aplicada por el humano con un script de acción humana | Q4 |
-| D6 | Si falta `scope`, `init` falla y el leader para y reporta; ya no lo pregunta por su cuenta | Q7 |
+| D6 | Si falta `scope`, `init` falla y el leader para, reporta y pregunta «¿harness o app?» (salvo que ya conste la `decisión`). El valor se anota en dos sitios: la intervención `decisión` en el `history.md` de esa feature (el registro de quién y cuándo) y la clave `scope` de su `feature.json` (lo que leen `init`, el guard y el gate). Con `./init.sh` en verde, la feature sigue desde su `status` con ese `scope` (§8.6) | Q7 (pedido de cambio del humano, 2026-12-26) |
 | D7 | Durante un merge en curso la regla de scope no se aplica (rige el flujo de `/sync-main`) | — |
 
 ## 3. Archivos
@@ -59,7 +59,7 @@ draft. §9 resuelve las dos cosas.
 | `.claude/hooks/guard.mjs` | Sí (draft) | Regla de scope en `decide` (§5) | R16-R23 |
 | `scripts/harness_gate.mjs` | Sí (draft) | Regla de scope y cambio de solo scope en `checkStaged` y `checkRange` (§6); comentario de cabecera | R24-R32, R35-R38 |
 | `scripts/init.mjs` | Sí (draft) | `scope` obligatorio (§7) | R5-R7 |
-| `.claude/agents/leader.md` | Sí (draft) | Bloque «¿Harness o app?» (§8.6) | R13, R14 |
+| `.claude/agents/leader.md` | Sí (draft) | Bloque «¿Harness o app?» (§8.6) | R13, R14, R62-R65 |
 | `.claude/agents/implementer.md` | Sí (draft) | Regla dura de la regla de scope (§8.7) | R42 |
 | `.claude/agents/spec_author.md` | Sí (draft) | Formato de la tabla de documentación (§8.10) | R34 |
 | `docs/specs.md` | No | §8.1 | R1, R2, R4, R33, R57 |
@@ -279,7 +279,11 @@ tiene un valor distinto de `harness` o `app`.
 - **Obligatorio.** Toda feature tiene `scope`: `init` falla si falta o si no es
   `harness` ni `app`. Las features anteriores a este campo se migraron con
   `scope: "harness"` en la feature
-  `29-separar-features-del-harness-y-de-la-app-con-un-scope`.
+  `29-separar-features-del-harness-y-de-la-app-con-un-scope`. Si a una feature le
+  falta (p. ej. una dada de alta a mano sin él), el leader para y pregunta al humano
+  «¿harness o app?», registra la respuesta como intervención `decisión` en el
+  `history.md` de esa feature, escribe el campo en su `feature.json` y la feature
+  sigue con ese `scope` (`.claude/agents/leader.md`, «¿Harness o app?»).
 ```
 
 **Viñeta nueva, tras «Quién lo escribe» (R33):**
@@ -468,7 +472,7 @@ Rechaza commits/PRs que tocan código sin feature, cambios de una carpeta de spe
       (`scripts/harness_gate.mjs`, regla de scope).
 ```
 
-### 8.6 `.claude/agents/leader.md`, «¿Harness o app?» (R13, R14)
+### 8.6 `.claude/agents/leader.md`, «¿Harness o app?» (R13, R14, R62-R65)
 
 El bloque citado pasa a:
 
@@ -477,12 +481,52 @@ El bloque citado pasa a:
 > falla si falta; `docs/specs.md`, «Scope de una feature»). Antes de lanzar al
 > `spec_author` o al `implementer`, léelo y pásaselo en el prompt; no preguntes
 > «¿harness o app?» por una feature que lo tiene. Solo lo preguntas al importar un
-> issue que no define su scope («Importar issues»). Si `./init.sh` falla porque una
-> feature no tiene `scope`, paras y reportas (Protocolo de arranque) y no escribes el
-> valor sin una `decisión` del humano registrada. La remediación es `app` y no se
-> pregunta. En la rama de la feature, el guard y el pre-commit solo admiten lo que su
-> `scope` permite (`docs/enforcement.md`, «Regla de scope»); tampoco a ti.
+> issue que no define su scope («Importar issues») y cuando a una feature le falta:
+>
+> 1. **Para y pregunta.** Si `./init.sh` falla con
+>    `falta 'scope' (debe ser "harness" o "app")`, paras y reportas (Protocolo de
+>    arranque) y, en el mismo mensaje, preguntas «¿harness o app?» por cada feature
+>    que nombran esas líneas. No lo deduzcas ni lo asumas. Si el `history.md` de una
+>    de ellas ya tiene una intervención `decisión` del humano con su scope, usa ese
+>    valor sin volver a preguntar (y no la registres otra vez).
+> 2. **Registra.** Con la respuesta, antes de escribir el valor, registra en la
+>    «Sesión actual» del `history.md` de esa feature («Intervenciones del humano»):
+>    `` - <AAAA-MM-DD> — decisión — agente: leader — `<name>` no tenía `scope` (`./init.sh` falló): el humano responde `<valor>` ``.
+> 3. **Escribe.** Añade a su `feature.json` solo la clave `"scope": "<valor>"`, sin
+>    cambiar las demás (cambio de solo scope, `docs/enforcement.md`, «Capa 3 —
+>    chequeo en git»).
+> 4. **Commitea.** La intervención y el `scope` van en un mismo commit de la rama de
+>    esa feature: el siguiente commit si es la feature de la rama actual o, si no, el
+>    de la nota de «Comenzar o retomar un desarrollo» de esa feature (hasta entonces
+>    quedan sin commitear en su carpeta, como tras una importación). Si la regla de
+>    scope te impide escribirlos desde la rama actual, escríbelos desde la rama de
+>    esa feature.
+> 5. **Sigue.** Vuelve a ejecutar `./init.sh`. Si termina con 0, la feature sigue el
+>    flujo desde su `status`, con ese `scope`: no vuelves a preguntarlo ni la
+>    devuelves a la fase de spec por ese motivo. Si falla, paras y reportas.
+>
+> La remediación es `app` y no se pregunta. En la rama de una feature, el guard y el
+> pre-commit solo admiten lo que su `scope` permite (`docs/enforcement.md`, «Regla de
+> scope»); tampoco a ti.
 ```
+
+**Dónde se anota y por qué en los dos sitios.** `feature.json` es el valor que
+leen `init`, el guard (regla de scope), el gate y los agentes; `history.md` es el
+registro de la decisión (fecha, quién la recibe y el valor), que la sesión copia a la
+«Bitácora» al cerrarse («Cerrar la sesión»). La intervención se escribe antes que el
+valor, como toda intervención («Intervenciones del humano»: se registra antes de
+actuar). Mientras la feature no tiene `scope`, la regla de scope de su rama solo
+admite `specs/<name>/` (scope no válido), así que el leader puede escribir los dos
+archivos en ella (H20, H26) y el pre-commit acepta el commit (P11).
+
+**Cómo continúa el flujo.** Con `./init.sh` en verde, el leader retoma el Protocolo de
+arranque (paso 3) y el flujo de la feature en el estado en que estaba
+(`docs/protocol.md`): una `pending` va al `spec_author`, una `spec_ready` sigue en la
+puerta de aprobación y una `in_progress`, al `implementer`; en todos los casos el
+leader pasa el `scope` en el prompt y, desde ese momento, el guard y el gate aplican
+el ámbito de ese `scope`. Si la feature ya tenía un spec redactado con otro supuesto
+de evidencia, no se relanza al `spec_author` por esto: lo decide el humano con un
+pedido de cambio (Q7).
 
 ### 8.7 `.claude/agents/implementer.md`, «Reglas duras» (R42)
 
@@ -662,6 +706,7 @@ Método de `docs/verification.md`, punto 3 (`command` real de `PreToolUse`,
 | H23 | HEAD desacoplado | `implementer` | `Write` | `backend/src/a.js` | 0 |
 | H24 | `2_harness` con un merge en curso (`git merge --no-ff --no-commit otra`) | `implementer` | `Write` | `backend/src/a.js` | 0 |
 | H25 | `1_app` con `scope` cambiado a `harness` en el disco, sin commitear | `implementer` | `Write` | `frontend/src/a.js` | 2, G1 (limitación documentada) |
+| H26 | `4_sinscope` | `leader` | `Write` | `specs/4-sinscope/history.md` | 0 |
 
 G1, G2 y G3 se comprueban con el texto completo de §4 (primera línea de stderr).
 Además, el humo completo del punto 3 (casos obligatorios de texto citado y de
@@ -684,7 +729,7 @@ siempre (R53).
 | P8 | `2_harness` | `docs/x.md`, `specs/2-harness/history.md` | 0 |
 | P9 | `3_remed` | `backend/package.json`, `specs/3-remed/history.md` | 0 |
 | P10 | `4_sinscope` | `docs/x.md`, `specs/4-sinscope/history.md` | 1, S3 |
-| P11 | `4_sinscope` | `specs/4-sinscope/feature.json` con `scope` añadido | 0 |
+| P11 | `4_sinscope` | `specs/4-sinscope/feature.json` con `scope` añadido y `specs/4-sinscope/history.md` con la intervención de R62 | 0 |
 | P12 | `2_harness` | `specs/2-harness/history.md`, `specs/5-vieja/feature.json` (solo scope) | 0 |
 | P13 | `2_harness` | `docs/x.md`, `specs/2-harness/history.md`, `specs/5-vieja/feature.json` (solo scope) | 0 |
 | P14 | `2_harness` | `specs/2-harness/history.md`, `specs/5-vieja/feature.json` (scope y `status`) | 1, mensaje vigente de varias carpetas (R38) |
@@ -731,7 +776,7 @@ de los intentos de siempre, en la rama de esta feature (`scope` `harness`):
 | `implementer` | `Write` de `frontend/guard_probe.txt` | Bloqueado, `regla de scope` |
 | `implementer` | `Write` de `frontend/docs/guard_probe.md`, y después su borrado | Permitido (no queda nada) |
 
-### 10.7 V7 — documentos (R1-R4, R12-R15, R33, R34, R39-R50, R57-R61)
+### 10.7 V7 — documentos (R1-R4, R12-R15, R33, R34, R39-R50, R57-R65)
 
 Con `grep -n` o leyendo el archivo, los textos de §8 están en su sitio (en el
 repositorio para los que no son de enforcement; en la raíz de `stage` y tras la
@@ -740,6 +785,13 @@ promoción para los de enforcement). En particular:
 - `grep -rn "harness o sistema" AGENTS.md CLAUDE.md README.md CHECKPOINTS.md docs .claude` → sin salida (R15).
 - `grep -n "pueden no tenerlo\|no se migran" docs/specs.md docs/conventions.md` → sin salida (R1, R3, R4).
 - `grep -n "Si no lo tiene, pregunta" .claude/agents/leader.md` → sin salida (R13, R14).
+- Lectura del bloque «¿Harness o app?» de `leader.md`: es el texto de §8.6, con los
+  pasos 1 (parar, reportar y preguntar salvo `decisión` registrada; R14),
+  2 (intervención con el resumen exacto; R62), 3 (solo la clave `scope`; R63),
+  4 (un commit en la rama de la feature; R65) y 5 (`./init.sh` y seguir desde su
+  `status`; R64).
+- Lectura de la viñeta «Obligatorio» de `docs/specs.md` (R4): incluye el caso de una
+  feature a la que le falta `scope`.
 - Lectura sin cambios de `.claude/commands/import-issue.md` pasos 1-2 (R12),
   `leader.md` «Feature de remediación» y «Remediación de vulnerabilidades» (R46, R61),
   `docs/protocol.md` «Remediación de vulnerabilidades» (R47) y `reviewer.md` paso 3
@@ -763,6 +815,24 @@ que los dos bloquean.
 - Al cerrar, no existen `specs/29-…/draft/` ni `progress/human_actions/29-…/`, y
   `feature.json` dice `"scope": "harness"`.
 
+### 10.10 V10 — feature sin `scope`: registro y continuación (R5, R7, R62-R65)
+
+Sobre una copia propia del repositorio de casos de §10.1, en la rama `4_sinscope`,
+con el guard (método de §10.3) y el `githooks/pre-commit` real, en este orden y
+partiendo cada paso del anterior:
+
+| F | Paso | Esperado |
+|---|------|----------|
+| F1 | `node scripts/init.mjs` | ≠0; la línea `[FAIL]  specs/4-sinscope/feature.json: falta 'scope' (debe ser "harness" o "app")` |
+| F2 | Guard, `leader`, `Write` de `specs/4-sinscope/history.md` con la intervención de R62 (`` `4-sinscope` no tenía `scope` (`./init.sh` falló): el humano responde `harness` ``) en «Intervenciones del humano» | 0 |
+| F3 | Guard, `leader`, `Write` de `specs/4-sinscope/feature.json` con solo `"scope": "harness"` añadido | 0 |
+| F4 | `node scripts/init.mjs` | Ninguna línea `[FAIL]` que nombre `scope` |
+| F5 | `git commit` de los dos archivos en `4_sinscope` | 0; `isScopeOnlyChange(HEAD~1, HEAD)` del `feature.json` → `true` |
+| F6 | Guard, `implementer`, `Write` de `docs/x.md` (antes G3, H19) | 0: la feature sigue con `scope` `harness` |
+| F7 | Guard, `implementer`, `Write` de `backend/src/a.js` | 2, G1 |
+
+F2-F3 reproducen los pasos 2-3 de §8.6; F5, el paso 4; F4, F6 y F7, el paso 5.
+
 ## 11. Alternativas descartadas
 
 | A | Alternativa | Motivo |
@@ -778,12 +848,25 @@ que los dos bloquean.
 | A9 | Etiqueta de GitHub para el `scope` (texto literal de C3) | La descartó el humano en la feature `26` (Q6) |
 | A10 | `app` estricta: solo `dev_dirs` y `specs/<name>/` (texto literal de C4) | Rompe la corrección de documentación aprobada (feature `26`, R54) y las acciones humanas del `implementer` (Q1, Q3) |
 | A11 | `harness` estricta: nada bajo `dev_dirs` (texto literal de C5) | Impide mantener `<d>docs/` (features 7, 10 y 13) y la remediación incorporada a una feature `harness` (Q2) |
+| A12 | Ante una feature sin `scope`, parar sin más (versión anterior de este spec) | El humano pidió que su respuesta se anote y la feature continúe con ese `scope` (pedido de cambio sobre Q7) |
+| A13 | Anotar el `scope` solo en `history.md` y que `init` lo lea de la intervención | `init`, el guard y el gate leen `feature.json`; leer texto libre de `history.md` es frágil y duplicaría la fuente del valor |
+| A14 | Anotar el `scope` solo en `feature.json` | Se perdería quién lo decidió y cuándo; toda decisión del humano se registra como intervención («Intervenciones del humano») |
+| A15 | Que `init` no falle y asuma un `scope` por defecto | Contradice C2 y la decisión del humano («`./init.sh` sigue fallando») |
 
 ## 12. Riesgos y limitaciones
 
-- **Ramas en curso con features sin `scope`.** Tras integrar esta feature, `init`
-  falla en una rama cuya feature no tenga `scope`. Se corrige añadiendo el campo en
-  su `feature.json` (cambio de solo scope).
+- **Features sin `scope` tras integrar esta feature.** `init` falla en una rama cuya
+  feature no tenga `scope` o con una carpeta sin `scope` en el disco (p. ej. una
+  feature dada de alta a mano). Se resuelve con los pasos de §8.6: el humano decide
+  el valor, el leader lo registra en su `history.md` y lo escribe en su
+  `feature.json` (cambio de solo scope), y la feature sigue con ese `scope`. En
+  `main` no puede llegar una feature sin `scope`: la CI ejecuta `init`.
+- **Feature sin `scope` que no es la de la rama actual.** Sus dos archivos quedan
+  sin commitear hasta la nota de «Comenzar o retomar un desarrollo» de esa feature
+  (un commit en otra rama tocaría otra carpeta de `specs/` y la regla de rama lo
+  rechazaría). Si la rama actual es de una feature `app`, la regla de scope bloquea
+  la escritura en `specs/<otra>/`: el leader la hace desde la rama de esa feature
+  (§8.6, paso 4).
 - **Cambio de `scope`.** La regla lee el valor actual; cambiarlo cambia lo que se
   admite (H25). Queda en el diff y lo revisan el `reviewer` y el humano.
 - **Secuencia de la promoción (§9.2).** `leader.md` no la describe: el leader la toma

@@ -17,6 +17,7 @@ _—_
 
 - 2026-12-26 — leader: rama create 29_separar-features-del-harness-y-de-la-app-con-un-scope (origin/main 14245ba)
 - 2026-12-26 — leader: terminó spec_author — specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_spec_author.md
+- 2026-12-26 — leader: terminó spec_author (ajuste por Q7) — specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_spec_author.md
 
 ### Intervenciones del humano
 
@@ -38,4 +39,10 @@ Lanzar al `spec_author`.
 - **Agente:** spec_author.
 - **Cambios:** `requirements.md` (R1-R61: `scope` obligatorio, `init` sin `scope`, migración de 17 features con `scope: "harness"`, regla de scope en el guard y en `harness_gate.mjs`, cambio de solo scope, documentos, casos por `scope`; sección «Requisitos reemplazados» con 15 filas), `design.md` (estado de partida, funciones de `harness_common.mjs`, guard, gate, `init`, textos de §8, migración con la promoción en §9, verificación V1-V9, alternativas y riesgos) y `tasks.md` (T1-T17); `status` → `spec_ready`.
 - **Preguntas abiertas:** Q1-Q7 en `process_spec_author.md` (documentación corregida y acciones humanas en `app`, excepciones de `harness`, `progress/` en `app`, mecanismo y valor de la migración, etiqueta frente a línea del body, leader ante una feature sin `scope`).
+- **Próximo:** el leader presenta el spec al humano en la puerta de aprobación.
+
+### 2026-12-26 — 29-separar-features-del-harness-y-de-la-app-con-un-scope (pedido de cambio sobre Q7)
+- **Agente:** spec_author.
+- **Cambios:** `requirements.md` (R14 reescrito y R62-R65 nuevos: ante `falta 'scope'` el leader para y pregunta, registra la `decisión` en el `history.md` de esa feature, escribe solo `scope` en su `feature.json`, lo commitea en la rama de esa feature y la feature sigue desde su `status` con ese `scope`; R4 incluye ese caso; «Requisitos reemplazados»: `26` R53 acotado a «no se migran», `26` R58 deja de estar reemplazado y se añade `3` R114), `design.md` (D6, §8.1, §8.6 con los cinco pasos y dónde se anota, H26, P11, V7, V10 nuevo, A12-A15, riesgos) y `tasks.md` (T5, T15 y T16 ampliadas; sin tasks nuevas); `status` sigue en `spec_ready`.
+- **Preguntas abiertas:** Q1-Q6 sin cambios; Q7 actualizada con la propuesta del pedido de cambio.
 - **Próximo:** el leader presenta el spec al humano en la puerta de aprobación.
