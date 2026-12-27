@@ -21,6 +21,8 @@ _—_
 ### Intervenciones del humano
 
 - 2026-12-27 — decisión — agente: leader — comenzar el desarrollo del issue 33 con scope harness
+- 2026-12-27 — pedido de cambio — agente: leader — cambios al spec: Q2 entra en esta feature (Copy-Item/cp/copy de PowerShell desde ruta protegida hacia fuera del repo se permite; hacia ruta protegida y Move-Item desde ruta protegida se siguen bloqueando); Q4 aceptada; Q1 y Q3 aceptadas con la propuesta por defecto; Q5 aceptada: crear el issue «Reconocer en el guard las rutas de Git Bash del propio repositorio»
+- 2026-12-27 — aclaración — agente: leader — el humano dice «si no hay más dudas, queda aprobado el spec» tras pedir los cambios; se interpreta como aprobación condicionada a que los cambios pedidos queden incorporados: el leader presentará el spec revisado y pedirá confirmar antes de pasar a in_progress
 
 ### Próximo paso
 
