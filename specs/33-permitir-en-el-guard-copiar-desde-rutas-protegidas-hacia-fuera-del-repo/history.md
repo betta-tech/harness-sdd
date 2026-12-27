@@ -16,6 +16,7 @@ _—_
 ### Notas
 
 - 2026-12-27 — leader: create 33_permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo; origin/main 14245ba
+- 2026-12-27 — leader: terminó spec_author (revisión por pedido de cambio) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 - 2026-12-27 — leader: terminó spec_author — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 
 ### Intervenciones del humano
@@ -39,3 +40,8 @@ _—_
 - **Agente:** spec_author.
 - **Cambios:** reproducción del bloqueo (un `cp -r scripts harness.json` a la carpeta temporal de la sesión, bloqueado, y 16 casos con el `command` real del hook, `design.md` §1); `requirements.md` (R1-R27), `design.md` y `tasks.md` (T1-T8); `status` a `spec_ready`. Reemplaza parcialmente la feature 3 R96.
 - **Próximo:** el leader pide al humano la aprobación del spec y las respuestas a Q1-Q3 de `process_spec_author.md`.
+
+### 2026-12-27 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (spec, pedido de cambio)
+- **Agente:** spec_author.
+- **Cambios:** incorporado el pedido de cambio del humano. Q2: la copia con `PowerShell` (`Copy-Item`/`cp`/`copy`/`cpi`) desde una ruta protegida hacia fuera del repositorio entra en la feature: R12 reescrito (se permite) y R28-R38 nuevos (regla de la copia analizable de PowerShell, lista de escritura de `Copy-Item` solo con el destino, copia hacia ruta protegida y `Move-Item` bloqueados, documentación). Q4 aceptada (§8.3); Q1 y Q3 con su propuesta por defecto; Q5 fuera de la feature. Medidos con el `command` real del hook P17-P23 y las filas de `PowerShell` del corpus (K19-K34, B36-B67). `tasks.md`: T1-T8 actualizadas, T9 y T10 nuevas. Reemplaza además, en parte, la feature 3 R12 y R67. `status` sigue en `spec_ready`.
+- **Próximo:** el leader presenta el spec revisado al humano y le pide confirmar la aprobación y responder Q6-Q7 de `process_spec_author.md`.
