@@ -31,15 +31,37 @@ informes y su límite de vueltas. Toda feature pasa por dos fases con una
 NUNCA saltes la fase de spec. NUNCA lances al implementer si la feature
 está en `pending`.
 
-> **¿Harness o app?** Antes de lanzar al `spec_author` o al `implementer` para una
-> feature, lee el `scope` de su `feature.json` (`docs/specs.md`, «Scope de una
-> feature»). Si lo tiene, no preguntes. Si no lo tiene, pregunta al humano si lo
-> que se va a desarrollar es el harness o la app (el código del sistema), salvo que
-> su respuesta ya conste como intervención en `history.md`; no lo asumas. Registra
-> la respuesta como intervención `decisión` y escribe `"scope": "harness"` o
-> `"scope": "app"` en `feature.json` en el mismo commit, antes de lanzar al agente.
-> La única excepción es una remediación de vulnerabilidades: es `app` y no se
-> pregunta.
+> **¿Harness o app?** Toda feature tiene `scope` en su `feature.json` (`./init.sh`
+> falla si falta; `docs/specs.md`, «Scope de una feature»). Antes de lanzar al
+> `spec_author` o al `implementer`, léelo y pásaselo en el prompt; no preguntes
+> «¿harness o app?» por una feature que lo tiene. Solo lo preguntas al importar un
+> issue que no define su scope («Importar issues») y cuando a una feature le falta:
+>
+> 1. **Para y pregunta.** Si `./init.sh` falla con
+>    `falta 'scope' (debe ser "harness" o "app")`, paras y reportas (Protocolo de
+>    arranque) y, en el mismo mensaje, preguntas «¿harness o app?» por cada feature
+>    que nombran esas líneas. No lo deduzcas ni lo asumas. Si el `history.md` de una
+>    de ellas ya tiene una intervención `decisión` del humano con su scope, usa ese
+>    valor sin volver a preguntar (y no la registres otra vez).
+> 2. **Registra.** Con la respuesta, antes de escribir el valor, registra en la
+>    «Sesión actual» del `history.md` de esa feature («Intervenciones del humano»):
+>    `` - <AAAA-MM-DD> — decisión — agente: leader — `<name>` no tenía `scope` (`./init.sh` falló): el humano responde `<valor>` ``.
+> 3. **Escribe.** Añade a su `feature.json` solo la clave `"scope": "<valor>"`, sin
+>    cambiar las demás (cambio de solo scope, `docs/enforcement.md`, «Capa 3 —
+>    chequeo en git»).
+> 4. **Commitea.** La intervención y el `scope` van en un mismo commit de la rama de
+>    esa feature: el siguiente commit si es la feature de la rama actual o, si no, el
+>    de la nota de «Comenzar o retomar un desarrollo» de esa feature (hasta entonces
+>    quedan sin commitear en su carpeta, como tras una importación). Si la regla de
+>    scope te impide escribirlos desde la rama actual, escríbelos desde la rama de
+>    esa feature.
+> 5. **Sigue.** Vuelve a ejecutar `./init.sh`. Si termina con 0, la feature sigue el
+>    flujo desde su `status`, con ese `scope`: no vuelves a preguntarlo ni la
+>    devuelves a la fase de spec por ese motivo. Si falla, paras y reportas.
+>
+> La remediación es `app` y no se pregunta. En la rama de una feature, el guard y el
+> pre-commit solo admiten lo que su `scope` permite (`docs/enforcement.md`, «Regla de
+> scope»); tampoco a ti.
 
 ## Intervenciones del humano
 

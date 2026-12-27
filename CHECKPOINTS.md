@@ -24,8 +24,9 @@
 - [ ] Ningún cambio de la rama toca archivos de otra feature (solo
       `specs/<name>/` de la feature trabajada y las rutas protegidas que pide su spec).
       Excepción: los cambios traídos por un commit de merge de `origin/main`, las
-      resoluciones registradas en `process_merger.md` y las correcciones registradas
-      en `process_implementer_merge.md`.
+      resoluciones registradas en `process_merger.md`, las correcciones registradas
+      en `process_implementer_merge.md` y los cambios de solo scope de un
+      `feature.json`.
 - [ ] Fuera de un merge en curso, el worktree está limpio (`git status --porcelain` vacío) al cerrar la sesión.
 
 ## C3 — El código respeta la arquitectura
@@ -78,6 +79,8 @@
       `progress/history/_bootstrap.md`.
 - [ ] Todo commit que toca rutas protegidas incluye una feature
       `specs/<name>/` (`scripts/harness_gate.mjs`).
+- [ ] Todo commit en la rama de una feature respeta su `scope`
+      (`scripts/harness_gate.mjs`, regla de scope).
 
 ---
 
