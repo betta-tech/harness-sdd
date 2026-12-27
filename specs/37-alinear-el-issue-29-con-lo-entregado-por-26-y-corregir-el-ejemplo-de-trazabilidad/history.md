@@ -21,6 +21,7 @@ _—_
 - 2026-12-27 — leader: creado el issue #49 (importador debe ignorar PRs en «Depende de»), pedido por el humano.
 - 2026-12-27 — leader: terminó spec_author — specs/37-alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad/process_spec_author.md
 - 2026-12-27 — leader: terminó spec_author (pedido de cambio) — specs/37-alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad/process_spec_author.md
+- 2026-12-27 — leader: inicio de la implementación, rama `resume`, origin/main `6ef561c`; status → `in_progress`, vuelta 1/3.
 
 ### Intervenciones del humano
 
@@ -31,6 +32,7 @@ _—_
 - 2026-12-27 — aclaración — agente: leader — Q2: mantener la excepción de `docs/` y remediación en el criterio `harness`.
 - 2026-12-27 — aclaración — agente: leader — Q3: no se modifica el issue #29; solo se trabaja lo que dice el #37.
 - 2026-12-27 — pedido de cambio — agente: leader — cambios al spec: no reescribir el body del #29 (quitar C1/C2, R1-R10 y la edición en GitHub); conservar solo el ejemplo de trazabilidad (C3-C5) y el cierre.
+- 2026-12-27 — aprobación — agente: leader — aprueba el spec (Q1: dejar C1 y C2 en el `acceptance` sin editar el #37).
 
 ### Próximo paso
 
