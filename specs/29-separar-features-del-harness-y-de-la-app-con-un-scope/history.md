@@ -6,7 +6,7 @@
 
 ## Sesión actual
 
-- **Agente:** implementer
+- **Agente:** leader
 - **Inicio:** 2026-12-26
 
 ### Plan
@@ -19,6 +19,7 @@ Las tasks T1..T17 de specs/29-separar-features-del-harness-y-de-la-app-con-un-sc
 - 2026-12-26 — leader: terminó spec_author — specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_spec_author.md
 - 2026-12-26 — leader: terminó spec_author (ajuste por Q7) — specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_spec_author.md
 - 2026-12-26 — leader: terminó implementer (vuelta 1/3) — specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_implementer.md
+- 2026-12-27 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_reviewer.md
 - 2026-12-26 — implementer (vuelta 1/3): T1-T7 escritas solo en el draft (7 destinos pendientes de promoción), T8-T13 en su sitio, T14 = script de migración `progress/human_actions/29-separar-features-del-harness-y-de-la-app-con-un-scope/T14.mjs` (hash 495795c8a56d3394b8c4de117d89a321be7940bb; prueba sin argumentos: 17 `[DRY]`, código 0; NO ejecutado con `--apply`; se ejecuta con la promoción, design.md §9.2). T15: verificación en una raíz de `stage` con la migración aplicada por el arnés (I1-I3, H1-H26, P1-P20, C1-C9, F1-F7, humo completo, comparación diferencial y documentos: todo en verde). `./init.sh` en verde en el repositorio. Pendiente tras la promoción: R10, R11, R52, R54, R55, R56 (T16-T17).
 
 ### Intervenciones del humano
@@ -30,7 +31,7 @@ Las tasks T1..T17 de specs/29-separar-features-del-harness-y-de-la-app-con-un-sc
 
 ### Próximo paso
 
-Lanzar al `spec_author`.
+Vuelta 2/3: registrar los códigos de salida de la ejecución humana (R10), hacer la prueba de guards con agentes reales (V6, R54) y relanzar al reviewer.
 
 ## Bitácora
 
