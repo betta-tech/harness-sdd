@@ -16,6 +16,7 @@ _—_
 ### Notas
 
 - 2026-12-27 — leader: create 33_permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo; origin/main 14245ba
+- 2026-12-27 — leader: terminó spec_author — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 
 ### Intervenciones del humano
 
@@ -31,3 +32,8 @@ _—_
 - **Agente:** leader (import-issue).
 - **Cambios:** alta de la feature en `pending` importada del issue #33.
 - **Próximo:** el leader lanza el `spec_author`.
+
+### 2026-12-27 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (spec)
+- **Agente:** spec_author.
+- **Cambios:** reproducción del bloqueo (un `cp -r scripts harness.json` a la carpeta temporal de la sesión, bloqueado, y 16 casos con el `command` real del hook, `design.md` §1); `requirements.md` (R1-R27), `design.md` y `tasks.md` (T1-T8); `status` a `spec_ready`. Reemplaza parcialmente la feature 3 R96.
+- **Próximo:** el leader pide al humano la aprobación del spec y las respuestas a Q1-Q3 de `process_spec_author.md`.
