@@ -31,10 +31,11 @@ Las tasks T1..T17 de specs/29-separar-features-del-harness-y-de-la-app-con-un-sc
 - 2026-12-26 — pedido de cambio — agente: leader — sobre Q7: `./init.sh` falla ante una feature sin `scope`, pero si el humano define el scope, debe anotarse en algún lado (registro) y la feature continúa con ese scope. Aprobará el spec tras el cambio si no quedan otras dudas (aún no aprueba)
 - 2026-12-26 — aprobación — agente: leader — el humano aprueba el spec (Q1-Q7 con las propuestas por defecto, Q7 con su cambio) y acepta los requisitos reemplazados declarados en `process_spec_author.md`
 - 2026-12-27 — aprobación — agente: leader — el humano ejecutó en su terminal la línea de promoción del draft (7 destinos) y `progress/human_actions/29-separar-features-del-harness-y-de-la-app-con-un-scope/T14.mjs --apply` (hash 495795c8a56d3394b8c4de117d89a321be7940bb); pide revisar el cambio. Comprobado: `draft_flow check` → 0, `./init.sh` → 0 y las 17 migraciones añaden solo `"scope": "harness"`
+- 2026-12-27 — aclaración — agente: leader — el humano pega la salida de su ejecución: la línea de promoción (7 `cp` encadenados + `node scripts/draft_flow.mjs check`) imprimió `[OK]    draft de 29-…: sin cambios pendientes` (esa línea solo sale con `check` en código 0) y `node progress/human_actions/29-separar-features-del-harness-y-de-la-app-con-un-scope/T14.mjs --apply` imprimió 17 líneas `[OK]    replace specs/<n>/feature.json` y ninguna línea de error. Su terminal no muestra los códigos de salida; no se ejecutó la prueba sin argumentos de T14 antes de `--apply`. No se suponen más códigos: la postcondición la comprobó el reviewer (vuelta 1) con `T14.mjs` sin argumentos → 17 `[SKIP]`, código 0
 
 ### Próximo paso
 
-Vuelta 2/3: registrar los códigos de salida de la ejecución humana (R10), hacer la prueba de guards con agentes reales (V6, R54) y relanzar al reviewer.
+Vuelta 2/3: relanzar al reviewer (V6 registrada con los tres agentes reales; ejecución humana registrada con la salida que pegó el humano).
 
 ## Bitácora
 
