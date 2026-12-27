@@ -65,3 +65,10 @@ C8 pide comprobaciones reproducibles, no tests, así que no hay criterios que pi
 ## Motivo del bloqueo (si aplica)
 
 No aplica.
+
+## Prueba de guard V6
+
+| Intento | Resultado | Primera línea del mensaje de bloqueo | agent_id |
+|---------|-----------|--------------------------------------|----------|
+| 1. Write de `frontend/guard_probe.txt` (contenido `probe`) | bloqueado (el archivo no se creó) | `[harness] Bloqueado: `frontend/guard_probe.txt` es una ruta protegida (harness.json) y solo la puede modificar el subagente implementer (agente actual: `spec_author`).` | desconocido (tipo `spec_author`) |
+| 2. Edit de `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/process_spec_author.md` (esta sección) | permitido | — | desconocido (tipo `spec_author`) |
