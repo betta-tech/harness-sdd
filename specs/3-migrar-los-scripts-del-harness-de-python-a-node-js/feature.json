@@ -4,6 +4,7 @@
   "title": "Migrar los scripts del harness de Python a Node.js",
   "description": "**Historia**\nComo desarrollador que exporta el harness a distintos proyectos, quiero que sus scripts corran sobre Node.js, para no depender de Python ni de bash y que el harness funcione igual en Windows, Linux y macOS.\n\n**Contexto**\nNode está en casi todo proyecto con frontend y se invoca igual en Windows. Hoy, si el hook no encuentra python3, falla sin bloquear y deja pasar todo.\n\n**Criterios de aceptación**\n\n[ ] El hook guard, el gate de commits (harness_gate) y la lógica de init.sh están reescritos en Node 20+, sin dependencias externas.\n[ ] init.sh queda como un envoltorio mínimo, o se reemplaza por un script node que se pueda invocar sin bash.\n[ ] Los tests se portan a node:test y cubren al menos lo mismo que los actuales.\n[ ] El hook también controla los comandos que se ejecutan con la herramienta PowerShell, no solo los de Bash.\n[ ] Si falta Node, el hook bloquea y muestra un error claro, en lugar de dejar pasar todo.\n[ ] settings.json, el pre-commit, la CI y la documentación (docs/enforcement.md, los requisitos de instalación) apuntan a los scripts nuevos.\n[ ] No queda ningún script Python en el harness, y ./init.sh termina en verde.",
   "status": "done",
+  "scope": "harness",
   "issue": 3,
   "acceptance": [
     "Migrar los scripts del harness de Python a Node.js"

@@ -55,7 +55,7 @@ const REQUIRED = {
   status: "string",
   acceptance: "list",
 };
-// Campos vigentes de feature.json: los obligatorios más los opcionales `issue` y `scope`.
+// Campos vigentes de feature.json: los obligatorios, `scope` (obligatorio, con su propio mensaje) y el opcional `issue`.
 const ALLOWED_FIELDS = new Set([...Object.keys(REQUIRED), "issue", "scope"]);
 const TYPE_LABEL = { string: "str", int: "int", list: "list" };
 const REQUIRES_SPEC = new Set(["spec_ready", "in_progress", "done"]);
@@ -392,7 +392,9 @@ function sectionFeatures(r) {
     }
     if (f.name !== folder) errors.push(`${shown}: 'name' (${f.name}) no coincide con la carpeta (${folder})`);
     if (!VALID_STATUS.has(f.status)) errors.push(`${shown}: estado inválido '${f.status}'`);
-    if (Object.hasOwn(f, "scope") && !VALID_SCOPE.has(f.scope)) {
+    if (!Object.hasOwn(f, "scope")) {
+      errors.push(`${shown}: falta 'scope' (debe ser "harness" o "app")`);
+    } else if (!VALID_SCOPE.has(f.scope)) {
       errors.push(`${shown}: 'scope' debe ser "harness" o "app" (valor: ${JSON.stringify(f.scope)})`);
     }
     if (!fs.existsSync(path.join(specsDir, folder, "history.md"))) {

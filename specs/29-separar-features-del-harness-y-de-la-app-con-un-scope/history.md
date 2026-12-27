@@ -26,6 +26,7 @@ Las tasks T1..T17 de specs/29-separar-features-del-harness-y-de-la-app-con-un-sc
 - 2026-12-26 — decisión — agente: leader — el issue #29 no define scope; el humano responde `harness` (se importa con `--scope harness`)
 - 2026-12-26 — pedido de cambio — agente: leader — sobre Q7: `./init.sh` falla ante una feature sin `scope`, pero si el humano define el scope, debe anotarse en algún lado (registro) y la feature continúa con ese scope. Aprobará el spec tras el cambio si no quedan otras dudas (aún no aprueba)
 - 2026-12-26 — aprobación — agente: leader — el humano aprueba el spec (Q1-Q7 con las propuestas por defecto, Q7 con su cambio) y acepta los requisitos reemplazados declarados en `process_spec_author.md`
+- 2026-12-27 — aprobación — agente: leader — el humano ejecutó en su terminal la línea de promoción del draft (7 destinos) y `progress/human_actions/29-separar-features-del-harness-y-de-la-app-con-un-scope/T14.mjs --apply` (hash 495795c8a56d3394b8c4de117d89a321be7940bb); pide revisar el cambio. Comprobado: `draft_flow check` → 0, `./init.sh` → 0 y las 17 migraciones añaden solo `"scope": "harness"`
 
 ### Próximo paso
 

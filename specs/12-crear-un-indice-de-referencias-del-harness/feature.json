@@ -4,6 +4,7 @@
   "title": "Crear un índice de referencias del harness",
   "description": "## Historia\n\n**Como** humano que usa el harness,\n**quiero** un `index.md` con las abreviaciones, términos y referencias que usa el harness,\n**para** encontrar rápido qué significa cada cosa y dónde está documentada.\n\n## Contexto\n\nEl harness usa muchos términos y siglas (SDD, EARS, `R<n>`, `T<n>`, estados, rutas protegidas, bypass, etc.) repartidos en varios documentos.\n\n## Criterios de aceptación\n\n- [ ] Existe `index.md` con cada abreviación o término, su significado y un enlace al documento donde se define.\n- [ ] Cubre agentes, estados, archivos de una feature, capas de enforcement y comandos o skills del leader.\n- [ ] `AGENTS.md` y `README.md` enlazan al índice.\n- [ ] `init.sh` (o un test) verifica que los enlaces del índice apunten a archivos existentes.\n\n## Orden y dependencias\n\n- **Etapa:** 6, al final.\n- **Depende de:** todas las anteriores, para que el índice refleje el harness final.\n- **Bloquea a:** nada.",
   "status": "done",
+  "scope": "harness",
   "issue": 12,
   "acceptance": [
     "Existe `index.md` con cada abreviación o término, su significado y un enlace al documento donde se define.",
