@@ -221,6 +221,24 @@ Hecha por el `implementer` real, en la rama de la feature (`scope` `harness`), c
 
 Comprobación final: `git status --porcelain` → sin salida (no queda `frontend/guard_probe.txt` ni `frontend/docs/guard_probe.md`; `frontend/docs/` ya existía en el repositorio). No se cambió código ni documentos; solo se añadió esta sección y la nota en `history.md`.
 
+## Cierre (T16 y T17, ejecución de cierre tras el APPROVED de la vuelta 2/3)
+
+**Resultado del cierre:** done.
+
+| Comprobación | Comando o inspección | Esperado | Obtenido |
+|--------------|----------------------|----------|----------|
+| Draft sin pendientes | `node scripts/draft_flow.mjs check 29-separar-features-del-harness-y-de-la-app-con-un-scope` (antes de borrar) | código 0 | `[OK]    draft de 29-…: sin cambios pendientes`, código 0 |
+| Entorno | `./init.sh` (antes y después del cierre) | código 0, sin `[FAIL]` | código 0, 0 líneas `[FAIL]` |
+| Hash del script de T14 | `git hash-object progress/human_actions/29-…/T14.mjs` (antes de borrar) | `495795c8a56d3394b8c4de117d89a321be7940bb` | coincide |
+| Borrado del draft | `ls specs/29-…/` | sin `draft/` | solo `design.md`, `feature.json`, `history.md`, `process_*.md`, `requirements.md`, `tasks.md` |
+| Borrado de acciones humanas | `ls progress/` | sin `human_actions/` | `explore/`, `history/`, `revertir-shim-python3.md` |
+| Scope | `grep '"scope"' specs/29-…/feature.json` | `"scope": "harness"` | `"scope": "harness"` |
+| Estado | `grep '"status"' specs/29-…/feature.json` | `done` | `"done"` |
+| Tasks | `tasks.md` | T16 y T17 con `[x]` | T1-T17 marcadas |
+| Bitácora | `history.md` | entrada de cierre con las intervenciones del humano y el script T14 (ruta, hash, task, fecha 2026-12-27); Sesión actual vacía | hecho |
+
+Cubre: R11, R55, R56 (sin draft pendiente, `scope` conservado y `./init.sh` en verde).
+
 ## Issues sugeridos
 
 Ninguno.
