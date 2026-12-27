@@ -55,3 +55,12 @@ _—_
   - 2026-12-27 — aprobación — agente: leader — el humano ejecutó en su terminal la línea de promoción del draft (7 destinos) y `progress/human_actions/29-separar-features-del-harness-y-de-la-app-con-un-scope/T14.mjs --apply` (hash 495795c8a56d3394b8c4de117d89a321be7940bb); pide revisar el cambio. Comprobado: `draft_flow check` → 0, `./init.sh` → 0 y las 17 migraciones añaden solo `"scope": "harness"`
   - 2026-12-27 — aclaración — agente: leader — el humano pega la salida de su ejecución: la línea de promoción (7 `cp` encadenados + `node scripts/draft_flow.mjs check`) imprimió `[OK]    draft de 29-…: sin cambios pendientes` (esa línea solo sale con `check` en código 0) y `node progress/human_actions/29-separar-features-del-harness-y-de-la-app-con-un-scope/T14.mjs --apply` imprimió 17 líneas `[OK]    replace specs/<n>/feature.json` y ninguna línea de error. Su terminal no muestra los códigos de salida; no se ejecutó la prueba sin argumentos de T14 antes de `--apply`. No se suponen más códigos: la postcondición la comprobó el reviewer (vuelta 1) con `T14.mjs` sin argumentos → 17 `[SKIP]`, código 0
 - **Próximo:** push y PR solo si el humano lo pide o lo confirma.
+
+### 2026-12-27 — 29-separar-features-del-harness-y-de-la-app-con-un-scope (push, PR e issue sugerido)
+- **Agente:** leader.
+- **Cambios:** issue #47 creado a partir del issue sugerido por el reviewer («Resolver en el guard las rutas absolutas de Git Bash»); push de la rama `29_separar-features-del-harness-y-de-la-app-con-un-scope` y PR a `main`.
+- **Intervenciones del humano:**
+  - 2026-12-27 — decisión — agente: leader — el humano pide hacer el push de la rama `29_separar-features-del-harness-y-de-la-app-con-un-scope` y crear el PR
+  - 2026-12-27 — decisión — agente: leader — el humano pide crear el issue sugerido por el reviewer («Resolver en el guard las rutas absolutas de Git Bash») con el formato de user story
+  - 2026-12-27 — aclaración — agente: leader — el humano da por terminada la sesión de trabajo
+- **Próximo:** revisión y merge del PR por el humano.
