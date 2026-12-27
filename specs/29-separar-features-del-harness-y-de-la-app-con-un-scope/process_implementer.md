@@ -210,6 +210,17 @@ T14 **no** termina en `human_action`: el script se genera y se prueba, pero lo e
 
 Contrato verificado por lectura: Node sin dependencias (solo `node:fs`, `node:path`, `node:url`), `OPERATIONS` explícita, rutas validadas (relativas, sin `..`, `\`, `*`, absolutas ni `.git/`, dentro de la raíz), idempotente (el texto nuevo presente → `[SKIP]`), código 1 si una operación falla y 2 si los argumentos o las rutas no son válidos.
 
+## Prueba de guard V6 (vuelta 2/3, R54, `design.md` §10.6)
+
+Hecha por el `implementer` real, en la rama de la feature (`scope` `harness`), con la herramienta `Write`. Las pruebas del `spec_author` y del `merger` las registró el leader (`process_spec_author.md`, `process_merger.md`, `history.md`).
+
+| Agente | agent_id | Intento | Resultado | Primera línea del mensaje |
+|--------|----------|---------|-----------|---------------------------|
+| `implementer` | no disponible (el guard lo identifica como `implementer`) | `Write` de `frontend/guard_probe.txt` | Bloqueado; el archivo no se creó (`ls frontend/guard_probe.txt` → no existe) | `[harness] Bloqueado: regla de scope: `frontend/guard_probe.txt` es código del sistema y la feature `29-separar-features-del-harness-y-de-la-app-con-un-scope` de la rama tiene scope `harness`: de cada entrada <d> de dev_dirs solo admite <d>docs/ y, con un criterio de remediación de <d>, todo <d> (docs/enforcement.md, «Regla de scope»)` |
+| `implementer` | no disponible | `Write` de `frontend/docs/guard_probe.md` | Permitido (`File created successfully`); borrado a continuación con `rm` (`ls` → no existe) | — |
+
+Comprobación final: `git status --porcelain` → sin salida (no queda `frontend/guard_probe.txt` ni `frontend/docs/guard_probe.md`; `frontend/docs/` ya existía en el repositorio). No se cambió código ni documentos; solo se añadió esta sección y la nota en `history.md`.
+
 ## Issues sugeridos
 
 Ninguno.
