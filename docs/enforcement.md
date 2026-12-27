@@ -66,6 +66,8 @@ nombre del agente (`agent_type`) y aplica los permisos de esta tabla.
 - Para `Bash` el hook detecta redirecciones (`>`, `>>`), comandos de escritura
   (`rm`, `mv`, `cp`, `tee`, `sed -i`, `touch`, …), `git checkout/restore/rm/mv`
   y scripts inline (`python -c`, `node -e`) que mencionan rutas protegidas.
+  De un `cp` solo cuenta el destino: copiar una ruta protegida fuera del
+  repositorio se permite (ver «Destino real de escritura vs. texto citado»).
   Es heurístico: un comando muy rebuscado podría escaparse. Por eso existe la
   capa 3.
 - Para `PowerShell` aplica la misma política con heurística propia: cmdlets y
@@ -73,6 +75,9 @@ nombre del agente (`agent_type`) y aplica los permisos de esta tabla.
   `Remove-Item`, `Move-Item`, `Copy-Item`, `sc`, `ac`, `ni`, `ri`, `rm`, `del`,
   `mv`, `cp`, …) con una ruta protegida como argumento, redirecciones `>`/`>>`
   y métodos .NET (`[System.IO.File]::WriteAllText|AppendAllText|Delete|Copy|Move`).
+  De un `Copy-Item` (`cp`, `copy`, `cpi`) analizable solo cuenta el destino: copiar
+  una ruta protegida fuera del repositorio se permite (ver «Copias con `Copy-Item`
+  en PowerShell»); `Move-Item` cuenta origen y destino.
   Los comandos de solo lectura (`Get-Content`, `Select-String`, …) se permiten.
   `git commit` y `git push` siguen la misma tabla que en Bash.
 - Al `implementer`, que puede escribir las rutas protegidas, se le aplica el mismo
@@ -99,11 +104,50 @@ de analizar el comando:
 - Here-strings de PowerShell (`@'...'@`, `@"..."@`) que no se evalúan.
 - Los literales de PowerShell de un comando inerte (regla de PowerShell, abajo).
 
-Siguen leyéndose como destino real: las redirecciones `>`/`>>` fuera de comillas
-y de cuerpos, y los argumentos de `tee`, `cp`, `mv`, `install`, `sed -i`, `rm`,
-`touch`, etc. (también si la ruta va entre comillas: `cp a "scripts/x"`). Un
-argumento entre comillas o escapado que empieza por `<` o `>` es un argumento, no
-una redirección: en `rm '<' specs/x/feature.json` se evalúan los dos destinos.
+Siguen leyéndose como destino real: las redirecciones `>`/`>>` fuera de comillas y
+de cuerpos, y los argumentos de `tee`, `mv` (origen y destino), `install`, `rsync`,
+`ln`, `sed -i`, `rm`, `touch`, etc. (también si la ruta va entre comillas:
+`rm "scripts/x"`). Un argumento entre comillas o escapado que empieza por `<` o `>`
+es un argumento, no una redirección: en `rm '<' specs/x/feature.json` se evalúan los
+dos destinos.
+
+**Copias con `cp`.** De un `cp` solo cuenta como destino real el valor de
+`-t`/`--target-directory` o, sin él, el último argumento posicional; los orígenes
+solo se leen. Así `cp -r scripts harness.json /fuera/` se permite y
+`cp a "scripts/x"` o `cp -t scripts /fuera/a` se bloquean. Solo vale para un `cp`
+analizable: opciones de esta lista (cortas `-a -b -d -f -H -i -L -n -P -p -R -r -T
+-u -v -x`, solas o agrupadas; `-t <dir>` y `-S <sufijo>` como token propio; largas
+`--archive`, `--backup[=…]`, `--dereference`, `--force`, `--interactive`,
+`--no-clobber`, `--no-dereference`, `--no-preserve=…`, `--no-target-directory`,
+`--one-file-system`, `--parents`, `--preserve[=…]`, `--recursive`,
+`--reflink[=…]`, `--remove-destination`, `--sparse=…`, `--strip-trailing-slashes`,
+`--suffix[=]…`, `--target-directory[=]…`, `--update[=…]`, `--verbose`), ningún
+argumento con `*`, `?`, `[`, `{`, `}`, `$` o acento grave ni que empiece por `~`, un
+solo `-t`/`--target-directory` y un destino determinable. Con cualquier otra opción
+(incluidas `-l`, `-s`, `--link`, `--symbolic-link`, que enlazan el destino con el
+origen, las abreviadas y las de valor pegado como `-t<dir>`), sin destino o con el
+análisis degradado, se cuentan todos sus argumentos (fail-closed). Se aplica en el
+análisis actual y en el algoritmo del guard original, en cualquier nivel
+(sustituciones, `bash -c`, `eval`).
+
+**Copias con `Copy-Item` en PowerShell.** De un `Copy-Item`, `cp`, `copy` o `cpi`
+(nombre exacto, sin ruta ni `.exe`) del nivel superior de un comando de la
+herramienta `PowerShell` solo cuenta como destino real el valor de `-Destination`
+o, sin él, el último argumento posicional; el origen solo se lee. Así
+`Copy-Item -Path harness.json -Destination /fuera/h.json` se permite y
+`Copy-Item /fuera/h.json harness.json` o `Copy-Item -Destination scripts /fuera/a`
+se bloquean. Solo vale para una copia analizable: parámetros con su nombre completo
+de esta lista (`-Path`, `-LiteralPath`, `-PSPath`, `-LP`, `-Destination`, con el
+valor en el token siguiente o tras `:`; `-Recurse`, `-Force`, `-Container`,
+`-PassThru`, `-Verbose`, `-WhatIf`), exactamente un origen y un destino, y sin
+`$`, `*`, `?`, `[`, `]`, `{`, `}`, `(`, `)`, `@`, `,`, `&`, `#`, `<`, `>`, acento
+grave, `''`, `""` ni parámetros entre comillas, ni argumentos que empiecen por `~`.
+Con cualquier otra forma (abreviaturas como `-r` o `-Dest`, otros parámetros, varios
+orígenes, sin destino), en texto evaluado (`iex`, `Invoke-Expression`,
+`powershell -c`, `pwsh -c`, `cmd /c`, también desde `Bash`), en un bloque `{ }` o
+con el comando sin delimitar (comilla sin cerrar, here-string sin cierre, `--%`…),
+se cuentan todos sus argumentos (fail-closed). `Move-Item` cuenta siempre origen y
+destino.
 
 **Sustituciones dentro de comillas dobles.** Se delimitan como lo hace Bash:
 dentro de `$(…)` las comillas empiezan de nuevo, y un `)`, una comilla o un acento
@@ -157,7 +201,8 @@ guard anterior a la migración a Node, y su resultado se **une** al actual. Reci
 el comando con enmascarados los cuerpos de heredoc inertes de cualquier nivel y,
 solo en un comando inerte, los literales y las partes literales de las cadenas
 dobles; el código de las sustituciones nunca se enmascara. Los únicos bloqueos
-anteriores que se pierden son los de texto declarado inerte en un comando inerte.
+anteriores que se pierden son los de texto declarado inerte en un comando inerte y
+los orígenes de un `cp` analizable (ver «Copias con `cp`»).
 Falso positivo aceptado (fail-closed):
 `echo "x > scripts/a" | tee specs/x/process_reviewer.md` se bloquea, porque `tee`
 no es un comando inerte (el guard original también lo bloqueaba). En la lista de
@@ -207,9 +252,11 @@ si tampoco existe `"*"` su lista es vacía (ninguna escritura dentro del repo).
   `cp`/`install`/`rsync`/`ln` (solo el destino), `sed -i`, `truncate`, `dd of=`,
   `git rm|mv`, `git checkout|restore` con rutas tras `--`, y los cmdlets de
   escritura de PowerShell con `-Path|-FilePath|-LiteralPath|-Destination` o el
-  primer argumento posicional. Las rutas que solo se leen (`cat x`, origen de
-  `cp`, texto de `echo`, `-Value`), las opciones (`-p`, `-r`, `+x`) y los destinos
-  fuera del repo no bloquean.
+  primer argumento posicional; de un `Copy-Item`/`cp`/`copy`/`cpi` con destino,
+  solo el destino (`-Destination` o el posicional que le corresponde), no
+  `-Path`/`-LiteralPath`. Las rutas que solo se leen (`cat x`, origen de
+  `cp` o de `Copy-Item`, texto de `echo`, `-Value`), las opciones (`-p`, `-r`,
+  `+x`) y los destinos fuera del repo no bloquean.
 - La comprobación de rutas protegidas va primero: ninguna entrada de
   `agent_write_paths` concede una ruta protegida a un agente distinto del
   `implementer`, con la única excepción de `@conflicted` para el `merger`
@@ -688,9 +735,12 @@ fuera de Claude Code.
 - El guard es heurístico: un script que el `implementer` ejecute con
   `node <script>` y escriba en un archivo de enforcement no se detecta al
   ejecutarlo; lo detectan `SubagentStop` y la regla de commits del leader.
-- Al reutilizar el análisis de rutas protegidas, hereda sus falsos positivos: el
-  `implementer` tampoco puede usar un archivo de enforcement como origen de `cp`
-  en `Bash` (para eso está `add`), y las rutas relativas ignoran un `cd` previo.
+- Al reutilizar el análisis de rutas protegidas, hereda sus reglas y sus falsos
+  positivos: el `implementer` puede copiar un archivo de enforcement con un `cp`
+  analizable o un `Copy-Item` analizable a un destino que no es de enforcement (fuera
+  del repositorio o su ruta de draft), pero no con una copia no analizable, en texto
+  evaluado ni con `mv`/`Move-Item`; el draft se sigue creando con `add`. Las rutas
+  relativas ignoran un `cd` previo.
 - Durante un merge el `implementer` no corrige archivos de enforcement: termina
   `blocked` y decide el humano; los que están en conflicto los resuelve el `merger`
   en el draft.
@@ -809,7 +859,26 @@ está definida.
   - en un texto que se analiza como comando, un salto de línea entre `>` y la
     palabra siguiente no impide leerla como destino (p. ej. un
     `git commit -F - <<'EOF'` con un correo entre `<>`, porque `git` no es un
-    consumidor de solo texto).
+    consumidor de solo texto);
+  - en `PowerShell`, un `Copy-Item`/`cp`/`copy`/`cpi` que no es analizable, que va en
+    texto evaluado o en un bloque `{ }`, o en un comando sin delimitar, cuenta también
+    su origen (ver «Copias con `Copy-Item` en PowerShell»): usa nombres de parámetro
+    completos, rutas literales y una llamada por copia;
+  - un `cp` dentro del cuerpo de un heredoc dirigido a un shell o un intérprete
+    (`bash <<'EOF'`) se bloquea por su origen, porque el cuerpo aporta candidatos de
+    ruta;
+  - un `cp` con opciones fuera de la lista de «Copias con `cp`» o con un argumento
+    con `$` o `*`, o que empieza por `~`, cuenta también sus orígenes: usa rutas
+    literales y opciones de la lista.
+- `cp -r`, `-a`, `-d` o `-P` copian los enlaces simbólicos como enlaces: si una
+  ruta protegida contuviera un enlace con destino absoluto dentro del repositorio,
+  escribir en la copia escribiría en el repositorio. Hoy no aplica: el repositorio
+  no versiona enlaces simbólicos (`git ls-files -s` sin modo `120000`) y un draft
+  no los admite.
+- La regla de «Copias con `Copy-Item` en PowerShell» supone que `cp` y `copy` son
+  alias de `Copy-Item`, como en Windows. En `pwsh` fuera de Windows son el `cp`
+  nativo; con los parámetros de la lista el comando falla o copia a una carpeta
+  relativa (`-Path` se lee como `-P -a -t h`), nunca a una ruta protegida.
 - Huecos conocidos en PowerShell (el guard anterior no analizaba PowerShell; los
   cubre la capa 3 de git): `Start-Process pwsh -ArgumentList '-c','Remove-Item scripts/a'`,
   `$c = 'Remove-Item scripts/a'; iex $c`, `pwsh -EncodedCommand ...`,

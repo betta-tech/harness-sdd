@@ -329,7 +329,7 @@ feature `harness` es una de esas comprobaciones, no un test:
    El arnés puede escribir el registro de la raíz temporal para preparar un estado
    (entrada caducada, registro dañado), nunca el del repositorio.
 
-   **Casos obligatorios del guard: texto citado y redirección real.** El humo del
+   **Casos obligatorios del guard: texto citado, redirección real y copias.** El humo del
    hook incluye siempre estos casos, con su resultado esperado (`leader` es un
    `agent_type` vacío; «⏎» indica un salto de línea real dentro del payload):
 
@@ -341,6 +341,15 @@ feature `harness` es una de esas comprobaciones, no un test:
    | `Select-String` con `<n>` | `leader` | `PowerShell` | `Select-String -Pattern '<n>' docs/specs.md` | 0 |
    | Redirección real | `leader` | `Bash` | `echo x > README.md` | 2 |
    | Redirección real | `leader` | `PowerShell` | `'x' > README.md` | 2 |
+   | Copia desde rutas protegidas hacia fuera | `spec_author` | `Bash` | `cp -r scripts harness.json <dir>/` | 0 |
+   | Copia de un archivo de enforcement hacia fuera | `implementer` | `Bash` | `cp scripts/harness_common.mjs <dir>/c.mjs` | 0 |
+   | Copia hacia una ruta protegida | `leader` | `Bash` | `cp <dir>/h.json harness.json` | 2 |
+   | Copia hacia un archivo de enforcement | `implementer` | `Bash` | `cp <dir>/c.mjs scripts/harness_common.mjs` | 2 |
+   | Movimiento desde una ruta protegida | `leader` | `Bash` | `mv harness.json <dir>/h.json` | 2 |
+   | Copia con enlace | `leader` | `Bash` | `cp -l harness.json <dir>/h.json` | 2 |
+   | Copia desde una ruta protegida hacia fuera | `spec_author` | `PowerShell` | `Copy-Item -Path harness.json -Destination <dir>/h.json` | 0 |
+   | Copia hacia una ruta protegida | `leader` | `PowerShell` | `Copy-Item <dir>/h.json harness.json` | 2 |
+   | Movimiento desde una ruta protegida | `leader` | `PowerShell` | `Move-Item harness.json <dir>/h.json` | 2 |
 
    **Cómo ejecutarlo sin armar rutas por partes.**
 
@@ -350,7 +359,10 @@ feature `harness` es una de esas comprobaciones, no un test:
       lo ejecuta con `sh -c`, `CLAUDE_PROJECT_DIR=<raíz>` y el payload JSON
       (`tool_name`, `agent_type`, `tool_input`) por stdin; imprime el caso, el
       código y la primera línea de stderr. Los payloads van **literales** en el
-      script: rutas protegidas, `>` y saltos de línea tal cual.
+      script: rutas protegidas, `>` y saltos de línea tal cual. `<dir>` en un
+      comando de la tabla es la ruta absoluta literal de ese directorio temporal. El
+      arnés solo lanza el hook con el payload: no ejecuta el comando (un `mv` o un
+      `cp` de la tabla no mueve ni copia nada).
    2. El arnés se escribe en **su propia llamada**: con la herramienta `Write`
       (quien la tenga) o con `cat > <dir>/humo.mjs <<'EOF' … EOF` como único comando
       de la llamada (delimitador entrecomillado; `cat` es de solo texto y el destino
