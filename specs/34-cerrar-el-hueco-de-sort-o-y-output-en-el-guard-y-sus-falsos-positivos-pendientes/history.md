@@ -20,10 +20,11 @@ _—_
 ### Intervenciones del humano
 
 - 2026-12-27 — decisión — agente: leader — el humano pide desarrollar el issue 34 con scope harness
+- 2026-12-27 — pedido de cambio — agente: leader — el humano pide esperar otro desarrollo y detener al spec_author (no se pudo detener; terminó solo en spec_ready). No se avanza a la aprobación hasta nuevo aviso
 
 ### Próximo paso
 
-Lanzar al spec_author.
+Feature en spec_ready, en pausa por pedido del humano. No presentar el spec ni lanzar agentes hasta su aviso.
 
 ## Bitácora
 
@@ -31,3 +32,13 @@ Lanzar al spec_author.
 - **Agente:** leader (import-issue).
 - **Cambios:** alta de la feature en `pending` importada del issue #34.
 - **Próximo:** el leader lanza el `spec_author`.
+
+### 2026-12-27 — 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes (spec)
+- **Agente:** spec_author.
+- **Cambios:**
+  - `requirements.md`: R1-R40 en EARS. Cubren las opciones de salida de `sort` y `git` (Bash y PowerShell), los segmentos de solo asignaciones, la detección de `git commit|push|merge|pull` (cierra además cuatro huecos: sustituciones, `bash -c` y heredocs con `$(…)`), las palabras de evaluación de PowerShell en literales, `git commit -F -`, la ausencia de regresiones, la documentación, el método del humo para el reviewer y la comprobación del autor de un commit. Reemplaza en parte 24 R4, R5, R9 y R23 y 3 R96.
+  - `design.md`: estado de partida medido con el guard actual (77 casos), diseño del guard (§3), textos de `docs/enforcement.md`, `docs/verification.md` y `docs/protocol.md`, corpus K01-K99, método del humo, verificación V1-V19, alternativas A1-A8 y riesgos.
+  - `tasks.md`: T1-T12.
+  - `status` → `spec_ready`.
+- **Preguntas abiertas:** Q1-Q7 en `process_spec_author.md`. El spec sigue la propuesta por defecto de cada una.
+- **Próximo:** puerta de aprobación humana.
