@@ -15,6 +15,7 @@ _—_
 
 ### Notas
 
+- 2026-12-27 — leader: creado el issue #50 (Q5) con gh; spec aprobado, feature a in_progress, inicio de la serie de vueltas
 - 2026-12-27 — leader: create 33_permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo; origin/main 14245ba
 - 2026-12-27 — leader: terminó spec_author (revisión por pedido de cambio) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 - 2026-12-27 — leader: terminó spec_author — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
@@ -24,6 +25,8 @@ _—_
 - 2026-12-27 — decisión — agente: leader — comenzar el desarrollo del issue 33 con scope harness
 - 2026-12-27 — pedido de cambio — agente: leader — cambios al spec: Q2 entra en esta feature (Copy-Item/cp/copy de PowerShell desde ruta protegida hacia fuera del repo se permite; hacia ruta protegida y Move-Item desde ruta protegida se siguen bloqueando); Q4 aceptada; Q1 y Q3 aceptadas con la propuesta por defecto; Q5 aceptada: crear el issue «Reconocer en el guard las rutas de Git Bash del propio repositorio»
 - 2026-12-27 — aclaración — agente: leader — el humano dice «si no hay más dudas, queda aprobado el spec» tras pedir los cambios; se interpreta como aprobación condicionada a que los cambios pedidos queden incorporados: el leader presentará el spec revisado y pedirá confirmar antes de pasar a in_progress
+- 2026-12-27 — decisión — agente: leader — crear el issue «Reconocer en el guard las rutas de Git Bash del propio repositorio» (Q5), con los criterios propuestos
+- 2026-12-27 — aprobación — agente: leader — el humano aprueba el spec revisado (R1-R38, T1-T10), incluidos los requisitos reemplazados de la feature 3 (R96, R12, R67) y las propuestas por defecto de Q6 y Q7
 
 ### Próximo paso
 
