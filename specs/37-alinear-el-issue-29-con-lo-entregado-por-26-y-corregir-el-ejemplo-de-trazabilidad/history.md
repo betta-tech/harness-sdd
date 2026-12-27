@@ -20,6 +20,7 @@ _—_
 
 - 2026-12-27 — leader: creado el issue #49 (importador debe ignorar PRs en «Depende de»), pedido por el humano.
 - 2026-12-27 — leader: terminó spec_author — specs/37-alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad/process_spec_author.md
+- 2026-12-27 — leader: terminó spec_author (pedido de cambio) — specs/37-alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad/process_spec_author.md
 
 ### Intervenciones del humano
 
@@ -46,4 +47,10 @@ Relanzar al `spec_author` con los cambios pedidos.
 - **Agente:** spec_author.
 - **Cambios:** `requirements.md` (R1-R17: texto nuevo del body del issue #29, su publicación en GitHub tras la aprobación sin cambiar título ni estado, ejemplo de trazabilidad con `grep -n "[T]ests verdes" docs/specs.md` en `docs/specs.md` y en la plantilla de `reviewer.md` por el draft, cierre; no reemplaza requisitos), `design.md` (estado de partida: el #29 ya está cerrado y su feature en `done`; body nuevo literal del #29 en §3.2; ejemplo y motivo del patrón `[T]`; publicación por tubería con `gh issue edit 29 --body-file -`; V1-V12; alternativas y riesgos) y `tasks.md` (T1-T7); `status` → `spec_ready`.
 - **Preguntas abiertas:** Q1-Q3 en `process_spec_author.md` (reescribir el #29 cerrado o quitar C1-C2, excepciones del criterio `harness`, quién edita el issue).
+- **Próximo:** el leader presenta el spec al humano en la puerta de aprobación.
+
+### 2026-12-27 — 37-alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad (spec, pedido de cambio)
+- **Agente:** spec_author.
+- **Cambios:** se quita todo lo del issue #29 por decisión del humano (no se modifican issues cerrados ni el #29): fuera C1 y C2, el body nuevo, su publicación con `gh issue edit` y sus verificaciones y alternativas. `requirements.md` queda en R1-R7 (ejemplo con `grep -n "[T]ests verdes" docs/specs.md` en `docs/specs.md` y en la plantilla de `reviewer.md` por el draft; cierre con `./init.sh`; no reemplaza requisitos), `design.md` con la nota de alcance en §1 y V1-V7, `tasks.md` en T1-T6; `status` sigue en `spec_ready`.
+- **Preguntas abiertas:** Q1 en `process_spec_author.md` (si se quitan C1 y C2 del `acceptance`).
 - **Próximo:** el leader presenta el spec al humano en la puerta de aprobación.
