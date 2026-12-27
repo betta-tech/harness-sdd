@@ -26,10 +26,14 @@ _—_
 - 2026-12-27 — decisión — agente: leader — pide importar el issue 37 con scope `harness`.
 - 2026-12-27 — aclaración — agente: leader — el #36 es un PR, no un issue; no debe tratarse como dependencia.
 - 2026-12-27 — decisión — agente: leader — autoriza editar el body del issue #37 con `gh issue edit` y pide subir un issue para que el importador no intente importar PRs.
+- 2026-12-27 — aclaración — agente: leader — Q1: los issues cerrados no deben modificarse.
+- 2026-12-27 — aclaración — agente: leader — Q2: mantener la excepción de `docs/` y remediación en el criterio `harness`.
+- 2026-12-27 — aclaración — agente: leader — Q3: no se modifica el issue #29; solo se trabaja lo que dice el #37.
+- 2026-12-27 — pedido de cambio — agente: leader — cambios al spec: no reescribir el body del #29 (quitar C1/C2, R1-R10 y la edición en GitHub); conservar solo el ejemplo de trazabilidad (C3-C5) y el cierre.
 
 ### Próximo paso
 
-Lanzar al `spec_author`.
+Relanzar al `spec_author` con los cambios pedidos.
 
 ## Bitácora
 
