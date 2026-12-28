@@ -15,6 +15,7 @@
 
 ### Notas
 
+- 2026-12-27 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
 - 2026-12-27 — leader: terminó implementer (vuelta 1/3) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_implementer.md; draft de guard.mjs pendiente de promoción
 - 2026-12-27 — leader: creado el issue #50 (Q5) con gh; spec aprobado, feature a in_progress, inicio de la serie de vueltas
 - 2026-12-27 — leader: create 33_permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo; origin/main 14245ba
