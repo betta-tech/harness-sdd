@@ -2,8 +2,8 @@
 
 **Resultado:** done
 
-Vuelta 1/3. Hechas T1-T7. T8 (promoción, commit y revisión) y T9 (cierre) quedan sin
-marcar: dependen de la promoción del humano y del `APPROVED` del reviewer.
+Vuelta 1/3, `APPROVED` por el reviewer. T1-T9 hechas; cierre ejecutado y `status` en
+`done` (sección «Cierre»).
 
 En lo que sigue,
 `N=49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues`.
@@ -87,11 +87,11 @@ Salida de V1:
 | R8 | V4; lectura de `docs/specs.md`, «Formato de una user story» | Textos de §4.1 | Presentes: «Línea "Depende de"», «Errores del importador» y «Orden y dependencias» |
 | R9 | V4; lectura de `docs/user-stories.md` | Textos de §4.2 | Presentes en «Secciones», «Varios issues» e «Importar» |
 | R10 | V4; `docs/index.md`, entrada `lote` | Excluye los pull requests | «… ni cerradas y no son pull requests» |
-| R11 | V5 sobre `import-issue.md` de la raíz de `stage` | Textos de §4.3 en los pasos 1 y 3 | Presentes en el draft; destino pendiente de la promoción |
-| R12 | V5 sobre `leader.md` de la raíz de `stage` | Textos de §4.4 en los pasos 1 y 3 | Presentes en el draft; destino pendiente de la promoción |
-| R13 | V6 (antes y después) y commit con `Agente: humano` | Antes, código 1 y tres archivos; después, código 0 | Antes: conforme. Después y commit: pendiente |
-| R14 | Este informe y `process_reviewer.md` incluyen la ejecución del arnés | Cada caso con esperado (`design.md` §6.1) y obtenido | P1-P7 conformes (P1: body con `(PR #310)` importado con código 0). `process_reviewer.md`: pendiente |
-| R15 | `./init.sh`; `ls specs/$N/draft` al cerrar | Código 0 y carpeta inexistente | Pendiente del cierre (hoy `./init.sh` con código 0) |
+| R11 | V5 sobre `import-issue.md` de la raíz de `stage` y, tras la promoción, del repositorio | Textos de §4.3 en los pasos 1 y 3 | Presentes en el destino (`process_reviewer.md`, R11: líneas 12, 16, 33 y 44) |
+| R12 | V5 sobre `leader.md` de la raíz de `stage` y, tras la promoción, del repositorio | Textos de §4.4 en los pasos 1 y 3 | Presentes en el destino (`process_reviewer.md`, R12) |
+| R13 | V6 (antes y después) y commit con `Agente: humano` | Antes, código 1 y tres archivos; después, código 0 | Antes: conforme. Después: código 0, repetido en el cierre. Commit `9f8b6bc` con `Agente: humano` |
+| R14 | Este informe y `process_reviewer.md` incluyen la ejecución del arnés | Cada caso con esperado (`design.md` §6.1) y obtenido | P1-P7 conformes en los dos informes (P1: body con `(PR #310)` importado con código 0) |
+| R15 | `./init.sh`; `ls specs/$N/draft` al cerrar | Código 0 y carpeta inexistente | `draft/` inexistente (`ls`: `No such file or directory`) y `./init.sh` con código 0 |
 
 Resultado de cada caso del arnés contra la tabla de `design.md` §6.1:
 
@@ -104,6 +104,15 @@ Resultado de cada caso del arnés contra la tabla de `design.md` §6.1:
 | P5 | 1; 310; ninguna | Conforme |
 | P6 | 1; 311; ninguna | Conforme |
 | P7 | 1; 312; ninguna | Conforme |
+
+## Cierre
+
+| Paso | Resultado |
+|------|-----------|
+| `node scripts/draft_flow.mjs check $N` | `[OK] draft de $N: sin cambios pendientes`, código 0 |
+| Borrado de `specs/$N/draft/` | Hecho |
+| `./init.sh` sin el draft y con `status` en `done` (V7) | Código 0, `[OK] Entorno listo`; `$N` en `done` y sin `[FAIL]` |
+| `progress/human_actions/$N/` | No existe: no hubo scripts que borrar |
 
 ## Notas
 
