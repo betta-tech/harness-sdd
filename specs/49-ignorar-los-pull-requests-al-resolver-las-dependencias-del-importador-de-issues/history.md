@@ -17,10 +17,12 @@ Importar el issue #49 y llevarlo por el flujo SDD (spec → aprobación → impl
 
 - 2026-12-28 — leader: create 49_ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (origin/main 23bc85b)
 - 2026-12-28 — leader: terminó spec_author — specs/49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues/process_spec_author.md
+- 2026-12-28 — leader: resume 49_ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (origin/main 23bc85b); inicio de la implementación
 
 ### Intervenciones del humano
 
 - 2026-12-28 — decisión — agente: leader — comenzar el desarrollo del issue #49, con scope `harness`
+- 2026-12-28 — aprobación — agente: leader — spec aprobado, incluidos los requisitos reemplazados de la feature 25 y las propuestas por defecto de Q1-Q3
 
 ### Próximo paso
 
