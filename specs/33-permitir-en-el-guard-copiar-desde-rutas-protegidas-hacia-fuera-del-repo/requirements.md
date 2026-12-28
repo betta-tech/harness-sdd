@@ -36,6 +36,25 @@
 > por defecto (R5; lista cerrada de opciones). Q5 no entra en la feature: el leader
 > crea el issue aparte.
 >
+> **Pedido de cambio del humano (2026-12-28, `history.md`): cambios 2, 3 y 4 del
+> reviewer** (`process_reviewer.md`, vuelta 1/3). Detalle y evidencia en
+> `design.md` §3.2, §3.3, §3.5.2, §3.6 y §11.
+>
+> - **Cambio 2 (hueco con `POSIXLY_CORRECT` y con un `cp` que no permuta las
+>   opciones):** se corrige endureciendo el análisis. Un `cp` con una opción después
+>   del primer argumento posicional deja de ser analizable (R39; R6, R7 y R8 con
+>   ejemplos nuevos).
+> - **Cambio 3 (falso positivo de las sustituciones sin comillas):** salida más
+>   barata. El guard no cambia: el glosario («Análisis degradado») y R9 describen lo
+>   que ya hace, R3 y R4 se limitan al análisis sin degradar y el falso positivo se
+>   documenta como aceptado (R19).
+> - **Cambio 4 (`-LP` y `-PSPath` con el `cp` nativo de `pwsh` fuera de Windows):**
+>   se corrige endureciendo el análisis. Con el nombre `cp` o `copy`, una copia con
+>   `-Path`, `-LiteralPath`, `-PSPath` o `-LP` deja de ser analizable (R40) y la
+>   lista de escritura vuelve a contar esos valores (R41; R31 se acota). R19 corrige
+>   la afirmación falsa.
+> - R42 compara el guard promovido en la vuelta 1 con el draft nuevo.
+>
 > **Dependencia.** El issue #24 está integrado en `main`
 > (`24-corregir-el-guard-con-la-redaccion-de-r55-y-el-readme`, `done`).
 
@@ -44,10 +63,10 @@
 | C | Criterio (`acceptance`) | Requirements |
 |---|-------------------------|--------------|
 | C1 | Un `cp` cuyo origen es una ruta protegida y cuyo destino está fuera del repositorio se permite | `Bash`: R2, R3, R4, R5. `PowerShell` (Q2): R12, R28, R29, R30, R31 |
-| C2 | Un `cp` cuyo destino es una ruta protegida se sigue bloqueando a quien no puede escribirla | `Bash`: R6, R7, R8, R9. `PowerShell`: R32, R33, R34, R35 |
+| C2 | Un `cp` cuyo destino es una ruta protegida se sigue bloqueando a quien no puede escribirla | `Bash`: R6, R7, R8, R9, R39. `PowerShell`: R32, R33, R34, R35, R40, R41 |
 | C3 | Un `mv` desde una ruta protegida se sigue bloqueando, porque también modifica el origen | `Bash`: R10, R11. `PowerShell`: R36, R37 |
 | C4 | La comprobación reproducible del guard (`docs/verification.md`) incluye los tres casos anteriores | R14, R15 |
-| — | Reproducción, alcance, documentación, draft de enforcement y verificación | R1, R13, R16-R27, R38 |
+| — | Reproducción, alcance, documentación, draft de enforcement y verificación | R1, R13, R16-R27, R38, R42 |
 
 ## Glosario
 
@@ -65,23 +84,33 @@
   tiene como nombre base `cp` (`cp`, `\cp`, `/usr/bin/cp`).
 - **`cp` analizable:** un segmento `cp` que, quitadas sus redirecciones, cumple las
   condiciones de `design.md` §3.2: todas sus opciones están en la lista de opciones
-  reconocidas, ningún argumento contiene `*`, `?`, `[`, `{`, `}`, `$` ni un acento
+  reconocidas, ninguna opción aparece, antes de `--`, después del primer argumento
+  posicional (R39), ningún argumento contiene `*`, `?`, `[`, `{`, `}`, `$` ni un acento
   grave ni empieza por `~`, y tiene un destino determinable (un único `-t`/`--target-directory`
   con su valor, o, sin él, al menos dos argumentos posicionales).
 - **Destino de un `cp` analizable:** el valor de `-t`/`--target-directory` si lo hay;
   si no, el último argumento posicional. **Orígenes:** los demás argumentos
   posicionales.
-- **Análisis degradado:** el análisis `Bash` que no puede delimitar el comando
-  (comillas sin cerrar, heredoc sin terminador u otras construcciones de
-  `docs/enforcement.md`, «Sustituciones dentro de comillas dobles») o que llega al
-  nivel de recursión 4.
+- **Análisis degradado:** el análisis `Bash` de un comando en el que el guard no
+  puede delimitar (comillas sin cerrar, heredoc sin terminador u otras
+  construcciones de `docs/enforcement.md`, «Sustituciones dentro de comillas
+  dobles»), o lleva al nivel de recursión 4, el texto del nivel superior **o
+  cualquiera de los textos que analiza de forma recursiva como script**:
+  sustituciones, `bash -c`, `eval`, valores `VAR=` y, en un comando no inerte, los
+  argumentos con espacios, `<`, `>`, `;`, `&`, `|`, acento grave o `$(`. Entre estos
+  últimos están los fragmentos que deja la tokenización de una sustitución sin
+  comillas dobles cuyo texto tiene espacios (`$(ls` en `echo $(ls -l)`, `` `ls `` en
+  `` echo `ls -l` ``, `x=$(cp` en `x=$(cp harness.json <dir>/h.json)`) y los
+  literales con una comilla sin pareja (`a 'b` en `echo "a 'b"`). Es lo que hace el
+  guard promovido en la vuelta 1 (`design.md` §3.3).
 - **Copia de PowerShell:** un segmento de un comando `PowerShell` cuyo primer token,
   sin distinguir mayúsculas, es exactamente `Copy-Item`, `cp`, `copy` o `cpi` (sin
   ruta, sin `.exe` y sin prefijo de módulo).
 - **Copia analizable de PowerShell:** una copia de PowerShell del nivel superior de
   un comando de la herramienta `PowerShell` que cumple las condiciones de
   `design.md` §3.5.2: solo parámetros de la lista cerrada (nombres completos), sin
-  los caracteres excluidos, y exactamente un origen y un destino.
+  los caracteres excluidos, exactamente un origen y un destino y, si su primer token
+  es `cp` o `copy`, sin `-Path`, `-LiteralPath`, `-PSPath` ni `-LP` (R40).
 - **Destino de una copia analizable de PowerShell:** el valor de `-Destination` si lo
   hay; si no, el último argumento posicional. **Origen:** el valor de
   `-Path`/`-LiteralPath`/`-PSPath`/`-LP` o el primer argumento posicional.
@@ -115,15 +144,17 @@ del guard original.
 
 ### R3
 CUANDO un agente distinto del `implementer` ejecuta con `Bash` un `cp` analizable
-cuyos orígenes son rutas protegidas y cuyo destino está fuera del repositorio, sin
-otro segmento que escriba en una ruta protegida (p. ej. el `spec_author` con
+cuyos orígenes son rutas protegidas y cuyo destino está fuera del repositorio, en un
+comando cuyo análisis no está degradado y sin otro segmento que escriba en una ruta
+protegida (p. ej. el `spec_author` con
 `cp -r scripts harness.json <dir>/`, o el `leader` con `cp -t <dir> harness.json`),
 el guard DEBE permitirlo.
 
 ### R4
 CUANDO el `implementer` ejecuta con `Bash` un `cp` analizable cuyos orígenes son
-archivos de enforcement y cuyo destino está fuera del repositorio, sin otro segmento
-que escriba en un archivo de enforcement (p. ej.
+archivos de enforcement y cuyo destino está fuera del repositorio, en un comando cuyo
+análisis no está degradado y sin otro segmento que escriba en un archivo de
+enforcement (p. ej.
 `cp scripts/harness_common.mjs <dir>/c.mjs`), el guard DEBE permitirlo.
 
 ### R5
@@ -141,24 +172,34 @@ se bloquea (Q1).
 SI el destino de un segmento `cp` de un comando `Bash` es una ruta protegida
 ENTONCES el guard DEBE bloquear la llamada de un agente distinto del `implementer`
 (p. ej. `cp <dir>/h.json harness.json`, `cp <dir>/h.json scripts/`,
-`cp -t scripts <dir>/h.json`, `cp harness.json <dir>/h.json -t scripts`).
+`cp -t scripts <dir>/h.json`, `cp harness.json <dir>/h.json -t scripts`), también
+cuando el `cp` no permuta las opciones y su destino real es el último operando (con
+`POSIXLY_CORRECT` o un `cp` POSIX o BSD; p. ej.
+`POSIXLY_CORRECT=1 cp -r <dir>/h.json -t <dir> scripts`,
+`export POSIXLY_CORRECT=1; cp <dir>/h.json -t <dir> scripts` o
+`cp <dir>/h.json -t <dir> scripts`).
 
 ### R7
 SI el destino de un segmento `cp` de un comando `Bash` es un archivo de enforcement
 ENTONCES el guard DEBE bloquear la llamada del `implementer` (p. ej.
-`cp <dir>/c.mjs scripts/harness_common.mjs`).
+`cp <dir>/c.mjs scripts/harness_common.mjs` o, sin permutar las opciones,
+`POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks`).
 
 ### R8
 SI un segmento `cp` de un comando `Bash` no es un `cp` analizable (p. ej. con `-l`,
 `-s`, `--link`, `--symbolic-link`, una opción abreviada como `--li`, una opción con
-el valor pegado como `-t<dir>`, un grupo de opciones con `t` o `S` como `-rt`, un
-argumento con `*` o `$`, o sin destino determinable) ENTONCES el guard DEBE contar
-todos sus argumentos como candidatos en la comprobación de rutas protegidas, como el
-guard de partida.
+el valor pegado como `-t<dir>`, un grupo de opciones con `t` o `S` como `-rt`, una
+opción después del primer argumento posicional como en
+`cp harness.json <dir>/h.json -t scripts`, un argumento con `*` o `$`, o sin destino
+determinable) ENTONCES el guard DEBE contar todos sus argumentos como candidatos en
+la comprobación de rutas protegidas, como el guard de partida.
 
 ### R9
 SI el análisis `Bash` de un comando está degradado ENTONCES el guard NO DEBE aplicar
-R2 a ningún segmento de ese comando.
+R2 a ningún segmento de ese comando y DEBE contar todos los argumentos de sus `cp`,
+como el guard de partida (p. ej. `echo $(cp harness.json <dir>/h.json)`,
+`x=$(cp harness.json <dir>/h.json)` y `echo $(ls -l); cp harness.json <dir>/h.json`
+se bloquean).
 
 ## D — `mv` desde rutas protegidas (C3)
 
@@ -177,7 +218,8 @@ origen, también con el destino fuera del repositorio (p. ej.
 ### R12
 CUANDO un agente distinto del `implementer` ejecuta con `PowerShell` una copia
 analizable de PowerShell cuyo origen es una ruta protegida y cuyo destino está fuera
-del repositorio, sin otro segmento que escriba en una ruta protegida (p. ej. el
+del repositorio, en un comando cuyo análisis PowerShell no está degradado y sin otro
+segmento que escriba en una ruta protegida (p. ej. el
 `leader` con `Copy-Item harness.json <dir>/h.json`, `cp harness.json <dir>/h.json`
 o `copy harness.json <dir>/h.json`, o el `spec_author` con
 `Copy-Item -Path harness.json -Destination <dir>/h.json`), el guard DEBE permitirlo.
@@ -196,10 +238,13 @@ el guard DEBE bloquearlo, como el guard de partida.
 `spec_author` y la de un archivo de enforcement hacia `<dir>` del `implementer`,
 permitidas; la copia hacia una ruta protegida del `leader` y hacia un archivo de
 enforcement del `implementer`, bloqueadas; el `mv` desde una ruta protegida del
-`leader`, bloqueado; y el `cp -l` desde una ruta protegida del `leader`, bloqueado; y
-con `PowerShell`, el `Copy-Item` desde una ruta protegida hacia `<dir>` del
-`spec_author`, permitido; el `Copy-Item` hacia una ruta protegida del `leader`,
-bloqueado; y el `Move-Item` desde una ruta protegida del `leader`, bloqueado.
+`leader`, bloqueado; el `cp -l` desde una ruta protegida del `leader`, bloqueado; y
+la copia hacia un archivo de enforcement del `implementer` con una opción después de
+los argumentos posicionales (`POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks`),
+bloqueada; y con `PowerShell`, el `Copy-Item` desde una ruta protegida hacia `<dir>`
+del `spec_author`, permitido; el `Copy-Item` hacia una ruta protegida del `leader`,
+bloqueado; el `Move-Item` desde una ruta protegida del `leader`, bloqueado; y el
+`cp <dir>/x -LP scripts` del `leader`, bloqueado.
 
 ### R15
 `docs/verification.md`, en el método del humo del hook («Cómo ejecutarlo sin armar
@@ -211,11 +256,12 @@ arnés solo lanza el hook, sin ejecutar el comando.
 
 ### R16
 `docs/enforcement.md`, en «Destino real de escritura vs. texto citado», DEBE
-documentar R2, R8 y R9: que de un `cp` solo cuenta como destino real el valor de
+documentar R2, R8, R9 y R39: que de un `cp` solo cuenta como destino real el valor de
 `-t`/`--target-directory` o el último argumento posicional, la lista de opciones
-reconocidas, y que con cualquier otra opción, con un argumento con caracteres de
-expansión, sin destino determinable o con el análisis degradado se cuentan todos sus
-argumentos.
+reconocidas, que las opciones van antes del primer argumento posicional, y que con
+cualquier otra opción, con una opción después del primer argumento posicional, con un
+argumento con caracteres de expansión, sin destino determinable o con el análisis
+degradado se cuentan todos sus argumentos.
 
 ### R17
 `docs/enforcement.md`, en «Análisis con el algoritmo del guard original», DEBE decir
@@ -237,19 +283,31 @@ aceptados de `design.md` §7 y los falsos positivos que se mantienen: una copia 
 PowerShell que no es analizable, que está en texto evaluado o en un bloque `{ }`, o
 con el análisis PowerShell degradado, se sigue bloqueando por su origen; un `cp`
 dentro del cuerpo de un heredoc dirigido a un shell o un intérprete sigue
-bloqueándose por su origen; `cp -r`, `-a`, `-d` o `-P` copian los enlaces simbólicos
-como enlaces, riesgo que hoy no aplica porque el repositorio no versiona enlaces
-simbólicos; y la regla de la copia de PowerShell supone que `cp` y `copy` son alias
-de `Copy-Item`, como en Windows.
+bloqueándose por su origen; un `cp` de un comando con el análisis degradado, también
+por una sustitución sin comillas dobles cuyo texto tiene espacios (p. ej.
+`echo $(ls -l); cp harness.json <dir>/h.json` o `echo $(cp harness.json <dir>/h.json)`),
+cuenta también sus orígenes, y se evita con comillas dobles alrededor de la
+sustitución o con el `cp` en otra llamada; un `cp` con una opción después del primer
+argumento posicional cuenta también sus orígenes (R39); `cp -r`, `-a`, `-d` o `-P`
+copian los enlaces simbólicos como enlaces, riesgo que hoy no aplica porque el
+repositorio no versiona enlaces simbólicos; y la regla de la copia de PowerShell
+supone que `cp` y `copy` son alias de `Copy-Item`, como en Windows: en `pwsh` fuera
+de Windows `cp` es el `cp` nativo, que con `-LP` o `-PSPath` copia al último operando
+(R40), y por eso con esos dos nombres no se admiten `-Path`, `-LiteralPath`,
+`-PSPath` ni `-LP`. El texto NO DEBE afirmar que el `cp` nativo nunca copia a una
+ruta protegida.
 
 ### R38
-`docs/enforcement.md` DEBE documentar R28, R31, R34 y R35: en «Destino real de
-escritura vs. texto citado», un bloque «Copias con `Copy-Item` en PowerShell» con la
-lista cerrada de parámetros, los caracteres excluidos, la regla de un origen y un
-destino, y que con cualquier otra forma, en texto evaluado, en un bloque `{ }` o con
-el análisis degradado se cuentan todos sus argumentos; y en «Qué escribe cada
-agente», que de un `Copy-Item`/`cp`/`copy`/`cpi` de PowerShell solo cuenta como
-destino de escritura el destino, no el valor de `-Path`/`-LiteralPath`.
+`docs/enforcement.md` DEBE documentar R28, R31, R34, R35, R40 y R41: en «Destino
+real de escritura vs. texto citado», un bloque «Copias con `Copy-Item` en PowerShell»
+con la lista cerrada de parámetros, los caracteres excluidos, la regla de un origen y
+un destino, que con el nombre `cp` o `copy` no se admiten `-Path`, `-LiteralPath`,
+`-PSPath` ni `-LP`, y que con cualquier otra forma, en texto evaluado, en un bloque
+`{ }` o con el análisis degradado se cuentan todos sus argumentos; y en «Qué escribe
+cada agente», que de un `Copy-Item`/`cp`/`copy`/`cpi` de PowerShell solo cuenta como
+destino de escritura el destino, no el valor de `-Path`/`-LiteralPath`, salvo en un
+`cp` o `copy` con `-Path`, `-LiteralPath`, `-PSPath` o `-LP`, que cuenta también esos
+valores.
 
 ## H — Draft de enforcement y verificación
 
@@ -306,7 +364,8 @@ como candidato solo el destino de la copia, sin su origen.
 ### R29
 CUANDO el `implementer` ejecuta con `PowerShell` una copia analizable de PowerShell
 cuyo origen es un archivo de enforcement y cuyo destino está fuera del repositorio o
-es su ruta de draft, sin otro segmento que escriba en un archivo de enforcement (p. ej.
+es su ruta de draft, en un comando cuyo análisis PowerShell no está degradado y sin
+otro segmento que escriba en un archivo de enforcement (p. ej.
 `Copy-Item scripts/harness_common.mjs <dir>/c.mjs`), el guard DEBE permitirlo.
 
 ### R30
@@ -320,11 +379,13 @@ decidir la llamada solo con la lista de escritura del agente: p. ej. el `leader`
 
 ### R31
 CUANDO el guard calcula los destinos de escritura de la lista por agente de un
-`Copy-Item`, `cp`, `copy` o `cpi` de PowerShell que tiene destino (el valor de
-`-Destination` o el argumento posicional que PowerShell le asigna), DEBE contar solo
-ese destino y NO el valor de `-Path`, `-LiteralPath`, `-PSPath` ni `-LP` (p. ej.
+`Copy-Item` o `cpi` de PowerShell, o de un `cp` o `copy` sin `-Path`, `-LiteralPath`,
+`-PSPath` ni `-LP` por nombre, que tiene destino (el valor de `-Destination` o el
+argumento posicional que PowerShell le asigna), DEBE contar solo ese destino y NO el
+valor de `-Path`, `-LiteralPath`, `-PSPath` ni `-LP` (p. ej.
 `Copy-Item -Path harness.json -Destination <dir>/h.json` no tiene destinos de
-escritura dentro del repositorio).
+escritura dentro del repositorio). Un `cp` o `copy` con alguno de esos parámetros
+sigue R41.
 
 ### R32
 SI el destino de una copia de PowerShell es una ruta protegida ENTONCES el guard DEBE
@@ -366,10 +427,49 @@ con un archivo de enforcement como origen, también con el destino fuera del
 repositorio (p. ej. `Move-Item scripts/harness_common.mjs <dir>/c.mjs`), el guard
 DEBE bloquearlo.
 
+## J — Cambios de la vuelta 2 (pedido de cambio del 2026-12-28)
+
+### R39
+SI en un segmento `cp` de un comando `Bash` aparece, antes de `--`, una opción (un
+argumento que empieza por `-` y no es `-` ni `--`) después del primer argumento
+posicional (p. ej. `cp <dir>/h.json -t <dir> scripts`,
+`POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks` o
+`cp harness.json <dir>/h.json -t scripts`) ENTONCES el guard NO DEBE tratarlo como
+`cp` analizable y DEBE contar todos sus argumentos como candidatos en la comprobación
+de rutas protegidas, en el análisis actual y en el algoritmo del guard original. El
+valor de `-t`, `-S`, `--target-directory` o `--suffix` en el token siguiente no es un
+argumento posicional, y un `--` después del primer argumento posicional no hace el
+`cp` no analizable (p. ej. `cp harness.json -- <dir>/h.json` sigue siendo analizable).
+
+### R40
+SI una copia de PowerShell cuyo primer token es `cp` o `copy` (sin distinguir
+mayúsculas) tiene un parámetro `-Path`, `-LiteralPath`, `-PSPath` o `-LP`, también con
+`:valor`, ENTONCES el guard NO DEBE tratarla como copia analizable de PowerShell y
+DEBE contar todos sus argumentos como candidatos en la comprobación de rutas
+protegidas (p. ej. `cp <dir>/x -LP scripts`, `cp <dir>/x -PSPath scripts`,
+`copy <dir>/x -LP scripts` y `cp -Path harness.json -Destination <dir>/h.json` se
+bloquean al `leader`). `Copy-Item` y `cpi` con esos parámetros, y `cp` y `copy` sin
+ellos, siguen R28.
+
+### R41
+CUANDO el guard calcula los destinos de escritura de la lista por agente de un `cp` o
+`copy` de PowerShell con un parámetro `-Path`, `-LiteralPath`, `-PSPath` o `-LP` por
+nombre, DEBE contar lo mismo que el guard de partida: los valores de los parámetros
+de ruta y, si no hay `-Destination`, el segundo argumento posicional (p. ej. el
+`spec_author` con `cp <dir>/x -LP progress/x.md` se bloquea, porque `progress/x.md`
+no está en su lista).
+
+### R42
+CUANDO el `implementer` termina el draft de la vuelta 2, `process_implementer.md` DEBE
+registrar, sobre una raíz de `node scripts/draft_flow.mjs stage` y con el método de
+`design.md` §8.5, la comparación del guard promovido en la vuelta 1 frente al draft
+sobre el corpus completo: casos de control, total de casos y lista de diferencias, en
+la que las únicas diferencias son las filas que `design.md` §6.3 marca «0 → 2».
+
 ## Requisitos reemplazados
 
 | Feature de origen | R<n> reemplazado | R<n> que lo sustituye | Motivo |
 |-------------------|------------------|-----------------------|--------|
 | `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R96 (solo los `cp` analizables con orígenes protegidos y un destino que el agente puede escribir) | R2, R3, R5 | `guard.py` de `f103d8b` bloqueaba esos `cp` porque contaba el origen como destino; el guard nuevo los permite, así que dejan de salir con código 2 sin proceder de texto inerte |
 | `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R12 (solo `Copy-Item`, `cp`, `copy` y `cpi` analizables cuya ruta protegida es solo el origen y cuyo destino el agente puede escribir) | R12, R28, R30 | Con la ruta protegida solo como origen de una copia analizable de PowerShell, el guard deja de salir con código 2: la copia no modifica el origen |
-| `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R67 (solo el valor de `-Path`/`-LiteralPath` de un `Copy-Item`, `cp`, `copy` o `cpi` con destino) | R31 | En una copia de PowerShell con destino, `-Path`/`-LiteralPath` es un origen que solo se lee: deja de ser destino de escritura de la lista por agente, como el origen de `cp` en `Bash` |
+| `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R67 (solo el valor de `-Path`/`-LiteralPath` de un `Copy-Item` o `cpi` con destino) | R31 | En una copia de PowerShell con destino, `-Path`/`-LiteralPath` es un origen que solo se lee: deja de ser destino de escritura de la lista por agente, como el origen de `cp` en `Bash`. En un `cp` o `copy` con esos parámetros R67 sigue vigente (R41) |

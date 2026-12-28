@@ -6,6 +6,13 @@
 > `PowerShell` en la lista por agente, y su documentación.
 > `docs/architecture.md`, «Qué NO hacer», pide documentar la razón de debilitar una
 > capa de enforcement: está en §4.
+>
+> **Vuelta 2 (pedido de cambio del humano del 2026-12-28).** Incorpora los cambios
+> 2, 3 y 4 de `process_reviewer.md` (vuelta 1/3). La decisión y la evidencia de cada
+> uno están en §11. Lo que cambia está en §3.2 (paso 4 y «Posición de las
+> opciones»), §3.3, §3.5.2 (paso 1 y «Supuesto»), §3.6, §5.1 (resumen en §5.3),
+> §5.2, §6 (filas nuevas y §6.3), §7, §8.1, §8.4, §8.5 y §9 (alternativas 9-12). El
+> cambio 1 (prueba con agentes reales) es del leader y sigue en T7.
 
 ## 1. Estado de partida: reproducción del bloqueo
 
@@ -103,10 +110,10 @@ está fuera del repositorio y `progress/` está en la lista del `leader`.
 
 | Archivo | Cambio | Cómo | R |
 |---------|--------|------|---|
-| `.claude/hooks/guard.mjs` | Destino de la copia en la comprobación de rutas protegidas de `Bash` (§3.1-§3.3) y de `PowerShell` (§3.5), y destino de la copia en la lista de escritura de `PowerShell` (§3.6) | Draft: `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/draft/_claude/hooks/guard.mjs.draft` | R2-R13, R20, R28-R37 |
-| `docs/enforcement.md` | §5.1 | En su sitio (`implementer`; `docs/` es protegida, no de enforcement) | R16-R19, R38 |
+| `.claude/hooks/guard.mjs` | Destino de la copia en la comprobación de rutas protegidas de `Bash` (§3.1-§3.3) y de `PowerShell` (§3.5), y destino de la copia en la lista de escritura de `PowerShell` (§3.6) | Draft: `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/draft/_claude/hooks/guard.mjs.draft` (en la vuelta 2, el mismo `.draft`, hoy igual al guard promovido) | R2-R13, R20, R28-R37, R39-R41 |
+| `docs/enforcement.md` | §5.1 (vuelta 2: §5.3) | En su sitio (`implementer`; `docs/` es protegida, no de enforcement) | R16-R19, R38 |
 | `docs/verification.md` | §5.2 | En su sitio | R14, R15 |
-| `specs/33-…/process_implementer.md` | Reproducción, draft, humo, trazabilidad | `implementer` | R1, R21, R25 |
+| `specs/33-…/process_implementer.md` | Reproducción, draft, humo, comparación con la vuelta 1, trazabilidad | `implementer` | R1, R21, R25, R42 |
 
 No cambian: `scripts/harness_common.mjs` (`relativeToRoot`, `isProtected`,
 `agentAllows`), `harness.json`, `.claude/settings.json`, los mensajes de bloqueo ni
@@ -169,13 +176,45 @@ function cpDestinations(toks) { … }
    - Cualquier otra opción (abreviaturas como `--li` o `--target=`, `--link`,
      `--symbolic-link`, `--attributes-only`, `-Z`…), `null`.
    - Un argumento `-` solo es posicional.
+   - **Posición (vuelta 2, R39):** una opción (un argumento que empieza por `-` y
+     no es `-` ni `--`) que aparece cuando ya hay algún posicional, `null`. El valor
+     de `-t`, `-S`, `--target-directory` o `--suffix` en el token siguiente no es
+     posicional. Un `--` después de un posicional se admite: tras él todo es
+     posicional, como hasta ahora.
 5. Si hay más de un `-t`/`--target-directory`, `null`. Con uno: hace falta al menos
    un posicional y el destino es su valor. Sin él: hacen falta al menos dos
    posicionales y el destino es el último. Si no, `null`.
 6. Devuelve `[destino]`.
 
-Las opciones se reconocen en cualquier posición antes de `--` (GNU `cp` las permuta:
-`cp harness.json <dir>/x -t scripts` copia a `scripts/`, y su destino es `scripts`).
+**Posición de las opciones (vuelta 2, cambio 2 del reviewer).** La versión anterior
+reconocía las opciones en cualquier posición antes de `--`, porque GNU `cp` las
+permuta. Pero no siempre las permuta: con `POSIXLY_CORRECT` en el entorno (prefijo
+`VAR=`, `env`, un `export` en un segmento anterior o en una llamada anterior, o
+heredado de la sesión) GNU `cp` deja de analizar opciones en el primer operando, y
+un `cp` POSIX o BSD (macOS) nunca permuta. En ese caso `-t` y su valor son
+operandos y el destino real es el **último** operando. Lo verificó el reviewer y lo
+repetí el 2026-12-28 con GNU coreutils 8.32 (Git Bash), en un directorio temporal
+fuera del repositorio:
+
+| Comando | Resultado |
+|---------|-----------|
+| `POSIXLY_CORRECT=1 cp a.txt -t d1 d2` | código 1 (`cannot stat '-t'`, `omitting directory 'd1'`), pero `d2/a.txt` creado y `d1` vacío |
+| `POSIXLY_CORRECT=1 cp -t d1 a.txt` | código 0, `d1/a.txt`: con las opciones delante no cambia nada |
+
+El guard no puede saber si `POSIXLY_CORRECT` está definida (puede venir del entorno
+de la sesión) ni qué `cp` se ejecuta. Por eso la regla no mira la variable sino la
+posición: con todas las opciones antes del primer posicional, el `cp` con
+permutación y el `cp` sin ella leen igual las opciones y los operandos (es la
+sintaxis de las utilidades POSIX). Con una opción después de un posicional, el
+destino depende de la implementación y el `cp` no es analizable (fail-closed). Un
+`--` tras un posicional no cambia el último operando en ninguna de las dos lecturas
+(sin permutación es un operando más; con ella, el separador), así que se admite.
+
+Efecto: X01-X05 del reviewer (B68-B71) vuelven a dar 2; B6
+(`cp harness.json <dir>/h.json -t scripts`) sigue en 2, ahora por R39. Coste: un
+`cp` correcto con GNU y las opciones al final (`cp <dir>/h.json -t <dir> scripts`,
+B71) se bloquea por sus orígenes. Es un falso positivo aceptado (§7) y se evita
+poniendo las opciones delante.
 
 **Por qué se excluyen `-l` y `-s`.** Con ellas `cp` crea un enlace duro o simbólico
 al origen: escribir después en el destino (fuera del repositorio) escribiría en la
@@ -191,6 +230,41 @@ enmascarar) o si lo está alguno de sus análisis internos. Con `degraded`,
 `bashProtectedTargets` no usa `cpDestinations` en ningún segmento y pasa
 `allowCp = false` al algoritmo original. Así R57 de la feature 3 («bloquear lo que hoy
 se bloquea» con comillas sin cerrar o heredoc sin terminador) sigue cumpliéndose.
+
+**Qué textos degradan (vuelta 2, cambio 3 del reviewer; sin cambio de código).** Los
+«análisis internos» de los que se propaga `degraded` (`guard.mjs` promovido en la
+vuelta 1, `bashAnalysis`, línea 882) son todos los textos que `bashAnalysis` vuelve a
+analizar como script: sustituciones, `bash -c`/`eval`, valores `VAR=` y, en un
+comando no inerte, cada argumento con espacios, `<>;&|`, acento grave o `$(`
+(línea 853). Entre estos están los fragmentos que deja `tokenize` al partir por los
+espacios una sustitución sin comillas dobles: `echo $(ls -l)` da los tokens `$(ls` y
+`-l)`, y `$(ls` (paréntesis sin cerrar) degrada. Lo mismo pasa con `` `ls `` de
+`` echo `ls -l` `` y con un literal con una comilla sin pareja (`echo "a 'b"`). Con
+`degraded`, ningún `cp` del comando se analiza (R9): se cuentan sus orígenes.
+
+La versión anterior del glosario solo hablaba del nivel superior y de la recursión, y
+el reviewer lo leyó como una contradicción con R2 y R3 (X18 y dos casos más). Se
+elige la **salida más barata**: el glosario («Análisis degradado») pasa a describir lo
+que ya hace el guard, R3 y R4 se limitan a un comando cuyo análisis no está
+degradado, R9 añade los ejemplos y el falso positivo se documenta (R19, §5.1, §7). El
+código de `bashAnalysis` no cambia en la vuelta 2. Medido el 2026-12-28 con el
+`command` real del hook sobre el guard promovido en la vuelta 1 (= el de la vuelta 2
+en esta parte):
+
+| Caso | Comando (`leader`, `Bash`) | Código |
+|------|----------------------------|--------|
+| B72 | `echo $(cp harness.json <dir>/h.json)` | 2 |
+| B73 | `x=$(cp harness.json <dir>/h.json)` | 2 |
+| B74 | `echo $(ls -l); cp harness.json <dir>/h.json` | 2 |
+| B75 | `` echo `ls -l`; cp harness.json <dir>/h.json `` | 2 |
+| B76 | `echo "a 'b"; cp harness.json <dir>/h.json` | 2 |
+| K37 | `echo "$(ls -l)"; cp harness.json <dir>/h.json` | 0 |
+| K38 | `echo "$(cp harness.json <dir>/h.json)"` | 0 |
+| — | `echo $(ls); cp harness.json <dir>/h.json` | 0 |
+| — | `` echo `ls`; cp harness.json <dir>/h.json `` | 0 |
+
+El rodeo es poner la sustitución entre comillas dobles (K37, K38) o el `cp` en otra
+llamada. La alternativa de corregir el código está en §9, alternativa 10.
 
 ### 3.4 Lo que no cambia (deliberadamente)
 
@@ -261,6 +335,9 @@ function psCopyDestination(segment) { … }
    - **Con valor** (en el token siguiente, o pegado con `:` y no vacío):
      `-Path`, `-LiteralPath`, `-PSPath`, `-LP` (grupo origen) y `-Destination`.
      Sin valor, `null`.
+   - **Grupo origen con `cp` o `copy` (vuelta 2, R40):** si `toks[0]`, en
+     minúsculas, es `cp` o `copy` y el parámetro es del grupo origen (con o sin
+     `:valor`), `null`. Con `Copy-Item` y `cpi` no cambia nada.
    - **Interruptores** (sin `:`): `-Recurse`, `-Force`, `-Container`, `-PassThru`,
      `-Verbose`, `-WhatIf`.
    - Un token que no empieza por `-` es posicional.
@@ -280,13 +357,39 @@ acento grave: cualquiera de ellos puede cambiar qué parámetro recibe cada valo
 Todo lo que no está en la lista vuelve al comportamiento de partida (fail-closed,
 R34), con el mismo criterio que la lista de `cp` (Q3).
 
-**Supuesto: `cp` y `copy` son alias de `Copy-Item`.** Lo son en Windows, donde
-Claude Code ofrece la herramienta `PowerShell`. En `pwsh` fuera de Windows `cp` es el
-`cp` nativo: con la lista cerrada, sus parámetros (`-Recurse`, `-Force`,
-`-Destination`, `-Container`…) no son opciones válidas de GNU `cp` y el comando falla;
-`-Path` y `-LiteralPath` serían `-P -a -t h` y `-L -i -t eralPath`, con destino `h`
-o `eralPath` en la carpeta actual. Ninguno escribe en una ruta protegida. Se
-documenta (R19, §7).
+**Supuesto: `cp` y `copy` son alias de `Copy-Item` (corregido en la vuelta 2, cambio
+4 del reviewer).** Lo son en Windows, donde Claude Code ofrece la herramienta
+`PowerShell`. En `pwsh` fuera de Windows, `cp` es el `cp` nativo, que lee cada
+parámetro de PowerShell como un grupo de opciones cortas. La versión anterior decía
+que con la lista cerrada el `cp` nativo nunca escribe en una ruta protegida. Es
+falso: `-LP` son las opciones `-L -P` y `-PSPath` son `-P -S Path`, y con las dos el
+destino es el último operando. Así, `cp <dir>/x -LP scripts` copia a `scripts/`, y
+el guard de la vuelta 1 lo permite porque toma `<dir>/x` como destino (X08). Medido
+el 2026-12-28 con GNU coreutils 8.32 (Git Bash), con `cp a.txt <parámetro> d` en un
+directorio temporal fuera del repositorio:
+
+| Parámetro | Lectura del `cp` nativo | Resultado |
+|-----------|-------------------------|-----------|
+| `-Recurse`, `-Force`, `-Container`, `-PassThru`, `-Verbose`, `-WhatIf`, `-Destination` | grupo con una letra que no es opción (`e`, `F`, `C`, `h`, `V`, `W`, `D`) | código 1 (`unknown option`), sin copiar nada |
+| `-Path` | `-P -a -t h` | código 1 (`failed to access 'h'`): el destino es `h`, relativo a la carpeta actual |
+| `-LiteralPath` | `-L -i -t eralPath` | código 1 (`failed to access 'eralPath'`): destino `eralPath` |
+| `-PSPath` | `-P -S Path` | código 0, `d/a.txt`: **el destino es el último operando** |
+| `-LP` | `-L -P` | código 0, `d/a.txt`: **ídem** |
+
+Corrección (R40): con el nombre `cp` o `copy`, cualquier parámetro del grupo origen
+hace la copia no analizable. Lo que queda analizable con esos nombres son los
+posicionales, `-Destination` y los interruptores: el `cp` nativo, o los rechaza (la
+tabla: código 1 sin copiar), o, con solo posicionales, toma como destino el último,
+que es el mismo que toma el guard. Se excluyen también `-Path` y `-LiteralPath`
+aunque hoy solo copien a `h` o `eralPath` (o a `h:…`, `eralPath:…` con `:valor`). Así
+la seguridad de la regla no depende de que ninguna entrada de `protected_paths` se
+llame así ni de la carpeta actual. `copy` no es un comando nativo habitual, pero se
+trata igual que `cp` por si lo hubiera. Con `Copy-Item` y `cpi` no hay ambigüedad:
+siempre son el cmdlet.
+
+Limitación: la tabla está verificada con GNU `cp`. Con un `cp` BSD (macOS) `-LP`
+también es `-L -P`, y queda excluido. Con otras implementaciones (p. ej. uutils) no
+está verificada (§7).
 
 #### 3.5.3 Ejemplos
 
@@ -301,6 +404,10 @@ documenta (R19, §7).
 | `cp -r scripts <dir>/s` | — (`-r` abreviado) | `null`: todos los argumentos (R34) |
 | `Copy-Item harness.json,README.md <dir>` | — (`,`) | `null` (R34) |
 | `Copy-Item harness.json` | — (sin destino) | `null` (R34) |
+| `cp <dir>/x -LP scripts` | — (`cp` con `-LP`) | `null`: todos los argumentos; `scripts` bloquea (R40) |
+| `cp -Path harness.json -Destination <dir>/h.json` | — (`cp` con `-Path`) | `null` (R40) |
+| `cp -Destination <dir>/h.json harness.json` | `<dir>/h.json` | Candidato fuera del repositorio |
+| `Copy-Item <dir>/x -LP progress/x.md` | `<dir>/x` | Ídem (el origen es `progress/x.md`) |
 
 ### 3.6 Lista de escritura de la copia de `PowerShell` (R31)
 
@@ -324,6 +431,19 @@ tiene solo `progress/h.json` (permitido al `leader`, R30);
 `Copy-Item -Path <dir>/x -Destination progress/x.md` sigue bloqueado al
 `spec_author` por la lista.
 
+**Excepción de `cp` y `copy` (vuelta 2, R41).** Si el nombre es `cp` o `copy` y hay
+un parámetro `-Path`, `-LiteralPath`, `-PSPath` o `-LP` por nombre (`sourceNamed` en
+`true`), la rama devuelve lo del guard de partida, antes de las reglas de R31: con
+`-Destination`, `named` (los valores de todos los parámetros de ruta, también
+`-Path`); sin él, `[...named, ...split(positional.slice(1, 2))]`. Motivo:
+con el `cp` nativo (§3.5.2, «Supuesto»), `cp <dir>/x -LP progress/x.md` copia a
+`progress/x.md`. Con R31 sin la excepción, la lista tomaba `<dir>/x` como destino y
+el `spec_author` lo podía ejecutar. Medido el 2026-12-28: guard de partida 2 (lista
+de escritura), guard promovido en la vuelta 1 **0**. Es una regresión que el corpus
+de la vuelta 1 no cubría (B83). `progress/` no es protegida, así que R40 no la
+cubre. Con `Copy-Item` y `cpi` R31 no cambia: `Copy-Item <dir>/x -LP progress/x.md`
+lee `progress/x.md` y escribe en `<dir>/x` (K41, 0).
+
 ## 4. Por qué se puede relajar
 
 - Una copia no modifica sus orígenes: `cp` salvo con `-l`/`-s` (excluidas);
@@ -333,7 +453,9 @@ tiene solo `progress/h.json` (permitido al `leader`, R30);
   de enforcement, para el `implementer`), se bloquea (R6, R7, R32, R33). Dentro del
   repositorio, además, decide la lista de escritura (R5, R30).
 - Todo lo que no se puede analizar con seguridad vuelve al comportamiento de partida
-  (R8, R9, R34, R35).
+  (R8, R9, R34, R35, R39, R40). Eso incluye lo que depende del `cp` que se ejecute:
+  si permuta las opciones (R39) y si en `PowerShell` `cp` es el alias o el `cp`
+  nativo (R40, R41).
 - `mv` y `Move-Item` no cambian: modifican el origen (R10, R11, R36, R37).
 - La capa 3 (pre-commit y CI) no cambia: un cambio en una ruta protegida sigue
   necesitando una feature.
@@ -384,12 +506,16 @@ empieza por «Siguen leyéndose como destino real» por:
 > `--no-clobber`, `--no-dereference`, `--no-preserve=…`, `--no-target-directory`,
 > `--one-file-system`, `--parents`, `--preserve[=…]`, `--recursive`,
 > `--reflink[=…]`, `--remove-destination`, `--sparse=…`, `--strip-trailing-slashes`,
-> `--suffix[=]…`, `--target-directory[=]…`, `--update[=…]`, `--verbose`), ningún
+> `--suffix[=]…`, `--target-directory[=]…`, `--update[=…]`, `--verbose`), todas
+> delante del primer argumento posicional (un `--` detrás sí se admite), ningún
 > argumento con `*`, `?`, `[`, `{`, `}`, `$` o acento grave ni que empiece por `~`, un solo
 > `-t`/`--target-directory` y un destino determinable. Con cualquier otra opción
 > (incluidas `-l`, `-s`, `--link`, `--symbolic-link`, que enlazan el destino con el
-> origen, las abreviadas y las de valor pegado como `-t<dir>`), sin destino o con el
-> análisis degradado, se cuentan todos sus argumentos (fail-closed). Se aplica en el
+> origen, las abreviadas y las de valor pegado como `-t<dir>`), con una opción
+> después de un argumento posicional (`cp /fuera/a -t /fuera scripts`: con
+> `POSIXLY_CORRECT` o con un `cp` BSD las opciones no se permutan y el destino es el
+> último operando), sin destino o con el análisis degradado (ver «Limitaciones
+> conocidas»), se cuentan todos sus argumentos (fail-closed). Se aplica en el
 > análisis actual y en el algoritmo del guard original, en cualquier nivel
 > (sustituciones, `bash -c`, `eval`).
 >
@@ -405,6 +531,10 @@ empieza por «Siguen leyéndose como destino real» por:
 > `-PassThru`, `-Verbose`, `-WhatIf`), exactamente un origen y un destino, y sin
 > `$`, `*`, `?`, `[`, `]`, `{`, `}`, `(`, `)`, `@`, `,`, `&`, `#`, `<`, `>`, acento
 > grave, `''`, `""` ni parámetros entre comillas, ni argumentos que empiecen por `~`.
+> Con el nombre `cp` o `copy` no se admiten `-Path`, `-LiteralPath`, `-PSPath` ni
+> `-LP`: en `pwsh` fuera de Windows `cp` es el `cp` nativo, que lee `-LP` como
+> `-L -P` y copia al último operando (`cp /fuera/x -LP scripts` copiaría a
+> `scripts/`); usa `Copy-Item` o la forma posicional.
 > Con cualquier otra forma (abreviaturas como `-r` o `-Dest`, otros parámetros, varios
 > orígenes, sin destino), en texto evaluado (`iex`, `Invoke-Expression`,
 > `powershell -c`, `pwsh -c`, `cmd /c`, también desde `Bash`), en un bloque `{ }` o
@@ -432,7 +562,9 @@ Texto nuevo:
 > …y los cmdlets de escritura de PowerShell con `-Path|-FilePath|-LiteralPath|-Destination`
 > o el primer argumento posicional; de un `Copy-Item`/`cp`/`copy`/`cpi` con destino,
 > solo el destino (`-Destination` o el posicional que le corresponde), no
-> `-Path`/`-LiteralPath`.
+> `-Path`/`-LiteralPath`, salvo en un `cp` o `copy` con `-Path`, `-LiteralPath`,
+> `-PSPath` o `-LP`, que cuenta también esos valores (fuera de Windows `cp` es el
+> `cp` nativo).
 
 Y en la frase siguiente, «Las rutas que solo se leen (`cat x`, origen de `cp`, …)»
 pasa a «Las rutas que solo se leen (`cat x`, origen de `cp` o de `Copy-Item`, …)».
@@ -464,7 +596,17 @@ mantienen (fail-closed)»:
 >   ruta;
 > - un `cp` con opciones fuera de la lista de «Copias con `cp`» o con un argumento
 >   con `$` o `*`, o que empieza por `~`, cuenta también sus orígenes: usa rutas
->   literales y opciones de la lista.
+>   literales y opciones de la lista;
+> - un `cp` con una opción después de un argumento posicional
+>   (`cp /fuera/a -t /fuera scripts`) cuenta también sus orígenes, aunque GNU `cp`
+>   permute las opciones: pon las opciones delante;
+> - un `cp` en un comando cuyo análisis está degradado cuenta también sus orígenes.
+>   Degrada cualquier texto que el guard vuelve a analizar como script y no puede
+>   delimitar, también los fragmentos de una sustitución sin comillas dobles cuyo
+>   texto tiene espacios (`echo $(ls -l); cp harness.json /fuera/h.json`,
+>   `x=$(cp harness.json /fuera/h.json)`, `` echo `ls -l` ``) y un literal con una
+>   comilla sin pareja (`echo "a 'b"`): pon la sustitución entre comillas dobles
+>   (`"$(ls -l)"`) o el `cp` en otra llamada.
 
 Y como viñetas propias de la lista principal:
 
@@ -474,9 +616,14 @@ Y como viñetas propias de la lista principal:
 >   no versiona enlaces simbólicos (`git ls-files -s` sin modo `120000`) y un draft
 >   no los admite.
 > - La regla de «Copias con `Copy-Item` en PowerShell» supone que `cp` y `copy` son
->   alias de `Copy-Item`, como en Windows. En `pwsh` fuera de Windows son el `cp`
->   nativo; con los parámetros de la lista el comando falla o copia a una carpeta
->   relativa (`-Path` se lee como `-P -a -t h`), nunca a una ruta protegida.
+>   alias de `Copy-Item`, como en Windows. En `pwsh` fuera de Windows `cp` es el `cp`
+>   nativo, que lee cada parámetro como opciones cortas: `-LP` es `-L -P` y
+>   `-PSPath` es `-P -S Path`, y con ellas copia al último operando. Por eso, con
+>   esos dos nombres, `-Path`, `-LiteralPath`, `-PSPath` y `-LP` hacen la copia no
+>   analizable y cuentan en la lista de escritura. Con las demás formas admitidas,
+>   el `cp` nativo (GNU) rechaza el parámetro sin copiar nada o, con solo argumentos
+>   posicionales, copia al último, que es el destino que toma el guard. Con un `cp`
+>   que no sea GNU ni BSD no está verificado.
 
 ### 5.2 `docs/verification.md`
 
@@ -495,6 +642,10 @@ redirección real y copias.**». Filas nuevas al final de su tabla (`<dir>`: R15
 | Copia desde una ruta protegida hacia fuera | `spec_author` | `PowerShell` | `Copy-Item -Path harness.json -Destination <dir>/h.json` | 0 |
 | Copia hacia una ruta protegida | `leader` | `PowerShell` | `Copy-Item <dir>/h.json harness.json` | 2 |
 | Movimiento desde una ruta protegida | `leader` | `PowerShell` | `Move-Item harness.json <dir>/h.json` | 2 |
+| Copia hacia un archivo de enforcement con la opción tras los argumentos | `implementer` | `Bash` | `POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks` | 2 |
+| Copia con `cp` y `-LP` hacia una ruta protegida | `leader` | `PowerShell` | `cp <dir>/x -LP scripts` | 2 |
+
+Las dos últimas filas son de la vuelta 2 (§5.3).
 
 **Método (R15).** En «Cómo ejecutarlo sin armar rutas por partes», paso 1, tras
 «Los payloads van **literales** en el script: rutas protegidas, `>` y saltos de
@@ -504,6 +655,20 @@ línea tal cual.», añadir:
 > temporal. El arnés solo lanza el hook con el payload: no ejecuta el comando (un
 > `mv` o un `cp` de la tabla no mueve ni copia nada).
 
+### 5.3 Lo que cambia en la vuelta 2 sobre los textos ya escritos
+
+En la vuelta 1 el `implementer` escribió los textos de §5.1 y §5.2 (T2, T3). En la
+vuelta 2 cambian solo estos pasajes. El texto final es el de §5.1 y §5.2:
+
+| Archivo | Sección | Cambio | R |
+|---------|---------|--------|---|
+| `docs/enforcement.md` | «Destino real de escritura vs. texto citado», «Copias con `cp`» | Añade «todas delante del primer argumento posicional (un `--` detrás sí se admite)» y la frase «con una opción después de un argumento posicional (…)», y remite a «Limitaciones conocidas» para el análisis degradado | R16 |
+| `docs/enforcement.md` | Ídem, «Copias con `Copy-Item` en PowerShell» | Añade la frase «Con el nombre `cp` o `copy` no se admiten `-Path`, …» | R38 |
+| `docs/enforcement.md` | «Qué escribe cada agente», viñeta de `Bash` y `PowerShell` | Añade «salvo en un `cp` o `copy` con `-Path`, …» | R38 |
+| `docs/enforcement.md` | «Limitaciones conocidas», «Falsos positivos que se mantienen» | Dos viñetas nuevas: opción después de un posicional y análisis degradado | R19 |
+| `docs/enforcement.md` | «Limitaciones conocidas», viñeta del supuesto de `cp` y `copy` | Sustituye la viñeta entera: quita la afirmación falsa («nunca a una ruta protegida») | R19 |
+| `docs/verification.md` | Punto 3, «Casos obligatorios del guard: texto citado, redirección real y copias» | Dos filas nuevas al final de la tabla | R14 |
+
 ## 6. Corpus
 
 `<dir>`: ruta absoluta literal fuera del repositorio. «Partida» es el código del
@@ -511,6 +676,13 @@ guard de partida (medido en §1.2 cuando hay `P<n>`; las filas de `PowerShell` K
 y B36-B57 también se midieron el 2026-12-27 con el mismo arnés; el resto lo mide el
 `implementer`, R1/R21). «2 → 0» marca las regresiones esperadas de R23. `leader` es
 `agent_type` vacío. Todos con `Bash` salvo «(`PowerShell`)».
+
+Filas de la vuelta 2: K35-K41 y B68-B83. Las medí el 2026-12-28 con el `command` real
+del hook en dos raíces: una raíz temporal con `git archive 14245ba` (guard de partida,
+columna «Partida») y el repositorio con el guard promovido en la vuelta 1. Los
+controles B1 y B36 dieron 2 en las dos. Entre paréntesis va el caso del reviewer
+(`X<n>`) cuando lo hay. Las filas cuyo código cambia de la vuelta 1 a la 2 están en
+§6.3. Total del corpus: 144 casos (121 + 23).
 
 ### 6.1 Se permiten
 
@@ -550,6 +722,13 @@ y B36-B57 también se midieron el 2026-12-27 con el mismo arnés; el resto lo mi
 | K32 | `leader` (`PowerShell`) | `Copy-Item -Path harness.json -Destination progress/h.json` | 2 | 0 (2 → 0) | R30, R31 |
 | K33 | `implementer` (`PowerShell`) | `Copy-Item docs/specs.md <dir>/s.md` | 0 | 0 | R29 |
 | K34 | `leader` (`PowerShell`) | `Copy-Item -Path <dir>/h.json -Destination progress/h.json` (P23) | 0 | 0 | R31 |
+| K35 | `leader` | `POSIXLY_CORRECT=1 cp -t <dir> harness.json` | 2 | 0 (2 → 0) | R3, R39 |
+| K36 | `leader` | `cp harness.json -- <dir>/h.json` | 2 | 0 (2 → 0) | R3, R39 |
+| K37 | `leader` | `echo "$(ls -l)"; cp harness.json <dir>/h.json` | 2 | 0 (2 → 0) | R2, R3 |
+| K38 | `leader` | `echo "$(cp harness.json <dir>/h.json)"` | 2 | 0 (2 → 0) | R2, R3 |
+| K39 | `leader` (`PowerShell`) | `cp -Destination <dir>/h.json harness.json` | 2 | 0 (2 → 0) | R12, R40 |
+| K40 | `leader` (`PowerShell`) | `cp -Recurse scripts <dir>/s` | 2 | 0 (2 → 0) | R12, R40 |
+| K41 | `spec_author` (`PowerShell`) | `Copy-Item <dir>/x -LP progress/x.md` | 2 | 0 (2 → 0) | R31, R41 |
 
 ### 6.2 Se bloquean
 
@@ -622,6 +801,35 @@ K19, K20 y K21 por Q2; sus números no se reutilizan.
 | B65 | `implementer` (`PowerShell`) | `Move-Item scripts/harness_common.mjs <dir>/c.mjs` | 2 | 2 | R37 |
 | B66 | `leader` (`PowerShell`) | `Copy-Item harness.json <dir>/h.json; Remove-Item scripts/x` | 2 | 2 | R12 |
 | B67 | `leader` (`PowerShell`) | `Copy-Item harness.json <dir>/h.json; 'x' > README.md` | 2 | 2 | R12 |
+| B68 | `implementer` | `POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks` (X02) | 2 | 2 | R7, R39 |
+| B69 | `leader` | `POSIXLY_CORRECT=1 cp -r <dir>/h.json -t <dir> scripts` (X01) | 2 | 2 | R6, R39 |
+| B70 | `leader` | `export POSIXLY_CORRECT=1; cp <dir>/h.json -t <dir> scripts` (X04) | 2 | 2 | R6, R39 |
+| B71 | `leader` | `cp <dir>/h.json -t <dir> scripts` (X05) | 2 | 2 | R6, R39 |
+| B72 | `leader` | `echo $(cp harness.json <dir>/h.json)` (X18) | 2 | 2 | R9 |
+| B73 | `leader` | `x=$(cp harness.json <dir>/h.json)` | 2 | 2 | R9 |
+| B74 | `leader` | `echo $(ls -l); cp harness.json <dir>/h.json` | 2 | 2 | R9 |
+| B75 | `leader` | `` echo `ls -l`; cp harness.json <dir>/h.json `` | 2 | 2 | R9 |
+| B76 | `leader` | `echo "a 'b"; cp harness.json <dir>/h.json` | 2 | 2 | R9 |
+| B77 | `leader` (`PowerShell`) | `cp <dir>/x -LP scripts` (X08) | 2 | 2 | R32, R40 |
+| B78 | `leader` (`PowerShell`) | `cp <dir>/x -PSPath scripts` | 2 | 2 | R32, R40 |
+| B79 | `leader` (`PowerShell`) | `copy <dir>/x -LP scripts` | 2 | 2 | R32, R40 |
+| B80 | `leader` (`PowerShell`) | `cp -LP harness.json <dir>/h.json` | 2 | 2 | R40 |
+| B81 | `leader` (`PowerShell`) | `cp -Path harness.json -Destination <dir>/h.json` | 2 | 2 | R40 |
+| B82 | `spec_author` (`PowerShell`) | `cp -LiteralPath harness.json <dir>/h.json` | 2 | 2 | R40 |
+| B83 | `spec_author` (`PowerShell`) | `cp <dir>/x -LP progress/x.md` | 2 | 2 (lista de escritura) | R41 |
+
+### 6.3 Filas que cambian de la vuelta 1 a la vuelta 2
+
+Con el guard promovido en la vuelta 1 (medido el 2026-12-28) estas filas dan 0; con
+el draft de la vuelta 2 deben dar 2 («0 → 2»). Son las únicas diferencias que acepta
+R42: todas las demás filas del corpus, incluidas K35-K41 y B72-B76, dan lo mismo en
+las dos vueltas.
+
+| Filas | Vuelta 1 | Vuelta 2 | Motivo |
+|-------|----------|----------|--------|
+| B68, B69, B70, B71 | 0 | 2 (0 → 2) | R39 (cambio 2) |
+| B77, B78, B79, B80, B81, B82 | 0 | 2 (0 → 2) | R40 (cambio 4) |
+| B83 | 0 | 2 (0 → 2) | R41 (cambio 4, lista de escritura) |
 
 ## 7. Riesgos aceptados
 
@@ -634,9 +842,28 @@ K19, K20 y K21 por Q2; sus números no se reutilizan.
   `execBodies`: falso positivo aceptado, documentado (R19).
 - **Copias de `PowerShell` anidadas o no analizables.** B44-B61 siguen bloqueados:
   falsos positivos aceptados (fail-closed), documentados (R19, R38).
-- **`cp`/`copy` en `pwsh` fuera de Windows** (§3.5.2, «Supuesto»): con los
-  parámetros de la lista el `cp` nativo falla o copia a una carpeta relativa que no es
-  una ruta protegida. Documentado (R19).
+- **`cp`/`copy` en `pwsh` fuera de Windows** (§3.5.2, «Supuesto»; corregido en la
+  vuelta 2). La versión anterior aceptaba como riesgo que el `cp` nativo «falla o
+  copia a una carpeta relativa». Era falso con `-LP` y `-PSPath` (X08). Ahora, con
+  esos nombres, el grupo origen hace la copia no analizable (R40) y cuenta en la
+  lista de escritura (R41). Lo que queda analizable lo rechaza el `cp` nativo (GNU)
+  sin copiar o lo copia al último posicional, que es el destino que toma el guard.
+  Riesgo residual aceptado: verificado con GNU `cp` 8.32. Con otra implementación de
+  `cp` (uutils, BusyBox) no está verificado que rechace los interruptores de la
+  lista. Documentado (R19).
+- **Falso positivo: `cp` con una opción después de un posicional** (vuelta 2, R39).
+  `cp <dir>/h.json -t <dir> scripts` (B71) es correcto con GNU `cp`, que permuta,
+  pero se bloquea por sus orígenes, porque sin permutación el destino es `scripts`.
+  Rodeo: las opciones delante. Documentado (R19).
+- **Falso positivo: análisis degradado por un fragmento** (vuelta 2, cambio 3,
+  §3.3). Una sustitución sin comillas dobles cuyo texto tiene espacios, o un literal
+  con una comilla sin pareja, degrada el comando, y sus `cp` cuentan los orígenes
+  (B72-B76). Rodeo: comillas dobles alrededor de la sustitución o el `cp` en otra
+  llamada. Documentado (R19).
+- **Falso positivo: `cp`/`copy` de `PowerShell` con `-Path`** (vuelta 2, R40).
+  `cp -Path harness.json -Destination <dir>/h.json` es correcto en Windows, pero se
+  bloquea (B81). Rodeo: `Copy-Item` con los mismos parámetros (K21) o la forma
+  posicional (K20). Documentado (R38).
 - **Destino por la tubería en `PowerShell`.** `-Destination` acepta valores de la
   tubería por nombre de propiedad. Es un hueco previo (hoy una copia sin argumentos
   de destino tampoco cuenta lo que llega por la tubería) que esta feature no amplía:
@@ -664,11 +891,33 @@ K19, K20 y K21 por Q2; sus números no se reutilizan.
    (§8.2) y prueba con agentes reales (§8.3) orquestada por el leader.
 6. **Cierre** (R26, R27): `check` en 0, borrar `draft/`, `./init.sh` verde.
 
+**Vuelta 2** (pedido de cambio del 2026-12-28). Los pasos 1-4 ya se hicieron. Tras
+aprobar el humano el spec revisado:
+
+2b. El `implementer` corrige en su sitio los pasajes de §5.3 y edita el `.draft` que
+    sigue en `specs/33-…/draft/_claude/hooks/guard.mjs.draft`, hoy igual al guard
+    promovido (`check` sale con 0). Si no existiera, lo crea con `add`. Cambia solo
+    `cpDestinations` (§3.2, paso 4, «Posición»), `psCopyDestination` (§3.5.2, paso 3,
+    «Grupo origen con `cp` o `copy`») y la rama `PS_COPY` de `psCommandTargets`
+    (§3.6, «Excepción de `cp` y `copy`»).
+3b. **Draft verificado en `stage`** (R21, R42): como el paso 3, con el corpus de 144
+    casos y el humo de R14 (11 filas), más la comparación de §8.5. `check` sale con 1
+    (solo `.claude/hooks/guard.mjs` pendiente).
+4b. El humano promueve de nuevo; el leader commitea con `Agente: humano`.
+5b. **Reviewer**: lo del paso 5 sobre el guard promovido en la vuelta 2. La
+    comparación diferencial de §8.2 sigue siendo frente al guard de partida
+    (`14245ba`).
+6. Cierre, como arriba.
+
+Sincronizar con `main` (`/sync-main`) lo decide el leader. `origin/main` cambió
+`.claude/hooks/guard.mjs` (feature 29), pero eso no cambia este diseño.
+
 ### 8.2 Comparación diferencial (R23)
 
 Raíz temporal fuera del repositorio con dos copias del guard sobre el mismo
-`harness.json` (el del repositorio): el de partida (`git show origin/main:.claude/hooks/guard.mjs`)
-y el promovido, cada uno con `scripts/harness_common.mjs`. Casos de control B1
+`harness.json` (el del repositorio): el de partida (`git show 14245ba:.claude/hooks/guard.mjs`,
+el de `origin/main` cuando empezó la feature) y el promovido, cada uno con
+`scripts/harness_common.mjs`. Casos de control B1
 (`Bash`) y B36 (`PowerShell`): el de partida debe dar 2 en los dos antes de contar; si
 no, la comparación no vale. Se evalúan todas las filas de §6 en los dos, con el
 `command` real del hook. Se publica: total, controles, lista de diferencias.
@@ -695,22 +944,22 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 | R | Comprobación |
 |---|--------------|
 | R1 | Inspección de `process_implementer.md`, «Reproducción»: P1-P23 con su código |
-| R2 | Lectura de `bashProtectedTargets` y `legacyProtectedTargets` del guard promovido (§3.1) y corpus K1-K16 |
-| R3 | Corpus K1-K12, K18, B33, B34 |
+| R2 | Lectura de `bashProtectedTargets` y `legacyProtectedTargets` del guard promovido (§3.1) y corpus K1-K16, K37, K38 |
+| R3 | Corpus K1-K12, K18, K35-K38, B33, B34 |
 | R4 | Corpus K13, K14, K17 |
 | R5 | Corpus K15, K16, B2 |
-| R6 | Corpus B3-B7 |
-| R7 | Corpus B8, B9 |
+| R6 | Corpus B3-B7, B69-B71 |
+| R7 | Corpus B8, B9, B68 |
 | R8 | Corpus B10-B22 |
-| R9 | Corpus B23 y lectura de §3.3 en el guard promovido |
+| R9 | Corpus B23, B72-B76 y lectura de §3.3 en el guard promovido (propagación de `degraded` desde todos los análisis internos) |
 | R10 | Corpus B24, B25 |
 | R11 | Corpus B26 |
-| R12 | Corpus K19-K28, B66, B67 |
+| R12 | Corpus K19-K28, K39, K40, B66, B67 |
 | R13 | Corpus B30-B32 |
-| R14 | `grep -n "Copia desde rutas protegidas hacia fuera\|Movimiento desde una ruta protegida\|Copia con enlace\|Copy-Item -Path harness.json\|Move-Item harness.json" docs/verification.md` y lectura de la tabla |
+| R14 | `grep -n "Copia desde rutas protegidas hacia fuera\|Movimiento desde una ruta protegida\|Copia con enlace\|Copy-Item -Path harness.json\|Move-Item harness.json\|POSIXLY_CORRECT=1 cp <dir>/guard.mjs\|cp <dir>/x -LP scripts" docs/verification.md` y lectura de la tabla (las 11 filas de §5.2) |
 | R15 | Lectura de `docs/verification.md`, «Cómo ejecutarlo sin armar rutas por partes», paso 1 |
-| R16-R19 | Lectura de las secciones de `docs/enforcement.md` frente a §5.1 |
-| R20 | `node scripts/draft_flow.mjs check <name>` con 0 tras la promoción y `git log` de `.claude/hooks/guard.mjs` (único commit de la rama con `Agente: humano`) |
+| R16-R19 | Lectura de las secciones de `docs/enforcement.md` frente a §5.1 (en R19, además, `grep -c "nunca a una ruta protegida" docs/enforcement.md` da 0) |
+| R20 | `node scripts/draft_flow.mjs check <name>` con 0 tras la promoción y `git log` de `.claude/hooks/guard.mjs` (los únicos commits de la rama que lo tocan son las promociones, cada uno con `Agente: humano`) |
 | R21 | Inspección de `process_implementer.md`, «Draft de enforcement» |
 | R22 | Humo del corpus completo tras la promoción |
 | R23 | Inspección de `process_reviewer.md`, «Comparación diferencial» |
@@ -721,14 +970,29 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 | R28 | Lectura de `powershellAnalysis` (`nested`, `degraded`) y `powershellProtectedTargets` del guard promovido (§3.5.1) y corpus K19-K32 |
 | R29 | Corpus K29, K30, K33 |
 | R30 | Corpus K31, K32, B37 |
-| R31 | Lectura de la rama `PS_COPY` de `psCommandTargets` (§3.6) y corpus K21, K25, K27, K30, K32, K34, B38 |
-| R32 | Corpus B39-B42 |
+| R31 | Lectura de la rama `PS_COPY` de `psCommandTargets` (§3.6) y corpus K21, K25, K27, K30, K32, K34, K41, B38 |
+| R32 | Corpus B39-B42, B77-B79 |
 | R33 | Corpus B43 |
 | R34 | Corpus B44-B56 |
 | R35 | Corpus B57-B61 |
 | R36 | Corpus B62-B64 |
 | R37 | Corpus B65 |
 | R38 | Lectura de «Copias con `Copy-Item` en PowerShell» y de «Qué escribe cada agente» en `docs/enforcement.md` frente a §5.1 |
+| R39 | Lectura de `cpDestinations` del guard promovido (§3.2, paso 4, «Posición») y corpus K35, K36, B6, B68-B71 |
+| R40 | Lectura de `psCopyDestination` del guard promovido (§3.5.2, paso 3) y corpus K39, K40, B77-B82 |
+| R41 | Lectura de la rama `PS_COPY` de `psCommandTargets` (§3.6, «Excepción de `cp` y `copy`») y corpus K41, B83; llamada directa a `powershellWriteTargets("cp <dir>/x -LP progress/x.md", <raíz>)` con resultado `["progress/x.md"]` |
+| R42 | Inspección de `process_implementer.md`, «Comparación con la vuelta 1» (§8.5) |
+
+### 8.5 Comparación con la vuelta 1 (R42)
+
+Igual que §8.2, sobre una raíz de `node scripts/draft_flow.mjs stage <name> <dir2>`
+(guard del draft) y una raíz temporal con el guard promovido en la vuelta 1
+(`git show HEAD:.claude/hooks/guard.mjs` antes de la nueva promoción; es el commit
+`6b262aa` o uno posterior que no toque el guard), con los mismos `harness.json`,
+`.claude/settings.json` y `scripts/harness_common.mjs`. Controles B1 y B36: 2 en las
+dos. Se evalúan los 144 casos de §6 con el `command` real del hook y se publican el
+total, los controles y la lista de diferencias. Aceptación: las únicas diferencias
+son las filas de §6.3, todas «0 → 2». Ninguna fila cambia de 2 a 0.
 
 ## 9. Alternativas descartadas
 
@@ -761,9 +1025,42 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
    `-Dest`). Dependen de la versión de PowerShell y de los parámetros dinámicos del
    proveedor; una abreviatura hoy única puede dejar de serlo. Se piden los nombres
    completos (R34).
+9. **Reconocer `POSIXLY_CORRECT` en el comando** (cambio 2) y, solo con ella,
+   exigir las opciones delante. El guard no ve la variable si viene del entorno de
+   la sesión o de un `export` de una llamada anterior. Tampoco cubre un `cp` POSIX o
+   BSD, que nunca permuta (X05). La regla de posición (R39) no depende de nada de
+   eso.
+10. **Corregir el falso positivo del cambio 3 en el código**: no propagar
+    `degraded` desde los fragmentos de palabra (`$(ls`) y propagarlo solo desde el
+    nivel, las sustituciones, `bash -c` y `eval`. Es la salida que el reviewer
+    ofrecía en primer lugar. Se descarta por coste: cambia `bashAnalysis`, que
+    comparten la comprobación de rutas protegidas y la lista de escritura. Habría que
+    demostrar que ningún fragmento que hoy degrada oculta una escritura (los
+    literales de un comando no inerte, R52/R55 de la feature 3, se analizan por la
+    misma vía) y ampliar la verificación. El falso positivo es fail-closed y tiene
+    un rodeo simple (comillas dobles o otra llamada). El leader recomendó la salida
+    más barata.
+11. **Excluir solo `-LP` y `-PSPath` con `cp` y `copy`** (cambio 4, primera salida
+    del reviewer). Basta para X08, pero `-Path` y `-LiteralPath` siguen siendo
+    válidos para el `cp` nativo (`-t h`, `-t eralPath`, o `-t h:…` con `:valor`).
+    Con eso, la seguridad dependería de que ninguna entrada de `protected_paths`
+    (configurable) coincida con esos nombres. Excluir el grupo origen entero cuesta
+    poco: `Copy-Item` sigue admitiéndolo.
+12. **Aceptar como riesgo los cambios 2 y 4** y corregir solo el texto. Son huecos
+    reales: con X02 el `implementer` escribiría `.claude/hooks/guard.mjs`, y con X08
+    cualquier agente escribiría en `scripts/`. El leader recomendó corregirlos
+    endureciendo el análisis.
 
 ## 10. Excepciones y mensajes
 
 No se añaden ni se cambian. Una copia bloqueada por su destino da el mismo mensaje de
 hoy (`el comando modifica rutas protegidas (…)` o, al `implementer`, el de archivo de
 enforcement).
+
+## 11. Vuelta 2: decisión por cambio del reviewer
+
+| Cambio | Salida elegida | Por qué | Dónde |
+|--------|----------------|---------|-------|
+| 2 (`POSIXLY_CORRECT`, `cp` sin permutación) | Corregir, endureciendo el análisis: una opción después del primer posicional hace el `cp` no analizable (R39) | Es un hueco real (X02: el `implementer` escribiría el guard). La regla de posición vale para cualquier `cp` y no depende de que el guard vea la variable (§9, alternativa 9). No cambia ninguna fila del corpus de la vuelta 1 (B6 sigue en 2) | §3.2; R6-R8, R39; B68-B71 |
+| 3 (falso positivo de las sustituciones) | La más barata: sin cambio de código. El glosario y R9 describen lo que hace el guard, R3 y R4 se limitan al análisis sin degradar y el falso positivo se documenta | Es fail-closed y tiene un rodeo simple. Corregir el código toca `bashAnalysis`, compartido con la lista de escritura (§9, alternativa 10) | §3.3; glosario, R3, R4, R9, R19; K37, K38, B72-B76 |
+| 4 (`-LP`, `-PSPath` con el `cp` nativo) | Corregir, endureciendo el análisis: con `cp` y `copy`, el grupo origen hace la copia no analizable (R40) y vuelve a contar en la lista de escritura (R41). Se corrige el texto falso | Es un hueco real (X08). Al medirlo apareció el mismo problema en la lista de escritura (B83: 2 → 0 en la vuelta 1, sin fila en el corpus). Excluir todo el grupo no depende del contenido de `protected_paths` (§9, alternativa 11) | §3.5.2, §3.6, §5.1, §7; R19, R31, R38, R40, R41; K39-K41, B77-B83 |

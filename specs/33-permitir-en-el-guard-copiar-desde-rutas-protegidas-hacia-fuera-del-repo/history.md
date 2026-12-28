@@ -15,6 +15,7 @@
 
 ### Notas
 
+- 2026-12-28 — leader: terminó spec_author (cambios 2, 3 y 4 del reviewer) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md; creada la issue unificada #52
 - 2026-12-27 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
 - 2026-12-27 — leader: terminó implementer (vuelta 1/3) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_implementer.md; draft de guard.mjs pendiente de promoción
 - 2026-12-27 — leader: creado el issue #50 (Q5) con gh; spec aprobado, feature a in_progress, inicio de la serie de vueltas
@@ -56,3 +57,13 @@ _—_
 - **Agente:** spec_author.
 - **Cambios:** incorporado el pedido de cambio del humano. Q2: la copia con `PowerShell` (`Copy-Item`/`cp`/`copy`/`cpi`) desde una ruta protegida hacia fuera del repositorio entra en la feature: R12 reescrito (se permite) y R28-R38 nuevos (regla de la copia analizable de PowerShell, lista de escritura de `Copy-Item` solo con el destino, copia hacia ruta protegida y `Move-Item` bloqueados, documentación). Q4 aceptada (§8.3); Q1 y Q3 con su propuesta por defecto; Q5 fuera de la feature. Medidos con el `command` real del hook P17-P23 y las filas de `PowerShell` del corpus (K19-K34, B36-B67). `tasks.md`: T1-T8 actualizadas, T9 y T10 nuevas. Reemplaza además, en parte, la feature 3 R12 y R67. `status` sigue en `spec_ready`.
 - **Próximo:** el leader presenta el spec revisado al humano y le pide confirmar la aprobación y responder Q6-Q7 de `process_spec_author.md`.
+
+### 2026-12-28 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (spec, pedido de cambio: cambios 2, 3 y 4 del reviewer)
+- **Agente:** spec_author.
+- **Cambios:**
+  - Cambio 2: se corrige endureciendo el análisis. Un `cp` con una opción después del primer posicional deja de ser analizable (R39; R6-R8 con ejemplos).
+  - Cambio 3: salida más barata, sin cambio de código. El glosario («Análisis degradado») y R9 describen lo que hace el guard, R3 y R4 se limitan al análisis sin degradar y el falso positivo se documenta (R19).
+  - Cambio 4: se corrige endureciendo el análisis. Con `cp`/`copy` de PowerShell, el grupo origen hace la copia no analizable (R40) y vuelve a contar en la lista de escritura (R41; R31 acotado). Al medir apareció una regresión en la lista de escritura que el corpus no cubría (B83).
+  - R42: comparación de la vuelta 1 con la vuelta 2. Corpus: K35-K41 y B68-B83, medidos con el `command` real del hook sobre el guard de partida y el promovido en la vuelta 1; §6.3 lista las filas que pasan de 0 a 2. `design.md` §3.2, §3.3, §3.5.2, §3.6, §5 (§5.3 nuevo), §7, §8.1, §8.4, §8.5, §9 (alternativas 9-12) y §11. `tasks.md`: T11-T16 nuevas; T1-T10 conservan su marca.
+  - Se acota la feature 3 R67 reemplazada (solo `Copy-Item` y `cpi`). `status` sigue en `spec_ready`.
+- **Próximo:** el leader presenta el spec revisado al humano, con las preguntas Q8-Q10 de `process_spec_author.md`.
