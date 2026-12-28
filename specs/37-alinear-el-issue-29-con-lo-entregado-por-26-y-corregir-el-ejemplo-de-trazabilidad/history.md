@@ -34,6 +34,7 @@ Plan: las tasks T1..T6 de specs/37-alinear-el-issue-29-con-lo-entregado-por-26-y
 - 2026-12-27 — aclaración — agente: leader — Q3: no se modifica el issue #29; solo se trabaja lo que dice el #37.
 - 2026-12-27 — pedido de cambio — agente: leader — cambios al spec: no reescribir el body del #29 (quitar C1/C2, R1-R10 y la edición en GitHub); conservar solo el ejemplo de trazabilidad (C3-C5) y el cierre.
 - 2026-12-27 — aprobación — agente: leader — aprueba el spec (Q1: dejar C1 y C2 en el `acceptance` sin editar el #37).
+- 2026-12-27 — aprobación — agente: leader — el humano ejecutó la promoción del draft de `.claude/agents/reviewer.md`; `draft_flow.mjs check` y `./init.sh` salen con 0.
 
 ### Próximo paso
 
