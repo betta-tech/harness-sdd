@@ -18,6 +18,8 @@ Importar el issue #49 y llevarlo por el flujo SDD (spec → aprobación → impl
 - 2026-12-28 — leader: create 49_ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (origin/main 23bc85b)
 - 2026-12-28 — leader: terminó spec_author — specs/49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues/process_spec_author.md
 - 2026-12-28 — leader: resume 49_ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (origin/main 23bc85b); inicio de la implementación
+- 2026-12-28 — implementer (vuelta 1/3): Agente `implementer`, inicio 2026-12-28. Plan: las tasks T1..T9 de specs/49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues/tasks.md
+- 2026-12-28 — leader: terminó implementer — specs/49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues/process_implementer.md
 
 ### Intervenciones del humano
 
