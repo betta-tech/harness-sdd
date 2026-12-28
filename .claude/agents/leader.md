@@ -490,10 +490,11 @@ Cuando el humano pida «traé el issue <id>» (o ejecute `/import-issue <id>`):
    el issue de `origin` con `gh`, valida que el body siga el formato de user
    story (`docs/specs.md`, «Formato de una user story») y, con el issue, importa
    su **lote**: las dependencias de la línea «Depende de» (`#<n>`), de forma
-   transitiva, que no son issues ya importados ni issues cerrados (esas salen
-   como `[SKIP]` en stdout). Crea, en orden topológico (cada una después de sus
-   dependencias) y con `order` de 10 en 10 desde el mayor existente + 10, una
-   feature `<n>-<slug>` por issue del lote (`<slug>` derivado del título):
+   transitiva, que no son issues ya importados, issues cerrados ni pull requests
+   (esos salen como `[SKIP]` en stdout). Crea, en orden topológico (cada una
+   después de sus dependencias) y con `order` de 10 en 10 desde el mayor
+   existente + 10, una feature `<n>-<slug>` por issue del lote (`<slug>` derivado
+   del título):
    `specs/<n>-<slug>/feature.json` (`pending`, con los campos `issue` y `scope`)
    y `history.md`. El `scope` de cada feature sale de la línea
    `- **Scope:** harness` o `- **Scope:** app` de la sección «Orden y
@@ -521,9 +522,9 @@ Cuando el humano pida «traé el issue <id>» (o ejecute `/import-issue <id>`):
    - si alguna de esas importaciones falla, aplica este paso o el 3 a su salida.
 3. **Ante cualquier otro error** del importador (código de salida distinto de 0:
    formato de user story, criterios, ciclo de dependencias, issue o dependencia
-   inexistente, issue ya importado, carpeta existente, scope no válido, repetido o
-   que no coincide con `--scope`, `gh` sin autenticar, sin remoto o sin
-   `git`/`gh`):
+   inexistente, issue ya importado, el pedido es un pull request, carpeta
+   existente, scope no válido, repetido o que no coincide con `--scope`, `gh` sin
+   autenticar, sin remoto o sin `git`/`gh`):
    - muestra al humano **todas** las líneas de stderr tal cual, en un bloque de
      código, sin resumir ni omitir ninguna;
    - no crees ni edites nada en `specs/`;
@@ -532,8 +533,9 @@ Cuando el humano pida «traé el issue <id>» (o ejecute `/import-issue <id>`):
      separado; el paso 2 es la excepción explícita);
    - PARAS y pide al humano, en **un único mensaje que enumere todos los
      problemas**, que complete en GitHub cada sección que falta y corrija cada
-     problema listado según `docs/user-stories.md`, antes de reintentar. Reintenta
-     solo cuando el humano responde.
+     problema listado según `docs/user-stories.md` (o, si el pedido es un pull
+     request, que dé el número del issue), antes de reintentar. Reintenta solo
+     cuando el humano responde.
 
    Si entre los errores hay también issues que no definen su scope, en ese mismo
    mensaje pregunta «¿harness o app?» por cada uno; cuando el humano responda,

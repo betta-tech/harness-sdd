@@ -25,6 +25,7 @@ Importar el issue #49 y llevarlo por el flujo SDD (spec → aprobación → impl
 
 - 2026-12-28 — decisión — agente: leader — comenzar el desarrollo del issue #49, con scope `harness`
 - 2026-12-28 — aprobación — agente: leader — spec aprobado, incluidos los requisitos reemplazados de la feature 25 y las propuestas por defecto de Q1-Q3
+- 2026-12-28 — aclaración — agente: leader — ante el pedido de promover el draft, el humano responde «Revísalo.»; la promoción está aplicada (`draft_flow.mjs check` con código 0) y `./init.sh` termina con 0
 
 ### Próximo paso
 
