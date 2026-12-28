@@ -30,6 +30,7 @@
 - 2026-12-27 — aclaración — agente: leader — el humano dice «si no hay más dudas, queda aprobado el spec» tras pedir los cambios; se interpreta como aprobación condicionada a que los cambios pedidos queden incorporados: el leader presentará el spec revisado y pedirá confirmar antes de pasar a in_progress
 - 2026-12-27 — decisión — agente: leader — crear el issue «Reconocer en el guard las rutas de Git Bash del propio repositorio» (Q5), con los criterios propuestos
 - 2026-12-27 — aprobación — agente: leader — el humano aprueba el spec revisado (R1-R38, T1-T10), incluidos los requisitos reemplazados de la feature 3 (R96, R12, R67) y las propuestas por defecto de Q6 y Q7
+- 2026-12-27 — aclaración — agente: leader — el humano verificó que el implementer (vuelta 1/3) ya terminó; el worktree está limpio tras el commit 469fb84 y el draft de guard.mjs sigue pendiente de promoción
 
 ### Próximo paso
 
