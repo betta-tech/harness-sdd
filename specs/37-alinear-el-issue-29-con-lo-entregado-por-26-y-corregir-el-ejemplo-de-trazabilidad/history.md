@@ -6,8 +6,8 @@
 
 ## Sesión actual
 
-- **Agente:** —
-- **Inicio:** —
+- **Agente:** leader
+- **Inicio:** 2026-12-27
 
 ### Plan
 
@@ -15,11 +15,15 @@
 
 ### Notas
 
-—
+- 2026-12-27 — leader: push de la rama tras `done` (commit de cierre `7797318`).
+
+### Intervenciones del humano
+
+- 2026-12-27 — decisión — agente: leader — pide hacer push y PR; el push se hace ya y el PR espera la confirmación explícita posterior a la pregunta.
 
 ### Próximo paso
 
-—
+Preguntar por el PR tras el push.
 
 ## Bitácora
 
