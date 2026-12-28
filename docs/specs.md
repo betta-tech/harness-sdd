@@ -615,7 +615,7 @@ Los `R<n>` de remediación no van aquí: su evidencia es su fila de la sección
 ## Trazabilidad
 | R<n> | Comprobación (comando o inspección) | Resultado esperado | Resultado obtenido |
 |------|-------------------------------------|--------------------|--------------------|
-| R1 | `grep -n "Tests verdes" docs/specs.md` | Sin salida, código 1 | Sin salida, código 1 |
+| R1 | `grep -n "[T]ests verdes" docs/specs.md` | Sin salida, código 1 | Sin salida, código 1 |
 | R2 | Lectura de `docs/specs.md`, «Trazabilidad (regla dura)» | Tabla de ámbitos y los dos formatos | Presentes |
 ```
 
