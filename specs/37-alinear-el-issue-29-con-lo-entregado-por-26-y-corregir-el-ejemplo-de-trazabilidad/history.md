@@ -6,8 +6,8 @@
 
 ## Sesión actual
 
-- **Agente:** leader
-- **Inicio:** 2026-12-27
+- **Agente:** —
+- **Inicio:** —
 
 ### Plan
 
@@ -15,15 +15,11 @@
 
 ### Notas
 
-- 2026-12-27 — leader: push de la rama tras `done` (commit de cierre `7797318`).
-
-### Intervenciones del humano
-
-- 2026-12-27 — decisión — agente: leader — pide hacer push y PR; el push se hace ya y el PR espera la confirmación explícita posterior a la pregunta.
+—
 
 ### Próximo paso
 
-Preguntar por el PR tras el push.
+—
 
 ## Bitácora
 
@@ -59,3 +55,10 @@ Preguntar por el PR tras el push.
   - 2026-12-27 — aprobación — agente: leader — aprueba el spec (Q1: dejar C1 y C2 en el `acceptance` sin editar el #37).
   - 2026-12-27 — aprobación — agente: leader — el humano ejecutó la promoción del draft de `.claude/agents/reviewer.md`; `draft_flow.mjs check` y `./init.sh` salen con 0.
 - **Próximo:** el leader commitea el cierre.
+
+### 2026-12-27 — 37-alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad (push y PR)
+- **Agente:** leader.
+- **Cambios:** push de la rama `37_alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad` y PR https://github.com/Emanuel5325/harness-sdd/pull/51.
+- **Intervenciones del humano:**
+  - 2026-12-27 — decisión — agente: leader — pide hacer push y PR; el push se hace ya y el PR espera la confirmación explícita posterior a la pregunta.
+  - 2026-12-27 — decisión — agente: leader — confirma crear el PR después de la pregunta.
