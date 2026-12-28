@@ -121,14 +121,19 @@ analizable: opciones de esta lista (cortas `-a -b -d -f -H -i -L -n -P -p -R -r 
 `--no-clobber`, `--no-dereference`, `--no-preserve=…`, `--no-target-directory`,
 `--one-file-system`, `--parents`, `--preserve[=…]`, `--recursive`,
 `--reflink[=…]`, `--remove-destination`, `--sparse=…`, `--strip-trailing-slashes`,
-`--suffix[=]…`, `--target-directory[=]…`, `--update[=…]`, `--verbose`), ningún
+`--suffix[=]…`, `--target-directory[=]…`, `--update[=…]`, `--verbose`), todas
+delante del primer argumento posicional (un `--` detrás sí se admite), ningún
 argumento con `*`, `?`, `[`, `{`, `}`, `$` o acento grave ni que empiece por `~`, un
 solo `-t`/`--target-directory` y un destino determinable. Con cualquier otra opción
 (incluidas `-l`, `-s`, `--link`, `--symbolic-link`, que enlazan el destino con el
-origen, las abreviadas y las de valor pegado como `-t<dir>`), sin destino o con el
-análisis degradado, se cuentan todos sus argumentos (fail-closed). Se aplica en el
+origen, las abreviadas y las de valor pegado como `-t<dir>`), con una opción
+después de un argumento posicional (`cp /fuera/a -t /fuera scripts`: con
+`POSIXLY_CORRECT` o con un `cp` BSD las opciones no se permutan y el destino es el
+último operando), sin destino o con el análisis degradado (ver «Limitaciones
+conocidas»), se cuentan todos sus argumentos (fail-closed). Se aplica en el
 análisis actual y en el algoritmo del guard original, en cualquier nivel
 (sustituciones, `bash -c`, `eval`).
+Ejemplos y alternativas: «Catálogo de copias hacia fuera del repositorio».
 
 **Copias con `Copy-Item` en PowerShell.** De un `Copy-Item`, `cp`, `copy` o `cpi`
 (nombre exacto, sin ruta ni `.exe`) del nivel superior de un comando de la
@@ -142,12 +147,17 @@ valor en el token siguiente o tras `:`; `-Recurse`, `-Force`, `-Container`,
 `-PassThru`, `-Verbose`, `-WhatIf`), exactamente un origen y un destino, y sin
 `$`, `*`, `?`, `[`, `]`, `{`, `}`, `(`, `)`, `@`, `,`, `&`, `#`, `<`, `>`, acento
 grave, `''`, `""` ni parámetros entre comillas, ni argumentos que empiecen por `~`.
+Con el nombre `cp` o `copy` no se admiten `-Path`, `-LiteralPath`, `-PSPath` ni
+`-LP`: en `pwsh` fuera de Windows `cp` es el `cp` nativo, que lee `-LP` como
+`-L -P` y copia al último operando (`cp /fuera/x -LP scripts` copiaría a
+`scripts/`); usa `Copy-Item` o la forma posicional.
 Con cualquier otra forma (abreviaturas como `-r` o `-Dest`, otros parámetros, varios
 orígenes, sin destino), en texto evaluado (`iex`, `Invoke-Expression`,
 `powershell -c`, `pwsh -c`, `cmd /c`, también desde `Bash`), en un bloque `{ }` o
 con el comando sin delimitar (comilla sin cerrar, here-string sin cierre, `--%`…),
 se cuentan todos sus argumentos (fail-closed). `Move-Item` cuenta siempre origen y
 destino.
+Ejemplos y alternativas: «Catálogo de copias hacia fuera del repositorio».
 
 **Sustituciones dentro de comillas dobles.** Se delimitan como lo hace Bash:
 dentro de `$(…)` las comillas empiezan de nuevo, y un `)`, una comilla o un acento
@@ -226,6 +236,89 @@ Casos que **siguen bloqueándose** (el texto se analiza como comandos):
 Consejo: para que un informe con `` `scripts/` `` o `$(...)` en el texto no se
 analice, usa un delimitador entrecomillado (`<<'EOF'`).
 
+#### Catálogo de copias hacia fuera del repositorio
+
+Formas de copiar una ruta protegida (y, el `implementer`, un archivo de enforcement)
+a una carpeta fuera del repositorio, con lo que hace el guard. Antes de copiar, elige
+una forma de la primera tabla. Si el guard bloquea una copia hacia fuera, busca su
+forma en la segunda tabla y usa su alternativa; si no está, reescríbela con una forma
+de la primera tabla, con los mismos orígenes y un destino fuera del repositorio.
+Reescribirla así no es un rodeo: la forma nueva es más fácil de analizar y no le
+esconde nada al guard. No cambies el destino a una ruta del repositorio ni armes
+rutas por partes. Las formas de la tercera tabla son bloqueos correctos: no se
+rodean; si hace falta ese cambio, va por el flujo SDD (los archivos de enforcement,
+por el draft).
+
+- `<dir>` es una carpeta fuera del repositorio, escrita como ruta absoluta literal
+  con `/` (p. ej. la carpeta temporal de la sesión). En `Bash`, una `\` sin comillas
+  es un escape. «⏎» es un salto de línea dentro del comando.
+- «Agente» es el del caso del humo del hook (`leader` es un `agent_type` vacío). Con
+  un origen protegido que no es de enforcement, el resultado es el mismo para
+  cualquier agente distinto del `implementer`. Las filas del `implementer` copian
+  archivos de enforcement.
+- Las filas de `PowerShell` valen para quien tenga esa herramienta.
+- «Resultado» es el código del guard: 0 se permite, 2 se bloquea. Cada fila es un
+  caso del humo del hook (`docs/verification.md`, punto 3, «Catálogo de copias»).
+
+**Se permiten.**
+
+| Ej. | Herramienta | Agente | Comando | Resultado | Qué muestra |
+|-----|-------------|--------|---------|-----------|-------------|
+| E1 | `Bash` | `spec_author` | `cp harness.json <dir>/h.json` | 0 | Un archivo |
+| E2 | `Bash` | `spec_author` | `cp -r scripts harness.json <dir>/` | 0 | Varios orígenes, con carpetas |
+| E3 | `Bash` | `reviewer` | `cp -r scripts <dir>/s` | 0 | Una carpeta, con la opción delante |
+| E4 | `Bash` | `spec_author` | `mkdir -p <dir>/r && cp -r scripts harness.json <dir>/r/` | 0 | Crear la carpeta de destino en la misma llamada, con su ruta literal |
+| E5 | `Bash` | `spec_author` | `cp scripts/harness_common.mjs scripts/draft_flow.mjs <dir>/` | 0 | Varios archivos nombrados uno a uno, sin comodines |
+| E6 | `Bash` | `leader` | `cp -t <dir> harness.json` | 0 | Destino con `-t` como token propio |
+| E7 | `Bash` | `leader` | `cp -r -t <dir> scripts` | 0 | Opciones separadas, todas delante del primer argumento |
+| E8 | `Bash` | `leader` | `echo "$(ls -l)"; cp harness.json <dir>/h.json` | 0 | Una sustitución entre comillas dobles no degrada el análisis |
+| E9 | `Bash` | `implementer` | `cp scripts/harness_common.mjs <dir>/c.mjs` | 0 | Un archivo de enforcement hacia fuera |
+| E10 | `Bash` | `implementer` | `cp -r .claude <dir>/claude` | 0 | Una carpeta de enforcement hacia fuera |
+| E11 | `PowerShell` | `leader` | `Copy-Item harness.json <dir>/h.json` | 0 | Forma posicional |
+| E12 | `PowerShell` | `spec_author` | `Copy-Item -Path harness.json -Destination <dir>/h.json` | 0 | Parámetros con su nombre completo |
+| E13 | `PowerShell` | `reviewer` | `Copy-Item -Recurse scripts <dir>/s` | 0 | Una carpeta |
+| E14 | `PowerShell` | `leader` | `Copy-Item -Destination <dir>/h.json harness.json` | 0 | `-Destination` delante |
+| E15 | `PowerShell` | `leader` | `cp harness.json <dir>/h.json` | 0 | El alias `cp`, solo con argumentos posicionales |
+| E16 | `PowerShell` | `implementer` | `Copy-Item scripts/harness_common.mjs <dir>/c.mjs` | 0 | Un archivo de enforcement hacia fuera |
+
+**Se bloquean y tienen alternativa** (falsos positivos aceptados, fail-closed).
+
+| Ej. | Herramienta | Agente | Comando | Resultado | Por qué se bloquea | Alternativa |
+|-----|-------------|--------|---------|-----------|--------------------|-------------|
+| E17 | `Bash` | `leader` | `cp scripts <dir>/s -r` | 2 | Una opción después de un argumento: sin permutar las opciones (`POSIXLY_CORRECT`, `cp` BSD) el destino sería otro | E3 |
+| E18 | `Bash` | `leader` | `cp -rt <dir> scripts` | 2 | `t` dentro de un grupo de opciones | E7 |
+| E19 | `Bash` | `leader` | `cp -t<dir> harness.json` | 2 | Valor pegado a la opción | E6 |
+| E20 | `Bash` | `spec_author` | `cp scripts/*.mjs <dir>/` | 2 | Comodín: el guard no lo expande | E5, o E3 para la carpeta entera |
+| E21 | `Bash` | `spec_author` | `cp harness.json "$(mktemp -d)/h.json"` | 2 | `$` en un argumento: el destino no se puede resolver | E4: crea la carpeta con su ruta literal |
+| E22 | `Bash` | `leader` | `cp harness.json $TMP/h.json` | 2 | Variable sin expandir (igual con `~` al principio) | E1, con la ruta literal |
+| E23 | `Bash` | `leader` | `echo $(ls -l); cp harness.json <dir>/h.json` | 2 | Una sustitución sin comillas dobles con espacios degrada el análisis de todo el comando | E8, o el `cp` en otra llamada (E1) |
+| E24 | `Bash` | `leader` | `x=$(cp harness.json <dir>/h.json)` | 2 | Ídem: el `cp` va en una sustitución sin comillas dobles | E1 |
+| E25 | `Bash` | `leader` | `bash <<'EOF'⏎cp harness.json <dir>/h.json⏎EOF` | 2 | El cuerpo de un heredoc dirigido a un shell aporta candidatos de ruta | E1 |
+| E26 | `Bash` | `leader` | `cp -l harness.json <dir>/h.json` | 2 | `-l` y `-s` enlazan la copia con el origen: escribir en ella escribiría en la ruta protegida | E1 (copia sin enlace) |
+| E27 | `Bash` | `leader` | `pwsh -c 'Copy-Item harness.json <dir>/h.json'` | 2 | Texto evaluado: no se analiza como copia | E1, o E11 con la herramienta `PowerShell` |
+| E28 | `PowerShell` | `leader` | `cp -Path harness.json -Destination <dir>/h.json` | 2 | `cp` o `copy` con `-Path`, `-LiteralPath`, `-PSPath` o `-LP`: fuera de Windows `cp` es el `cp` nativo | E12 |
+| E29 | `PowerShell` | `leader` | `cp -r scripts <dir>/s` | 2 | Parámetro abreviado | E13 |
+| E30 | `PowerShell` | `leader` | `Copy-Item -Dest <dir>/h.json harness.json` | 2 | Parámetro abreviado | E14 |
+| E31 | `PowerShell` | `leader` | `Copy-Item harness.json $env:TEMP/h.json` | 2 | Variable sin expandir | E11, con la ruta literal |
+| E32 | `PowerShell` | `leader` | `Copy-Item scripts/* <dir>/s` | 2 | Comodín | E13 |
+| E33 | `PowerShell` | `leader` | `Copy-Item harness.json,README.md <dir>` | 2 | Varios orígenes con `,` | E11, una llamada por origen |
+| E34 | `PowerShell` | `leader` | `Copy-Item harness.json <dir>/h.json -ErrorAction Stop` | 2 | Parámetro fuera de la lista | E11 |
+| E35 | `PowerShell` | `leader` | `iex 'Copy-Item harness.json <dir>/h.json'` | 2 | Texto evaluado | E11 |
+| E36 | `PowerShell` | `leader` | `& { Copy-Item harness.json <dir>/h.json }` | 2 | Bloque `{ }` | E11 |
+| E37 | `PowerShell` | `leader` | `Copy-Item harness.json "<dir>/h.json` | 2 | Comilla sin cerrar: el comando no se puede delimitar | E11 |
+
+**Bloqueos correctos: no se rodean.**
+
+| Ej. | Herramienta | Agente | Comando | Resultado | Por qué se bloquea |
+|-----|-------------|--------|---------|-----------|--------------------|
+| E38 | `Bash` | `leader` | `cp <dir>/h.json harness.json` | 2 | El destino es una ruta protegida |
+| E39 | `Bash` | `leader` | `mv harness.json <dir>/h.json` | 2 | `mv` modifica el origen |
+| E40 | `Bash` | `implementer` | `cp <dir>/c.mjs scripts/harness_common.mjs` | 2 | El destino es un archivo de enforcement: va por el draft |
+| E41 | `Bash` | `implementer` | `mv scripts/harness_common.mjs <dir>/c.mjs` | 2 | `mv` modifica un archivo de enforcement |
+| E42 | `PowerShell` | `leader` | `Copy-Item <dir>/h.json harness.json` | 2 | El destino es una ruta protegida |
+| E43 | `PowerShell` | `leader` | `Move-Item harness.json <dir>/h.json` | 2 | `Move-Item` modifica el origen |
+| E44 | `PowerShell` | `leader` | `cp <dir>/x -LP scripts` | 2 | Con el `cp` nativo (`pwsh` fuera de Windows) copiaría a `scripts/` |
+
 #### Qué escribe cada agente (`agent_write_paths`)
 
 `harness.json` declara además de `protected_paths` el mapa `agent_write_paths`:
@@ -254,7 +347,9 @@ si tampoco existe `"*"` su lista es vacía (ninguna escritura dentro del repo).
   escritura de PowerShell con `-Path|-FilePath|-LiteralPath|-Destination` o el
   primer argumento posicional; de un `Copy-Item`/`cp`/`copy`/`cpi` con destino,
   solo el destino (`-Destination` o el posicional que le corresponde), no
-  `-Path`/`-LiteralPath`. Las rutas que solo se leen (`cat x`, origen de
+  `-Path`/`-LiteralPath`, salvo en un `cp` o `copy` con `-Path`, `-LiteralPath`,
+  `-PSPath` o `-LP`, que cuenta también esos valores (fuera de Windows `cp` es el
+  `cp` nativo). Las rutas que solo se leen (`cat x`, origen de
   `cp` o de `Copy-Item`, texto de `echo`, `-Value`), las opciones (`-p`, `-r`,
   `+x`) y los destinos fuera del repo no bloquean.
 - La comprobación de rutas protegidas va primero: ninguna entrada de
@@ -869,16 +964,31 @@ está definida.
     ruta;
   - un `cp` con opciones fuera de la lista de «Copias con `cp`» o con un argumento
     con `$` o `*`, o que empieza por `~`, cuenta también sus orígenes: usa rutas
-    literales y opciones de la lista.
+    literales y opciones de la lista;
+  - un `cp` con una opción después de un argumento posicional
+    (`cp /fuera/a -t /fuera scripts`) cuenta también sus orígenes, aunque GNU `cp`
+    permute las opciones: pon las opciones delante;
+  - un `cp` en un comando cuyo análisis está degradado cuenta también sus orígenes.
+    Degrada cualquier texto que el guard vuelve a analizar como script y no puede
+    delimitar, también los fragmentos de una sustitución sin comillas dobles cuyo
+    texto tiene espacios (`echo $(ls -l); cp harness.json /fuera/h.json`,
+    `x=$(cp harness.json /fuera/h.json)`, `` echo `ls -l` ``) y un literal con una
+    comilla sin pareja (`echo "a 'b"`): pon la sustitución entre comillas dobles
+    (`"$(ls -l)"`) o el `cp` en otra llamada.
 - `cp -r`, `-a`, `-d` o `-P` copian los enlaces simbólicos como enlaces: si una
   ruta protegida contuviera un enlace con destino absoluto dentro del repositorio,
   escribir en la copia escribiría en el repositorio. Hoy no aplica: el repositorio
   no versiona enlaces simbólicos (`git ls-files -s` sin modo `120000`) y un draft
   no los admite.
 - La regla de «Copias con `Copy-Item` en PowerShell» supone que `cp` y `copy` son
-  alias de `Copy-Item`, como en Windows. En `pwsh` fuera de Windows son el `cp`
-  nativo; con los parámetros de la lista el comando falla o copia a una carpeta
-  relativa (`-Path` se lee como `-P -a -t h`), nunca a una ruta protegida.
+  alias de `Copy-Item`, como en Windows. En `pwsh` fuera de Windows `cp` es el `cp`
+  nativo, que lee cada parámetro como opciones cortas: `-LP` es `-L -P` y
+  `-PSPath` es `-P -S Path`, y con ellas copia al último operando. Por eso, con
+  esos dos nombres, `-Path`, `-LiteralPath`, `-PSPath` y `-LP` hacen la copia no
+  analizable y cuentan en la lista de escritura. Con las demás formas admitidas,
+  el `cp` nativo (GNU) rechaza el parámetro sin copiar nada o, con solo argumentos
+  posicionales, copia al último, que es el destino que toma el guard. Con un `cp`
+  que no sea GNU ni BSD no está verificado.
 - Huecos conocidos en PowerShell (el guard anterior no analizaba PowerShell; los
   cubre la capa 3 de git): `Start-Process pwsh -ArgumentList '-c','Remove-Item scripts/a'`,
   `$c = 'Remove-Item scripts/a'; iex $c`, `pwsh -EncodedCommand ...`,

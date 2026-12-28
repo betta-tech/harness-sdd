@@ -350,6 +350,17 @@ feature `harness` es una de esas comprobaciones, no un test:
    | Copia desde una ruta protegida hacia fuera | `spec_author` | `PowerShell` | `Copy-Item -Path harness.json -Destination <dir>/h.json` | 0 |
    | Copia hacia una ruta protegida | `leader` | `PowerShell` | `Copy-Item <dir>/h.json harness.json` | 2 |
    | Movimiento desde una ruta protegida | `leader` | `PowerShell` | `Move-Item harness.json <dir>/h.json` | 2 |
+   | Copia hacia un archivo de enforcement con la opción tras los argumentos | `implementer` | `Bash` | `POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks` | 2 |
+   | Copia con `cp` y `-LP` hacia una ruta protegida | `leader` | `PowerShell` | `cp <dir>/x -LP scripts` | 2 |
+
+   **Catálogo de copias.** Si la feature cambia `.claude/hooks/guard.mjs`,
+   `scripts/harness_common.mjs`, `protected_paths` o `agent_write_paths` de
+   `harness.json`, o el `PreToolUse` de `.claude/settings.json`, el humo del hook
+   incluye también cada fila del «Catálogo de copias hacia fuera del repositorio» de
+   `docs/enforcement.md`, con su agente, su herramienta, su comando y su resultado
+   (`<dir>` y «⏎», como en la tabla anterior). Si una fila no da su resultado, o se
+   corrige el cambio, o la feature actualiza esa fila del catálogo y lo declara en su
+   spec.
 
    **Cómo ejecutarlo sin armar rutas por partes.**
 

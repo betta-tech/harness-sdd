@@ -7,14 +7,15 @@
 ## Sesión actual
 
 - **Agente:** implementer
-- **Inicio:** 2026-12-27
+- **Inicio:** 2026-12-28 (vuelta 1/3 de la serie nueva; la serie anterior empezó el 2026-12-27)
 
 ### Plan
 
-- Plan: las tasks T1..T10 de specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/tasks.md (orden T1, T2, T3, T4, T5, T9, T10, T6; T7 y T8 son del reviewer y del cierre).
+- Plan: las tasks T1..T19 de specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/tasks.md. T1-T6, T9 y T10 ya estaban hechas; esta vuelta hace T11, T12, T17, T18, T13, T14, T19 y T15 (en ese orden). T16 es del humano y del leader; T7 y T8, del reviewer y del cierre.
 
 ### Notas
 
+- 2026-12-28 — leader: terminó implementer (vuelta 1/3, serie nueva) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_implementer.md; drafts de guard.mjs y de tres agentes pendientes de promoción
 - 2026-12-28 — leader: spec aprobado; feature a in_progress, inicio de una serie nueva de vueltas (acción resume de la rama)
 - 2026-12-28 — leader: terminó spec_author (catálogo de ejemplos de comandos) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 - 2026-12-28 — leader: relanzado spec_author por el pedido de cambio de ejemplos de comandos (ver Intervenciones del humano)
@@ -26,6 +27,7 @@
 - 2026-12-27 — leader: terminó spec_author (revisión por pedido de cambio) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 - 2026-12-27 — leader: terminó spec_author — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 
+- 2026-12-28 — implementer (vuelta 1/3 de la serie nueva): T11-T15 y T17-T19 hechas. Documentación en su sitio (`docs/enforcement.md`: pasajes de §5.3 y catálogo E1-E44; `docs/verification.md`: dos filas y párrafo «Catálogo de copias»); draft de `guard.mjs` con la regla de posición de `cp` (R39), el grupo origen de `cp`/`copy` de PowerShell (R40) y su lista de escritura (R41); drafts de las tres definiciones de agentes (R50). Verificado en una raíz de `stage` (151 casos del corpus, 44 filas del catálogo, 17 filas del humo de `verification.md`, `./init.sh` verde). `check` sale con 1 con los cuatro destinos pendientes. Pendiente: T16 (promoción del humano). Detalle en `process_implementer.md`.
 - 2026-12-27 — implementer (vuelta 1): T1-T6, T9 y T10 hechas. Reproducción P1-P23 con el guard de partida (23 de 23); `docs/enforcement.md` y `docs/verification.md` actualizados; draft de `.claude/hooks/guard.mjs` verificado en una raíz de `stage` (corpus de 121 casos y 7 casos previos sin discrepancias, `./init.sh` verde). El draft queda pendiente de promoción del humano. Aviso: `origin/main` avanzó (feature 29, regla de scope en el guard); sincronizar con `/sync-main` antes de promover (la fusión de tres vías del draft con el guard de `main` no da conflictos). Detalle en `process_implementer.md`.
 
 ### Intervenciones del humano
