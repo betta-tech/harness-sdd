@@ -15,6 +15,7 @@
 
 ### Notas
 
+- 2026-12-28 — leader: relanzado spec_author por el pedido de cambio de ejemplos de comandos (ver Intervenciones del humano)
 - 2026-12-28 — leader: terminó spec_author (cambios 2, 3 y 4 del reviewer) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md; creada la issue unificada #52
 - 2026-12-27 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
 - 2026-12-27 — leader: terminó implementer (vuelta 1/3) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_implementer.md; draft de guard.mjs pendiente de promoción
@@ -32,6 +33,7 @@
 - 2026-12-27 — aclaración — agente: leader — el humano dice «si no hay más dudas, queda aprobado el spec» tras pedir los cambios; se interpreta como aprobación condicionada a que los cambios pedidos queden incorporados: el leader presentará el spec revisado y pedirá confirmar antes de pasar a in_progress
 - 2026-12-27 — decisión — agente: leader — crear el issue «Reconocer en el guard las rutas de Git Bash del propio repositorio» (Q5), con los criterios propuestos
 - 2026-12-27 — aprobación — agente: leader — el humano aprueba el spec revisado (R1-R38, T1-T10), incluidos los requisitos reemplazados de la feature 3 (R96, R12, R67) y las propuestas por defecto de Q6 y Q7
+- 2026-12-28 — pedido de cambio — agente: leader — sobre el spec revisado (a64dbf1): si no está ya contemplado, que algún documento tenga ejemplos o modelos de comandos que los agentes puedan tomar (formas permitidas y formas que se bloquean, con la alternativa permitida), para reducir los falsos positivos al mínimo; el humano deja libre el formato y el lugar. Q8, Q9 y Q10 quedan pendientes de su respuesta
 - 2026-12-27 — aclaración — agente: leader — el humano verificó que el implementer (vuelta 1/3) ya terminó; el worktree está limpio tras el commit 469fb84 y el draft de guard.mjs sigue pendiente de promoción
 - 2026-12-28 — pedido de cambio — agente: leader — volver al spec_author con los cambios 2, 3 y 4 del reviewer (vuelta 1/3, process_reviewer.md): POSIXLY_CORRECT y cp sin permutación, falso positivo de las sustituciones, y la afirmación falsa sobre -LP/-PSPath en «Limitaciones conocidas»
 - 2026-12-28 — decisión — agente: leader — crear los dos issues sugeridos por el reviewer unificados en una sola issue; sincronizar con main (/sync-main) al terminar todo el desarrollo
