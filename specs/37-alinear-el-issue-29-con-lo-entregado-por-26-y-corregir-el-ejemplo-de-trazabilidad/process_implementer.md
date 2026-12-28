@@ -45,3 +45,14 @@ Salida de `node scripts/draft_flow.mjs check 37-alinear-el-issue-29-con-lo-entre
 ## Salida de ./init.sh
 
 Antes de empezar y tras los cambios: código 0, solo `[WARN]` por los comandos `tbd` de `frontend/` y `backend/`.
+
+## Cierre (ejecución tras el APPROVED de la vuelta 1/3)
+
+Cierre completado: done
+
+- `node scripts/draft_flow.mjs check <N>` -> código 0 («sin cambios pendientes»), antes de borrar `specs/<N>/draft/`.
+- `specs/<N>/draft/` borrado. `progress/human_actions/<N>/` no existía: ningún script que borrar.
+- V4 en el repositorio: `grep -n "[T]ests verdes" docs/specs.md .claude/agents/` sobre la plantilla del reviewer -> sin salida, `rc=1` (R4: ahora comprobado sobre el destino real). V1/V3: la fila del ejemplo está en la línea 618 de `docs/specs.md` y en la 164 de la plantilla.
+- T5 y T6 marcadas `[x]`; `feature.json` -> `"status": "done"`; resumen movido a la Bitácora de `history.md` con las Intervenciones del humano copiadas literalmente; Sesión actual en plantilla.
+- V7: `./init.sh` -> `rc=0`, sin `[FAIL]` (solo `[WARN]` por los comandos `tbd` de `frontend/` y `backend/`). R7 cumplido.
+- No se tocó ningún issue de GitHub.
