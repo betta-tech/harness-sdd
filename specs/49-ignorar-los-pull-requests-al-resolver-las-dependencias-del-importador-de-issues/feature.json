@@ -3,7 +3,7 @@
   "order": 170,
   "title": "Ignorar los pull requests al resolver las dependencias del importador de issues",
   "description": "## Historia\n\n**Como** humano que importa user stories con `/import-issue`,\n**quiero** que el importador ignore las referencias a pull requests en «Depende de»,\n**para** que un `#<n>` que es un PR no haga fallar la importación de todo el lote.\n\n## Contexto\n\nEn GitHub, issues y PRs comparten numeración. El importador lee cada `#<n>` de la línea «Depende de» como un issue. Al importar el issue #37, la línea `issue #26 integrado en main (PR #36)` hizo que el importador tratara el #36, que es un PR ya fusionado, como una dependencia. Falló con errores de formato de user story y de scope, y hubo que editar el body del issue a mano (`(PR #36)` → `(PR 36)`).\n\n## Criterios de aceptación\n\n- [ ] Al resolver las dependencias de «Depende de», el importador detecta si un `#<n>` es un pull request (por ejemplo con `gh`) y no lo trata como dependencia.\n- [ ] Cada PR omitido se informa en la salida estándar como `[SKIP]`, con su número y el motivo «es un pull request».\n- [ ] Un `#<n>` que es un PR no cuenta como dependencia sin scope ni como error de formato.\n- [ ] Si el pedido (`import <id>`) es un PR, el importador lo rechaza con un error que lo indica.\n- [ ] `docs/specs.md` y `docs/user-stories.md` documentan este comportamiento.\n- [ ] Hay una comprobación reproducible del caso: un body con `(PR #<n>)` en «Depende de» se importa sin error.\n\n## Orden y dependencias\n\n- **Scope:** harness\n- **Orden de carga:** 1\n- **Depende de:** ninguna.\n- **Bloquea a:** ninguna.",
-  "status": "pending",
+  "status": "spec_ready",
   "scope": "harness",
   "issue": 49,
   "acceptance": [

@@ -16,6 +16,7 @@ Importar el issue #49 y llevarlo por el flujo SDD (spec → aprobación → impl
 ### Notas
 
 - 2026-12-28 — leader: create 49_ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (origin/main 23bc85b)
+- 2026-12-28 — leader: terminó spec_author — specs/49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues/process_spec_author.md
 
 ### Intervenciones del humano
 
@@ -31,3 +32,8 @@ _—_
 - **Agente:** leader (import-issue).
 - **Cambios:** alta de la feature en `pending` importada del issue #49.
 - **Próximo:** el leader lanza el `spec_author`.
+
+### 2026-12-28 — 49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (spec)
+- **Agente:** spec_author.
+- **Cambios:** `requirements.md` (R1-R15), `design.md` y `tasks.md` (T1-T9); `status` pasa a `spec_ready`. Informe con las preguntas Q1-Q3 en `process_spec_author.md`.
+- **Próximo:** el humano aprueba el spec o pide cambios.
