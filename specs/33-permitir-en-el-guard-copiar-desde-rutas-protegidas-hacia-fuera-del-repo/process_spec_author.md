@@ -4,68 +4,71 @@
 
 ## Archivos escritos
 
-Relanzamiento por el pedido de cambio del humano del 2026-12-28 (`history.md`,
-«Intervenciones del humano»). Incorpora los cambios 2, 3 y 4 de `process_reviewer.md`
-(vuelta 1/3). El cambio 1 (prueba con agentes reales) es del leader y sigue en T7, sin
+Me relanzaron por el pedido de cambio del humano del 2026-12-28 (`history.md`,
+«Intervenciones del humano»): ejemplos o modelos de comandos que los agentes puedan
+tomar. Se suma a la vuelta 2 (cambios 2, 3 y 4 del reviewer), que aún no está
+implementada. Las preguntas Q8-Q10 de esa revisión siguen pendientes y van abajo sin
 cambios.
 
-**Decisión por cambio** (detalle en `design.md` §11):
+**¿Lo contemplaba ya el spec?** No del todo. `docs/enforcement.md` tenía ejemplos
+sueltos en la prosa («Así `cp -r scripts harness.json /fuera/` se permite…») y los
+rodeos de algunos falsos positivos en «Limitaciones conocidas». Faltaban tres cosas:
 
-| Cambio | Salida elegida | Motivo |
-|--------|----------------|--------|
-| 2. `POSIXLY_CORRECT` y `cp` sin permutación | Se corrige endureciendo el análisis (R39): un `cp` con una opción después del primer argumento posicional deja de ser analizable y se cuentan todos sus argumentos. | Es un hueco real: con X02 el `implementer` escribiría `.claude/hooks/guard.mjs`. La regla mira la posición de las opciones y no la variable, que el guard no puede ver si viene del entorno. Ninguna fila del corpus de la vuelta 1 cambia: B6 sigue en 2. |
-| 3. Falso positivo de las sustituciones sin comillas | La salida más barata: el guard no cambia. El glosario («Análisis degradado») y R9 describen lo que ya hace el guard, R3 y R4 se limitan a un comando cuyo análisis no está degradado, y el falso positivo se documenta (R19). | Es fail-closed y se evita con un rodeo simple: comillas dobles o el `cp` en otra llamada. Corregir el código toca `bashAnalysis`, que comparte la lista de escritura (`design.md` §9, alternativa 10). |
-| 4. `-LP` y `-PSPath` con el `cp` nativo de `pwsh` | Se corrige endureciendo el análisis. Con `cp` o `copy`, todo el grupo origen (`-Path`, `-LiteralPath`, `-PSPath`, `-LP`) hace la copia no analizable (R40) y vuelve a contar en la lista de escritura (R41; R31 se acota). R19 y `design.md` §3.5.2 corrigen la afirmación falsa. | Es un hueco real (X08). Al medirlo encontré lo mismo en la lista de escritura: con el guard de la vuelta 1, el `spec_author` puede ejecutar `cp <dir>/x -LP progress/x.md` (B83: 2 en el guard de partida, 0 en el de la vuelta 1), y el corpus no tenía esa fila. Excluir todo el grupo hace que la regla no dependa del contenido de `protected_paths`. |
+- una lista que el agente pueda tomar, con la forma bloqueada **y** su alternativa
+  permitida, en `Bash` y `PowerShell`;
+- el resultado del guard en cada ejemplo;
+- un vínculo con alguna verificación: los ejemplos usan `/fuera/` y no son casos del
+  humo ni del corpus.
 
-**Mediciones del 2026-12-28.** Usé el `command` real del hook en dos raíces: una raíz
-temporal con `git archive 14245ba` (guard de partida) y el repositorio (guard promovido
-en la vuelta 1). Los controles B1 y B36 dieron 2 en las dos. Repetí también el
-comportamiento del `cp` nativo (GNU coreutils 8.32): con `POSIXLY_CORRECT=1`, `-t` deja
-de tomarse como opción y el destino es el último operando, y con `-PSPath` y `-LP` el
-`cp` nativo copia al último operando (`-PSPath` no lo había comprobado el reviewer). Los
-arneses estaban en la carpeta temporal de la sesión, fuera del repositorio, y los borré.
+**Qué añado** (detalle en `design.md` §12):
 
-- `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/requirements.md`:
-  - Requisitos nuevos R39-R42. R42 compara el guard de la vuelta 1 con el draft nuevo:
-    las únicas diferencias deben ser las filas de `design.md` §6.3, todas de 0 a 2.
-  - Glosario: actualizadas las definiciones de «`cp` analizable», «Análisis
-    degradado» y «Copia analizable de PowerShell».
-  - R3 y R4: «en un comando cuyo análisis no está degradado».
-  - R12 y R29: «análisis PowerShell no degradado». Solo lo aclara, por coherencia con
-    R35.
-  - R6, R7, R8 y R9: ejemplos nuevos.
-  - R14: el humo pasa a 11 filas.
-  - R16 y R38: documentan R39-R41.
-  - R19: añade los falsos positivos nuevos y la corrección del supuesto de `cp` y
-    `copy`.
-  - R31: acotado.
-  - La tabla de cobertura y la nota inicial recogen la vuelta 2.
-- `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/design.md`:
-  - §3.2: regla de posición, con su evidencia.
-  - §3.3: qué textos degradan, con mediciones.
-  - §3.5.2: grupo origen con `cp`/`copy` y el «Supuesto» corregido, con una tabla del
-    `cp` nativo.
-  - §3.6: excepción de `cp`/`copy`.
-  - §4.
-  - §5.1: textos finales.
-  - §5.2: dos filas nuevas.
-  - §5.3 (nuevo): qué pasajes cambian sobre lo que ya escribió el `implementer`.
-  - §6: K35-K41 y B68-B83 (144 casos); §6.3 (nuevo) con las filas de 0 a 2.
-  - §7: riesgo del `cp` nativo corregido y tres falsos positivos aceptados.
-  - §8.1: pasos de la vuelta 2.
-  - §8.2: guard de partida fijado en `14245ba`.
-  - §8.4.
-  - §8.5 (nuevo): comparación con la vuelta 1.
-  - §9: alternativas 9-12.
-  - §11 (nuevo): decisiones.
-- `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/tasks.md`:
-  - T11-T16 son nuevas y van entre T6 y T7:
-    - T11 y T12: documentación.
-    - T13: draft de `Bash`.
-    - T14: draft de `PowerShell`.
-    - T15: verificación en `stage` y comparación con la vuelta 1.
-    - T16: nueva promoción del humano y commit del leader.
-  - T1-T6, T9 y T10 conservan su número y su `[x]`. T7 y T8 no cambian.
+| Pieza | Dónde | R |
+|-------|-------|---|
+| «Catálogo de copias hacia fuera del repositorio», con tres tablas. Formas permitidas (E1-E16). Formas bloqueadas con su motivo y su alternativa permitida (E17-E37), entre ellas todos los falsos positivos de copia de R19 y formas comunes como `scripts/*.mjs`, `"$(mktemp -d)"`, `-r` al final o `-rt`. Bloqueos correctos, que no se rodean (E38-E44) | `docs/enforcement.md`, subsección `####` entre «Destino real de escritura vs. texto citado» y «Qué escribe cada agente», más una frase de remisión en «Copias con `cp`» y en «Copias con `Copy-Item`». Se edita en su sitio: `docs/` es protegida pero no de enforcement | R43-R46 |
+| Sincronía en esta feature. Cada fila del catálogo es una fila del corpus, con el mismo agente, herramienta y comando, y el código «Nuevo» (`design.md` §5.4, «Correspondencia con el corpus»). El `implementer` y el reviewer ejecutan el humo de las 44 filas | `design.md` §5.4 y §6; `process_implementer.md` y `process_reviewer.md` | R48, R49 |
+| Sincronía después. Cuando una feature cambia el guard, `harness_common.mjs`, `protected_paths`/`agent_write_paths` o el `PreToolUse`, el humo incluye el catálogo, y si una fila cambia de resultado, se actualiza en la misma feature | `docs/verification.md`, punto 3, párrafo «Catálogo de copias» | R47 |
+| Viñeta en «Reglas duras» que remite al catálogo antes de copiar y dice qué hacer si el guard bloquea: usar la alternativa o reescribir con una forma permitida; nunca cambiar el destino ni armar rutas; no rodear un bloqueo de una forma permitida | `.claude/agents/spec_author.md`, `implementer.md` y `reviewer.md`, por el **draft** (son de enforcement) y en la misma promoción que el guard (T16) | R50, R51 |
+
+**Mediciones del 2026-12-28.** Usé el `command` real del hook en dos raíces: una
+raíz temporal con `git archive 14245ba` (guard de partida) y el repositorio (guard de
+la vuelta 1). Los controles B1 y B36 dieron 2 en las dos. Filas nuevas del corpus:
+
+- K42-K44 y B84: 0 con el guard de la vuelta 1. B84 (`cp scripts <dir>/s -r`) pasa a
+  2 en la vuelta 2 por R39 y entra en §6.3.
+- B85-B87: 2 en las dos raíces.
+
+El corpus pasa de 144 a 151 casos. El arnés y la raíz temporal estaban en la carpeta
+temporal de la sesión, y los borré.
+
+Nota para el leader: `docs/enforcement.md` no es de enforcement (`ENFORCEMENT_PATHS`
+no incluye `docs/`), así que va en su sitio. Las definiciones de agentes sí van por el
+draft.
+
+- `requirements.md`:
+  - nota inicial;
+  - tabla de cobertura;
+  - glosario: «Catálogo» y los tres tipos de fila;
+  - sección K nueva, con R43-R51.
+- `design.md`:
+  - nota inicial;
+  - §2, con los agentes y la aclaración sobre `docs/`;
+  - §5.3, con filas nuevas;
+  - §5.4 (nuevo): el texto del catálogo, las remisiones, la correspondencia con el
+    corpus y la tabla de falsos positivos de R19;
+  - §5.5 (nuevo): el párrafo de `docs/verification.md`;
+  - §5.6 (nuevo): las viñetas de los agentes;
+  - §6: K42-K44, B84-B87 y §6.3;
+  - §8.1, pasos 2b-5b;
+  - §8.4: R3, R8, R34 y R39 ampliados, y R43-R51 nuevos;
+  - §8.5: 151 casos;
+  - §9: alternativas 13-17;
+  - §12 (nuevo).
+- `tasks.md`:
+  - T17-T19 son nuevas;
+  - T15, T16 y T7 se amplían (humo del catálogo, 151 casos, agentes pendientes en
+    `check` y en la promoción);
+  - el orden va en la nota inicial;
+  - T1-T6, T9 y T10 conservan su número y su `[x]`.
 - `history.md`: entrada nueva en la Bitácora. `feature.json` sigue en `spec_ready`.
 
 ## Requisitos reemplazados
@@ -76,9 +79,12 @@ arneses estaban en la carpeta temporal de la sesión, fuera del repositorio, y l
   `copy` y `cpi` analizables cuya ruta protegida es solo el origen y cuyo destino el
   agente puede escribir).
 - `3-migrar-los-scripts-del-harness-de-python-a-node-js` R67 (solo el valor de
-  `-Path`/`-LiteralPath` de un `Copy-Item` o `cpi` con destino). **Se acota en la
-  vuelta 2:** antes incluía también `cp` y `copy`; con R41 en esos dos nombres R67
-  sigue vigente.
+  `-Path`/`-LiteralPath` de un `Copy-Item` o `cpi` con destino).
+
+Sin cambios en esta revisión. Busqué en los `requirements.md` de las demás features
+requisitos sobre el contenido de «Reglas duras» de los agentes y sobre el humo
+(p. ej. la feature 24, R22, y la feature 3, R96 y R12). Añadir filas al humo y una
+viñeta a los agentes no deja ninguno sin cumplir.
 
 ## Preguntas abiertas para el humano
 
@@ -87,6 +93,9 @@ arneses estaban en la carpeta temporal de la sesión, fuera del repositorio, y l
 | Q8 | Cambio 2. Para cerrar el hueco, un `cp` de `Bash` con una opción después de los archivos (`cp /fuera/h.json -t /fuera scripts`) se tratará como no analizable y se bloqueará por sus orígenes, aunque con el `cp` habitual (GNU) sea correcto. El guard no puede saber si ese `cp` reordena las opciones. ¿Aceptas ese falso positivo? | Sí. Basta con poner las opciones delante (`cp -t /fuera harness.json`), que se sigue permitiendo también con `POSIXLY_CORRECT`. No cambia ninguna fila del corpus de la vuelta 1. |
 | Q9 | Cambio 3. Elegí no tocar el código. Un `cp` en un comando con una sustitución sin comillas que tiene espacios (`echo $(ls -l); cp harness.json /fuera/x`) seguirá bloqueándose por su origen. Se documenta como falso positivo aceptado y se ajustan el glosario, R3, R4 y R9 para que digan lo que hace el guard. ¿Lo aceptas, o prefieres corregirlo en el código, en esta feature o en un issue aparte? | Aceptarlo en esta feature, sin issue. Es fail-closed y se evita con comillas dobles (`"$(ls -l)"`) o con el `cp` en otra llamada. Corregirlo toca `bashAnalysis`, que comparten las dos comprobaciones del guard, y obliga a ampliar la verificación. |
 | Q10 | Cambio 4. Fui un poco más allá de lo que pedía el reviewer, en dos puntos. (1) En `PowerShell`, con el nombre `cp` o `copy`, excluyo los cuatro parámetros de origen (`-Path`, `-LiteralPath`, `-PSPath`, `-LP`), no solo `-LP` y `-PSPath`. (2) Corrijo también la lista de escritura (R41), donde encontré el mismo hueco con `progress/` (B83). Así, `cp -Path harness.json -Destination /fuera/h.json` se bloquea y la feature 3 R67 deja de reemplazarse en `cp` y `copy`. ¿Lo aceptas? | Sí. `Copy-Item` con los mismos parámetros sigue permitido (K21), igual que la forma posicional `cp harness.json /fuera/h.json` (K20). Con esto, la regla no depende de cómo se llamen las rutas protegidas ni de la carpeta actual. |
+| Q11 | Ejemplos de comandos: lugar. El catálogo va en `docs/enforcement.md`, que se edita en su sitio. Además, una viñeta en las definiciones del `spec_author`, el `implementer` y el `reviewer` manda usarlo antes de copiar. Esas definiciones son de enforcement: van por el draft y las promueves tú en la misma línea que el guard (T16). No la pongo en el `leader` (coordina y no prueba copias) ni en el `merger` (su `Bash` está limitado). ¿Lo aceptas? | Sí. La viñeta solo nombra la subsección, así que no se desincroniza. Es lo que hace que el agente elija la forma antes de intentar la copia. Si prefieres no tocar los agentes, se quitan R50, R51 y T19, y el catálogo queda solo en `docs/enforcement.md`. |
+| Q12 | Ejemplos de comandos: cuándo se verifican. Cada fila del catálogo es un caso del humo del hook. Propongo exigirlo solo cuando una feature cambia el guard, `scripts/harness_common.mjs`, `protected_paths`/`agent_write_paths` o el `PreToolUse`: son los únicos cambios que pueden alterar un resultado, y los mismos que ya exigen la prueba con agentes reales. ¿O prefieres que el humo incluya el catálogo siempre? | Solo con esos cambios. Siempre sumaría 44 casos a features que no pueden cambiar ningún resultado. |
+| Q13 | Ejemplos de comandos: mensaje de bloqueo. Que el mensaje `[harness] Bloqueado:` de una copia remita al catálogo llevaría al agente a él justo cuando lo necesita. Pero cambia los mensajes, que esta feature no toca (`design.md` §10) y que el humo y el corpus comparan, y obliga a detectar «una copia» también cuando no es analizable. ¿Lo quieres? | No en esta feature. Si lo quieres, un issue aparte: «Remitir al catálogo de copias en el mensaje de bloqueo del guard», con dos criterios: un bloqueo cuyo comando contiene `cp` o `Copy-Item`/`cp`/`copy`/`cpi` añade una línea con la subsección del catálogo, y el humo comprueba esa línea. |
 
 ## Motivo del bloqueo (si aplica)
 

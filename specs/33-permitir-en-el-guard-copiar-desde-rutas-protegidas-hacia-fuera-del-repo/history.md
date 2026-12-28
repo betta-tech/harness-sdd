@@ -15,6 +15,7 @@
 
 ### Notas
 
+- 2026-12-28 — leader: terminó spec_author (catálogo de ejemplos de comandos) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 - 2026-12-28 — leader: relanzado spec_author por el pedido de cambio de ejemplos de comandos (ver Intervenciones del humano)
 - 2026-12-28 — leader: terminó spec_author (cambios 2, 3 y 4 del reviewer) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md; creada la issue unificada #52
 - 2026-12-27 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
@@ -69,3 +70,12 @@ _—_
   - R42: comparación de la vuelta 1 con la vuelta 2. Corpus: K35-K41 y B68-B83, medidos con el `command` real del hook sobre el guard de partida y el promovido en la vuelta 1; §6.3 lista las filas que pasan de 0 a 2. `design.md` §3.2, §3.3, §3.5.2, §3.6, §5 (§5.3 nuevo), §7, §8.1, §8.4, §8.5, §9 (alternativas 9-12) y §11. `tasks.md`: T11-T16 nuevas; T1-T10 conservan su marca.
   - Se acota la feature 3 R67 reemplazada (solo `Copy-Item` y `cpi`). `status` sigue en `spec_ready`.
 - **Próximo:** el leader presenta el spec revisado al humano, con las preguntas Q8-Q10 de `process_spec_author.md`.
+
+### 2026-12-28 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (spec, pedido de cambio: ejemplos de comandos)
+- **Agente:** spec_author.
+- **Cambios:**
+  - El spec no tenía un catálogo de ejemplos que los agentes pudieran tomar, solo ejemplos sueltos en la prosa. Se añade el «Catálogo de copias hacia fuera del repositorio» en `docs/enforcement.md` (`design.md` §5.4). Tiene tres tablas: formas permitidas (E1-E16), formas bloqueadas con su alternativa permitida (E17-E37, incluidos los falsos positivos de R19) y bloqueos correctos (E38-E44), en `Bash` y `PowerShell`.
+  - Sincronía: cada fila es una fila del corpus. Se añaden K42-K44 y B84-B87, medidas con el `command` real del hook; B84 entra en §6.3. El humo del catálogo lo hacen el `implementer` y el reviewer (R48, R49). Una regla nueva en `docs/verification.md` lo exige en las features futuras que cambien el guard (R47).
+  - Se añade una viñeta que remite al catálogo en las definiciones del `spec_author`, el `implementer` y el `reviewer`, por el draft, en la misma promoción que el guard (R50, R51).
+  - `requirements.md`: R43-R51 y glosario. `design.md`: §2, §5.3-§5.6, §6, §8.1, §8.4, §8.5, §9 (alternativas 13-17) y §12. `tasks.md`: T17-T19 nuevas; T15, T16 y T7 ampliadas; T1-T6, T9 y T10 conservan su `[x]`. No cambian los requisitos reemplazados. `status` sigue en `spec_ready`.
+- **Próximo:** el leader presenta el spec revisado al humano, con las preguntas Q8-Q10 (pendientes) y Q11-Q13 de `process_spec_author.md`.

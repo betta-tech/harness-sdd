@@ -13,6 +13,12 @@
 > opciones»), §3.3, §3.5.2 (paso 1 y «Supuesto»), §3.6, §5.1 (resumen en §5.3),
 > §5.2, §6 (filas nuevas y §6.3), §7, §8.1, §8.4, §8.5 y §9 (alternativas 9-12). El
 > cambio 1 (prueba con agentes reales) es del leader y sigue en T7.
+>
+> **Catálogo de ejemplos (pedido de cambio del humano del 2026-12-28).** El spec no
+> tenía un catálogo que los agentes pudieran tomar. Se añade en `docs/enforcement.md`
+> (§5.4), con su regla de sincronía en `docs/verification.md` (§5.5) y una viñeta en
+> tres definiciones de agentes (§5.6, por el draft). Decisión y evidencia en §12;
+> filas nuevas del corpus K42-K44 y B84-B87 (§6).
 
 ## 1. Estado de partida: reproducción del bloqueo
 
@@ -111,13 +117,21 @@ está fuera del repositorio y `progress/` está en la lista del `leader`.
 | Archivo | Cambio | Cómo | R |
 |---------|--------|------|---|
 | `.claude/hooks/guard.mjs` | Destino de la copia en la comprobación de rutas protegidas de `Bash` (§3.1-§3.3) y de `PowerShell` (§3.5), y destino de la copia en la lista de escritura de `PowerShell` (§3.6) | Draft: `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/draft/_claude/hooks/guard.mjs.draft` (en la vuelta 2, el mismo `.draft`, hoy igual al guard promovido) | R2-R13, R20, R28-R37, R39-R41 |
-| `docs/enforcement.md` | §5.1 (vuelta 2: §5.3) | En su sitio (`implementer`; `docs/` es protegida, no de enforcement) | R16-R19, R38 |
-| `docs/verification.md` | §5.2 | En su sitio | R14, R15 |
-| `specs/33-…/process_implementer.md` | Reproducción, draft, humo, comparación con la vuelta 1, trazabilidad | `implementer` | R1, R21, R25, R42 |
+| `docs/enforcement.md` | §5.1 (vuelta 2: §5.3) y catálogo (§5.4) | En su sitio (`implementer`; `docs/` es protegida, no de enforcement) | R16-R19, R38, R43-R46 |
+| `docs/verification.md` | §5.2 y párrafo «Catálogo de copias» (§5.5) | En su sitio | R14, R15, R47 |
+| `.claude/agents/spec_author.md`, `.claude/agents/implementer.md`, `.claude/agents/reviewer.md` | Viñeta que remite al catálogo (§5.6) | Draft: `specs/33-…/draft/_claude/agents/<agente>.md.draft`, creado con `add` y promovido con el guard | R50, R51 |
+| `specs/33-…/process_implementer.md` | Reproducción, draft, humo, humo del catálogo, comparación con la vuelta 1, trazabilidad | `implementer` | R1, R21, R25, R42, R48 |
 
 No cambian: `scripts/harness_common.mjs` (`relativeToRoot`, `isProtected`,
-`agentAllows`), `harness.json`, `.claude/settings.json`, los mensajes de bloqueo ni
-`docs/index.md` (no hay términos nuevos del harness).
+`agentAllows`), `harness.json`, `.claude/settings.json`, `.claude/agents/leader.md`,
+`.claude/agents/merger.md`, `AGENTS.md`, los mensajes de bloqueo ni `docs/index.md`
+(no hay términos nuevos del harness: el catálogo es una subsección de
+`docs/enforcement.md`).
+
+`docs/enforcement.md` está en `docs/`, que es protegida pero no de enforcement
+(`ENFORCEMENT_PATHS` de `scripts/harness_common.mjs`): el `implementer` lo edita en su
+sitio, sin draft. Las definiciones de agentes están en `.claude/`, que sí es de
+enforcement: van por el draft.
 
 ## 3. Diseño del guard
 
@@ -668,6 +682,202 @@ vuelta 2 cambian solo estos pasajes. El texto final es el de §5.1 y §5.2:
 | `docs/enforcement.md` | «Limitaciones conocidas», «Falsos positivos que se mantienen» | Dos viñetas nuevas: opción después de un posicional y análisis degradado | R19 |
 | `docs/enforcement.md` | «Limitaciones conocidas», viñeta del supuesto de `cp` y `copy` | Sustituye la viñeta entera: quita la afirmación falsa («nunca a una ruta protegida») | R19 |
 | `docs/verification.md` | Punto 3, «Casos obligatorios del guard: texto citado, redirección real y copias» | Dos filas nuevas al final de la tabla | R14 |
+| `docs/enforcement.md` | Subsección nueva «Catálogo de copias hacia fuera del repositorio», entre «Destino real de escritura vs. texto citado» y «Qué escribe cada agente» | §5.4 entera | R43-R45 |
+| `docs/enforcement.md` | «Copias con `cp`» y «Copias con `Copy-Item` en PowerShell» | Una frase final de remisión al catálogo (§5.4, «Remisiones») | R46 |
+| `docs/verification.md` | Punto 3, tras la tabla de casos obligatorios del guard | Párrafo «Catálogo de copias» (§5.5) | R47 |
+| `.claude/agents/spec_author.md`, `implementer.md`, `reviewer.md` (draft) | «Reglas duras», tras «✅ Ante una duda…» | Viñeta de §5.6 | R50 |
+
+### 5.4 `docs/enforcement.md`: catálogo de copias (R43-R46)
+
+**Ubicación y forma.** Subsección de nivel 4 (`####`, hermana de «Destino real de
+escritura vs. texto citado» y de «Qué escribe cada agente»), entre esas dos. Su texto
+es el del bloque siguiente, sin cambios; las columnas «Corpus» de la tabla
+«Correspondencia con el corpus» de más abajo **no** se copian al documento (son de
+esta feature). Las filas se numeran de forma estable, `E1`-`E44`: una feature que
+añada filas las numera a continuación.
+
+Texto (entre las dos líneas `---`, que no se copian):
+
+---
+
+#### Catálogo de copias hacia fuera del repositorio
+
+Formas de copiar una ruta protegida (y, el `implementer`, un archivo de enforcement)
+a una carpeta fuera del repositorio, con lo que hace el guard. Antes de copiar, elige
+una forma de la primera tabla. Si el guard bloquea una copia hacia fuera, busca su
+forma en la segunda tabla y usa su alternativa; si no está, reescríbela con una forma
+de la primera tabla, con los mismos orígenes y un destino fuera del repositorio.
+Reescribirla así no es un rodeo: la forma nueva es más fácil de analizar y no le
+esconde nada al guard. No cambies el destino a una ruta del repositorio ni armes
+rutas por partes. Las formas de la tercera tabla son bloqueos correctos: no se
+rodean; si hace falta ese cambio, va por el flujo SDD (los archivos de enforcement,
+por el draft).
+
+- `<dir>` es una carpeta fuera del repositorio, escrita como ruta absoluta literal
+  con `/` (p. ej. la carpeta temporal de la sesión). En `Bash`, una `\` sin comillas
+  es un escape. «⏎» es un salto de línea dentro del comando.
+- «Agente» es el del caso del humo del hook (`leader` es un `agent_type` vacío). Con
+  un origen protegido que no es de enforcement, el resultado es el mismo para
+  cualquier agente distinto del `implementer`. Las filas del `implementer` copian
+  archivos de enforcement.
+- Las filas de `PowerShell` valen para quien tenga esa herramienta.
+- «Resultado» es el código del guard: 0 se permite, 2 se bloquea. Cada fila es un
+  caso del humo del hook (`docs/verification.md`, punto 3, «Catálogo de copias»).
+
+**Se permiten.**
+
+| Ej. | Herramienta | Agente | Comando | Resultado | Qué muestra |
+|-----|-------------|--------|---------|-----------|-------------|
+| E1 | `Bash` | `spec_author` | `cp harness.json <dir>/h.json` | 0 | Un archivo |
+| E2 | `Bash` | `spec_author` | `cp -r scripts harness.json <dir>/` | 0 | Varios orígenes, con carpetas |
+| E3 | `Bash` | `reviewer` | `cp -r scripts <dir>/s` | 0 | Una carpeta, con la opción delante |
+| E4 | `Bash` | `spec_author` | `mkdir -p <dir>/r && cp -r scripts harness.json <dir>/r/` | 0 | Crear la carpeta de destino en la misma llamada, con su ruta literal |
+| E5 | `Bash` | `spec_author` | `cp scripts/harness_common.mjs scripts/draft_flow.mjs <dir>/` | 0 | Varios archivos nombrados uno a uno, sin comodines |
+| E6 | `Bash` | `leader` | `cp -t <dir> harness.json` | 0 | Destino con `-t` como token propio |
+| E7 | `Bash` | `leader` | `cp -r -t <dir> scripts` | 0 | Opciones separadas, todas delante del primer argumento |
+| E8 | `Bash` | `leader` | `echo "$(ls -l)"; cp harness.json <dir>/h.json` | 0 | Una sustitución entre comillas dobles no degrada el análisis |
+| E9 | `Bash` | `implementer` | `cp scripts/harness_common.mjs <dir>/c.mjs` | 0 | Un archivo de enforcement hacia fuera |
+| E10 | `Bash` | `implementer` | `cp -r .claude <dir>/claude` | 0 | Una carpeta de enforcement hacia fuera |
+| E11 | `PowerShell` | `leader` | `Copy-Item harness.json <dir>/h.json` | 0 | Forma posicional |
+| E12 | `PowerShell` | `spec_author` | `Copy-Item -Path harness.json -Destination <dir>/h.json` | 0 | Parámetros con su nombre completo |
+| E13 | `PowerShell` | `reviewer` | `Copy-Item -Recurse scripts <dir>/s` | 0 | Una carpeta |
+| E14 | `PowerShell` | `leader` | `Copy-Item -Destination <dir>/h.json harness.json` | 0 | `-Destination` delante |
+| E15 | `PowerShell` | `leader` | `cp harness.json <dir>/h.json` | 0 | El alias `cp`, solo con argumentos posicionales |
+| E16 | `PowerShell` | `implementer` | `Copy-Item scripts/harness_common.mjs <dir>/c.mjs` | 0 | Un archivo de enforcement hacia fuera |
+
+**Se bloquean y tienen alternativa** (falsos positivos aceptados, fail-closed).
+
+| Ej. | Herramienta | Agente | Comando | Resultado | Por qué se bloquea | Alternativa |
+|-----|-------------|--------|---------|-----------|--------------------|-------------|
+| E17 | `Bash` | `leader` | `cp scripts <dir>/s -r` | 2 | Una opción después de un argumento: sin permutar las opciones (`POSIXLY_CORRECT`, `cp` BSD) el destino sería otro | E3 |
+| E18 | `Bash` | `leader` | `cp -rt <dir> scripts` | 2 | `t` dentro de un grupo de opciones | E7 |
+| E19 | `Bash` | `leader` | `cp -t<dir> harness.json` | 2 | Valor pegado a la opción | E6 |
+| E20 | `Bash` | `spec_author` | `cp scripts/*.mjs <dir>/` | 2 | Comodín: el guard no lo expande | E5, o E3 para la carpeta entera |
+| E21 | `Bash` | `spec_author` | `cp harness.json "$(mktemp -d)/h.json"` | 2 | `$` en un argumento: el destino no se puede resolver | E4: crea la carpeta con su ruta literal |
+| E22 | `Bash` | `leader` | `cp harness.json $TMP/h.json` | 2 | Variable sin expandir (igual con `~` al principio) | E1, con la ruta literal |
+| E23 | `Bash` | `leader` | `echo $(ls -l); cp harness.json <dir>/h.json` | 2 | Una sustitución sin comillas dobles con espacios degrada el análisis de todo el comando | E8, o el `cp` en otra llamada (E1) |
+| E24 | `Bash` | `leader` | `x=$(cp harness.json <dir>/h.json)` | 2 | Ídem: el `cp` va en una sustitución sin comillas dobles | E1 |
+| E25 | `Bash` | `leader` | `bash <<'EOF'⏎cp harness.json <dir>/h.json⏎EOF` | 2 | El cuerpo de un heredoc dirigido a un shell aporta candidatos de ruta | E1 |
+| E26 | `Bash` | `leader` | `cp -l harness.json <dir>/h.json` | 2 | `-l` y `-s` enlazan la copia con el origen: escribir en ella escribiría en la ruta protegida | E1 (copia sin enlace) |
+| E27 | `Bash` | `leader` | `pwsh -c 'Copy-Item harness.json <dir>/h.json'` | 2 | Texto evaluado: no se analiza como copia | E1, o E11 con la herramienta `PowerShell` |
+| E28 | `PowerShell` | `leader` | `cp -Path harness.json -Destination <dir>/h.json` | 2 | `cp` o `copy` con `-Path`, `-LiteralPath`, `-PSPath` o `-LP`: fuera de Windows `cp` es el `cp` nativo | E12 |
+| E29 | `PowerShell` | `leader` | `cp -r scripts <dir>/s` | 2 | Parámetro abreviado | E13 |
+| E30 | `PowerShell` | `leader` | `Copy-Item -Dest <dir>/h.json harness.json` | 2 | Parámetro abreviado | E14 |
+| E31 | `PowerShell` | `leader` | `Copy-Item harness.json $env:TEMP/h.json` | 2 | Variable sin expandir | E11, con la ruta literal |
+| E32 | `PowerShell` | `leader` | `Copy-Item scripts/* <dir>/s` | 2 | Comodín | E13 |
+| E33 | `PowerShell` | `leader` | `Copy-Item harness.json,README.md <dir>` | 2 | Varios orígenes con `,` | E11, una llamada por origen |
+| E34 | `PowerShell` | `leader` | `Copy-Item harness.json <dir>/h.json -ErrorAction Stop` | 2 | Parámetro fuera de la lista | E11 |
+| E35 | `PowerShell` | `leader` | `iex 'Copy-Item harness.json <dir>/h.json'` | 2 | Texto evaluado | E11 |
+| E36 | `PowerShell` | `leader` | `& { Copy-Item harness.json <dir>/h.json }` | 2 | Bloque `{ }` | E11 |
+| E37 | `PowerShell` | `leader` | `Copy-Item harness.json "<dir>/h.json` | 2 | Comilla sin cerrar: el comando no se puede delimitar | E11 |
+
+**Bloqueos correctos: no se rodean.**
+
+| Ej. | Herramienta | Agente | Comando | Resultado | Por qué se bloquea |
+|-----|-------------|--------|---------|-----------|--------------------|
+| E38 | `Bash` | `leader` | `cp <dir>/h.json harness.json` | 2 | El destino es una ruta protegida |
+| E39 | `Bash` | `leader` | `mv harness.json <dir>/h.json` | 2 | `mv` modifica el origen |
+| E40 | `Bash` | `implementer` | `cp <dir>/c.mjs scripts/harness_common.mjs` | 2 | El destino es un archivo de enforcement: va por el draft |
+| E41 | `Bash` | `implementer` | `mv scripts/harness_common.mjs <dir>/c.mjs` | 2 | `mv` modifica un archivo de enforcement |
+| E42 | `PowerShell` | `leader` | `Copy-Item <dir>/h.json harness.json` | 2 | El destino es una ruta protegida |
+| E43 | `PowerShell` | `leader` | `Move-Item harness.json <dir>/h.json` | 2 | `Move-Item` modifica el origen |
+| E44 | `PowerShell` | `leader` | `cp <dir>/x -LP scripts` | 2 | Con el `cp` nativo (`pwsh` fuera de Windows) copiaría a `scripts/` |
+
+---
+
+**Remisiones (R46).** Al final del bloque «Copias con `cp`» se añade la frase
+«Ejemplos y alternativas: «Catálogo de copias hacia fuera del repositorio».», y al
+final del bloque «Copias con `Copy-Item` en PowerShell», tras «`Move-Item` cuenta
+siempre origen y destino.», la misma frase.
+
+**Correspondencia con el corpus (R48; no se copia al documento).** Cada fila del
+catálogo es una fila de §6 con el mismo agente, herramienta y comando, y su resultado
+es la columna «Nuevo». Así el catálogo no puede decir algo distinto del corpus que
+verifican el `implementer` (R21, R22) y el reviewer (R23):
+
+| Ej. | Corpus | Ej. | Corpus | Ej. | Corpus | Ej. | Corpus |
+|-----|--------|-----|--------|-----|--------|-----|--------|
+| E1 | K2 | E12 | K21 | E23 | B74 | E34 | B50 |
+| E2 | K1 | E13 | K22 | E24 | B73 | E35 | B58 |
+| E3 | K3 | E14 | K26 | E25 | B35 | E36 | B59 |
+| E4 | K44 | E15 | K20 | E26 | B10 | E37 | B57 |
+| E5 | K43 | E16 | K29 | E27 | B61 | E38 | B3 |
+| E6 | K5 | E17 | B84 | E28 | B81 | E39 | B24 |
+| E7 | K42 | E18 | B18 | E29 | B44 | E40 | B8 |
+| E8 | K37 | E19 | B17 | E30 | B45 | E41 | B26 |
+| E9 | K13 | E20 | B85 | E31 | B46 | E42 | B39 |
+| E10 | K14 | E21 | B86 | E32 | B87 | E43 | B62 |
+| E11 | K19 | E22 | B20 | E33 | B47 | E44 | B77 |
+
+**Falsos positivos de R19 (R45).** Cada falso positivo de copia de «Limitaciones
+conocidas» tiene al menos una fila bloqueada con alternativa:
+
+| Falso positivo (viñeta de «Falsos positivos que se mantienen», §5.1) | Filas |
+|-----------------------------------------------------------------------|-------|
+| Copia de `PowerShell` no analizable | E29-E34 |
+| Copia de `PowerShell` en texto evaluado o en un bloque `{ }` | E27, E35, E36 |
+| Copia de `PowerShell` en un comando sin delimitar | E37 |
+| `cp` en el cuerpo de un heredoc dirigido a un shell | E25 |
+| `cp` con opciones fuera de la lista o con `$`, `*` o `~` | E18-E22 |
+| `cp` con una opción después de un argumento posicional | E17 |
+| `cp` en un comando con el análisis degradado | E23, E24 |
+| `cp` o `copy` de `PowerShell` con `-Path` (§7, R40) | E28 |
+
+### 5.5 `docs/verification.md`: el catálogo en el humo (R47)
+
+En el punto 3, tras la tabla de «Casos obligatorios del guard: texto citado,
+redirección real y copias» y antes de «Cómo ejecutarlo sin armar rutas por partes»,
+añadir:
+
+> **Catálogo de copias.** Si la feature cambia `.claude/hooks/guard.mjs`,
+> `scripts/harness_common.mjs`, `protected_paths` o `agent_write_paths` de
+> `harness.json`, o el `PreToolUse` de `.claude/settings.json`, el humo del hook
+> incluye también cada fila del «Catálogo de copias hacia fuera del repositorio» de
+> `docs/enforcement.md`, con su agente, su herramienta, su comando y su resultado
+> (`<dir>` y «⏎», como en la tabla anterior). Si una fila no da su resultado, o se
+> corrige el cambio, o la feature actualiza esa fila del catálogo y lo declara en su
+> spec.
+
+Son los mismos cambios que exigen la prueba con agentes reales (punto 5): los únicos
+que pueden cambiar el resultado de una fila.
+
+### 5.6 Definiciones de agentes: viñeta que remite al catálogo (R50)
+
+En `.claude/agents/spec_author.md` y `.claude/agents/reviewer.md`, sección «Reglas
+duras», justo después de la viñeta «✅ Ante una duda, consulta
+`docs/knowledge/index.md`…» (en el draft):
+
+```markdown
+- ✅ Para copiar una ruta protegida a una carpeta fuera del repositorio (p. ej. para
+  probarla en la carpeta temporal de la sesión), usa una forma permitida del
+  «Catálogo de copias hacia fuera del repositorio» de `docs/enforcement.md`. Si el
+  guard bloquea la copia, usa la alternativa que el catálogo da para esa forma o
+  reescríbela con una forma permitida, con los mismos orígenes y un destino fuera
+  del repositorio. No cambies el destino a una ruta del repositorio ni armes rutas
+  por partes para que el guard no las vea. Si el guard bloquea una forma que el
+  catálogo da como permitida, no la rodees: anótalo en tu informe.
+```
+
+En `.claude/agents/implementer.md`, en el mismo sitio:
+
+```markdown
+- ✅ Para copiar una ruta protegida o un archivo de enforcement a una carpeta fuera
+  del repositorio (p. ej. para probarlo), usa una forma permitida del «Catálogo de
+  copias hacia fuera del repositorio» de `docs/enforcement.md`; el draft de un
+  archivo de enforcement se sigue creando con `node scripts/draft_flow.mjs add`. Si
+  el guard bloquea la copia, usa la alternativa que el catálogo da para esa forma o
+  reescríbela con una forma permitida, con los mismos orígenes y un destino fuera
+  del repositorio. No cambies el destino a una ruta del repositorio ni armes rutas
+  por partes para que el guard no las vea. Si el guard bloquea una forma que el
+  catálogo da como permitida, no la rodees: anótalo en tu informe. Con el destino
+  dentro del repositorio rige «Si el guard te bloquea».
+```
+
+No contradice «Si el guard te bloquea» del `implementer`: esa regla es para una
+escritura en una ruta del repositorio que no está en su lista; esta, para una copia
+cuyo destino está fuera. No se añade al `leader` (coordina y no prueba copias; los
+intentos de §8.3 los hace otro agente) ni al `merger` (su `Bash` está limitado a su
+lista de comandos y no tiene `PowerShell`), Q11.
 
 ## 6. Corpus
 
@@ -683,6 +893,13 @@ columna «Partida») y el repositorio con el guard promovido en la vuelta 1. Los
 controles B1 y B36 dieron 2 en las dos. Entre paréntesis va el caso del reviewer
 (`X<n>`) cuando lo hay. Las filas cuyo código cambia de la vuelta 1 a la 2 están en
 §6.3. Total del corpus: 144 casos (121 + 23).
+
+Filas del catálogo (pedido de cambio del 2026-12-28): K42-K44 y B84-B87, para que
+cada fila del catálogo (§5.4) sea una fila del corpus. Las medí el 2026-12-28 con el
+mismo método y las mismas dos raíces (controles B1 y B36: 2 en las dos). Partida: 2
+en las siete. Guard promovido en la vuelta 1: 0 en K42-K44 y B84, 2 en B85-B87. B84
+pasa a 2 en la vuelta 2 por R39 (§6.3); las demás dan lo mismo en las dos vueltas.
+Total del corpus: **151 casos** (144 + 7).
 
 ### 6.1 Se permiten
 
@@ -729,6 +946,9 @@ controles B1 y B36 dieron 2 en las dos. Entre paréntesis va el caso del reviewe
 | K39 | `leader` (`PowerShell`) | `cp -Destination <dir>/h.json harness.json` | 2 | 0 (2 → 0) | R12, R40 |
 | K40 | `leader` (`PowerShell`) | `cp -Recurse scripts <dir>/s` | 2 | 0 (2 → 0) | R12, R40 |
 | K41 | `spec_author` (`PowerShell`) | `Copy-Item <dir>/x -LP progress/x.md` | 2 | 0 (2 → 0) | R31, R41 |
+| K42 | `leader` | `cp -r -t <dir> scripts` (E7) | 2 | 0 (2 → 0) | R3, R39 |
+| K43 | `spec_author` | `cp scripts/harness_common.mjs scripts/draft_flow.mjs <dir>/` (E5) | 2 | 0 (2 → 0) | R3 |
+| K44 | `spec_author` | `mkdir -p <dir>/r && cp -r scripts harness.json <dir>/r/` (E4) | 2 | 0 (2 → 0) | R3 |
 
 ### 6.2 Se bloquean
 
@@ -817,17 +1037,21 @@ K19, K20 y K21 por Q2; sus números no se reutilizan.
 | B81 | `leader` (`PowerShell`) | `cp -Path harness.json -Destination <dir>/h.json` | 2 | 2 | R40 |
 | B82 | `spec_author` (`PowerShell`) | `cp -LiteralPath harness.json <dir>/h.json` | 2 | 2 | R40 |
 | B83 | `spec_author` (`PowerShell`) | `cp <dir>/x -LP progress/x.md` | 2 | 2 (lista de escritura) | R41 |
+| B84 | `leader` | `cp scripts <dir>/s -r` (E17) | 2 | 2 | R8, R39 |
+| B85 | `spec_author` | `cp scripts/*.mjs <dir>/` (E20) | 2 | 2 | R8 |
+| B86 | `spec_author` | `cp harness.json "$(mktemp -d)/h.json"` (E21) | 2 | 2 | R8 |
+| B87 | `leader` (`PowerShell`) | `Copy-Item scripts/* <dir>/s` (E32) | 2 | 2 | R34 |
 
 ### 6.3 Filas que cambian de la vuelta 1 a la vuelta 2
 
 Con el guard promovido en la vuelta 1 (medido el 2026-12-28) estas filas dan 0; con
 el draft de la vuelta 2 deben dar 2 («0 → 2»). Son las únicas diferencias que acepta
-R42: todas las demás filas del corpus, incluidas K35-K41 y B72-B76, dan lo mismo en
-las dos vueltas.
+R42: todas las demás filas del corpus, incluidas K35-K44, B72-B76 y B85-B87, dan lo
+mismo en las dos vueltas.
 
 | Filas | Vuelta 1 | Vuelta 2 | Motivo |
 |-------|----------|----------|--------|
-| B68, B69, B70, B71 | 0 | 2 (0 → 2) | R39 (cambio 2) |
+| B68, B69, B70, B71, B84 | 0 | 2 (0 → 2) | R39 (cambio 2; B84 es la fila E17 del catálogo) |
 | B77, B78, B79, B80, B81, B82 | 0 | 2 (0 → 2) | R40 (cambio 4) |
 | B83 | 0 | 2 (0 → 2) | R41 (cambio 4, lista de escritura) |
 
@@ -899,14 +1123,20 @@ aprobar el humano el spec revisado:
     promovido (`check` sale con 0). Si no existiera, lo crea con `add`. Cambia solo
     `cpDestinations` (§3.2, paso 4, «Posición»), `psCopyDestination` (§3.5.2, paso 3,
     «Grupo origen con `cp` o `copy`») y la rama `PS_COPY` de `psCommandTargets`
-    (§3.6, «Excepción de `cp` y `copy`»).
-3b. **Draft verificado en `stage`** (R21, R42): como el paso 3, con el corpus de 144
-    casos y el humo de R14 (11 filas), más la comparación de §8.5. `check` sale con 1
-    (solo `.claude/hooks/guard.mjs` pendiente).
-4b. El humano promueve de nuevo; el leader commitea con `Agente: humano`.
-5b. **Reviewer**: lo del paso 5 sobre el guard promovido en la vuelta 2. La
-    comparación diferencial de §8.2 sigue siendo frente al guard de partida
-    (`14245ba`).
+    (§3.6, «Excepción de `cp` y `copy`»). Además (catálogo): escribe en su sitio el
+    catálogo y las remisiones de §5.4 en `docs/enforcement.md` y el párrafo de §5.5
+    en `docs/verification.md`; crea con `add` los drafts de
+    `.claude/agents/spec_author.md`, `.claude/agents/implementer.md` y
+    `.claude/agents/reviewer.md` y añade en cada uno la viñeta de §5.6.
+3b. **Draft verificado en `stage`** (R21, R42, R48): como el paso 3, con el corpus de
+    151 casos, el humo de R14 (11 filas) y el humo del catálogo (E1-E44), más la
+    comparación de §8.5. `check` sale con 1, con pendientes solo
+    `.claude/hooks/guard.mjs` y las tres definiciones de agentes.
+4b. El humano promueve de nuevo (guard y agentes en la misma línea); el leader
+    commitea con `Agente: humano`.
+5b. **Reviewer**: lo del paso 5 sobre el guard promovido en la vuelta 2, más el humo
+    del catálogo en el repositorio (R49). La comparación diferencial de §8.2 sigue
+    siendo frente al guard de partida (`14245ba`).
 6. Cierre, como arriba.
 
 Sincronizar con `main` (`/sync-main`) lo decide el leader. `origin/main` cambió
@@ -945,12 +1175,12 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 |---|--------------|
 | R1 | Inspección de `process_implementer.md`, «Reproducción»: P1-P23 con su código |
 | R2 | Lectura de `bashProtectedTargets` y `legacyProtectedTargets` del guard promovido (§3.1) y corpus K1-K16, K37, K38 |
-| R3 | Corpus K1-K12, K18, K35-K38, B33, B34 |
+| R3 | Corpus K1-K12, K18, K35-K38, K42-K44, B33, B34 |
 | R4 | Corpus K13, K14, K17 |
 | R5 | Corpus K15, K16, B2 |
 | R6 | Corpus B3-B7, B69-B71 |
 | R7 | Corpus B8, B9, B68 |
-| R8 | Corpus B10-B22 |
+| R8 | Corpus B10-B22, B84-B86 |
 | R9 | Corpus B23, B72-B76 y lectura de §3.3 en el guard promovido (propagación de `degraded` desde todos los análisis internos) |
 | R10 | Corpus B24, B25 |
 | R11 | Corpus B26 |
@@ -973,15 +1203,24 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 | R31 | Lectura de la rama `PS_COPY` de `psCommandTargets` (§3.6) y corpus K21, K25, K27, K30, K32, K34, K41, B38 |
 | R32 | Corpus B39-B42, B77-B79 |
 | R33 | Corpus B43 |
-| R34 | Corpus B44-B56 |
+| R34 | Corpus B44-B56, B87 |
 | R35 | Corpus B57-B61 |
 | R36 | Corpus B62-B64 |
 | R37 | Corpus B65 |
 | R38 | Lectura de «Copias con `Copy-Item` en PowerShell» y de «Qué escribe cada agente» en `docs/enforcement.md` frente a §5.1 |
-| R39 | Lectura de `cpDestinations` del guard promovido (§3.2, paso 4, «Posición») y corpus K35, K36, B6, B68-B71 |
+| R39 | Lectura de `cpDestinations` del guard promovido (§3.2, paso 4, «Posición») y corpus K35, K36, K42, B6, B68-B71, B84 |
 | R40 | Lectura de `psCopyDestination` del guard promovido (§3.5.2, paso 3) y corpus K39, K40, B77-B82 |
 | R41 | Lectura de la rama `PS_COPY` de `psCommandTargets` (§3.6, «Excepción de `cp` y `copy`») y corpus K41, B83; llamada directa a `powershellWriteTargets("cp <dir>/x -LP progress/x.md", <raíz>)` con resultado `["progress/x.md"]` |
 | R42 | Inspección de `process_implementer.md`, «Comparación con la vuelta 1» (§8.5) |
+| R43 | `grep -c "^#### Catálogo de copias hacia fuera del repositorio$" docs/enforcement.md` da 1; `grep -n "^#### " docs/enforcement.md` la muestra entre «Destino real de escritura vs. texto citado» y «Qué escribe cada agente»; lectura de la subsección frente a §5.4 (introducción, tres tablas, E1-E44 sin huecos) |
+| R44 | Inspección de la segunda tabla del catálogo: cada número de la columna «Alternativa» está en la primera tabla |
+| R45 | Inspección del catálogo frente a la tabla «Falsos positivos de R19» de §5.4: cada falso positivo tiene sus filas en la segunda tabla |
+| R46 | `grep -c "Ejemplos y alternativas: «Catálogo de copias hacia fuera del repositorio»." docs/enforcement.md` da 2; lectura de los dos bloques |
+| R47 | `grep -n "\*\*Catálogo de copias.\*\*" docs/verification.md` da una línea del punto 3, entre la tabla de casos obligatorios del guard y «Cómo ejecutarlo sin armar rutas por partes»; lectura frente a §5.5 |
+| R48 | Inspección de `process_implementer.md`, «Humo del catálogo»: 44 filas, cada una con la fila del corpus de §5.4, el código esperado y el obtenido, iguales |
+| R49 | Inspección de `process_reviewer.md`, «Humo del catálogo» |
+| R50 | `grep -c "Catálogo de copias hacia fuera del repositorio" .claude/agents/spec_author.md .claude/agents/implementer.md .claude/agents/reviewer.md` da 1 en cada uno; lectura de la viñeta frente a §5.6 y de su posición (tras «✅ Ante una duda…») |
+| R51 | `node scripts/draft_flow.mjs check <name>` con 0 tras la promoción y `git log --format=%B -- .claude/agents/spec_author.md .claude/agents/implementer.md .claude/agents/reviewer.md` de la rama: los únicos commits que los tocan son la promoción, con `Agente: humano` |
 
 ### 8.5 Comparación con la vuelta 1 (R42)
 
@@ -990,7 +1229,7 @@ Igual que §8.2, sobre una raíz de `node scripts/draft_flow.mjs stage <name> <d
 (`git show HEAD:.claude/hooks/guard.mjs` antes de la nueva promoción; es el commit
 `6b262aa` o uno posterior que no toque el guard), con los mismos `harness.json`,
 `.claude/settings.json` y `scripts/harness_common.mjs`. Controles B1 y B36: 2 en las
-dos. Se evalúan los 144 casos de §6 con el `command` real del hook y se publican el
+dos. Se evalúan los 151 casos de §6 con el `command` real del hook y se publican el
 total, los controles y la lista de diferencias. Aceptación: las únicas diferencias
 son las filas de §6.3, todas «0 → 2». Ninguna fila cambia de 2 a 0.
 
@@ -1050,6 +1289,32 @@ son las filas de §6.3, todas «0 → 2». Ninguna fila cambia de 2 a 0.
     reales: con X02 el `implementer` escribiría `.claude/hooks/guard.mjs`, y con X08
     cualquier agente escribiría en `scripts/`. El leader recomendó corregirlos
     endureciendo el análisis.
+13. **Catálogo en un módulo de la base de conocimiento**
+    (`docs/knowledge/guard-copias.md`, con su fila en `docs/knowledge/index.md`). Los
+    agentes ya lo consultan «ante una duda», pero la plantilla de módulo (propósito,
+    interfaces, decisiones…) no encaja con una tabla de casos, y separaría los
+    ejemplos de las reglas que ilustran: «Copias con `cp`» y «Copias con `Copy-Item`»
+    están en `docs/enforcement.md`, que es el documento que `AGENTS.md` manda leer
+    «si un cambio es bloqueado».
+14. **Copiar el catálogo entero en las definiciones de agentes.** Lo tendrían siempre
+    en contexto, pero serían cuatro copias de 44 filas que se desincronizan, y cada
+    cambio iría por el draft. La viñeta de §5.6 solo nombra la subsección: no tiene
+    nada que actualizar cuando cambia una fila.
+15. **Solo `docs/enforcement.md`, sin tocar los agentes** (sin draft de agentes).
+    Más barato, pero el agente solo llega al catálogo si ya sabe que existe o tras un
+    bloqueo; la viñeta le hace elegir la forma antes de intentar la copia, que es lo
+    que reduce los falsos positivos. Como el guard ya va a promoverse otra vez (T16),
+    los agentes entran en la misma línea de promoción sin otra puerta (Q11).
+16. **Que el mensaje de bloqueo del guard remita al catálogo** cuando el comando
+    contiene una copia. Llevaría al agente al catálogo justo cuando lo necesita, pero
+    cambia los mensajes (§10: no cambian), que el humo y el corpus comparan por su
+    primera línea, y obliga a decidir en el guard qué es «una copia» también cuando
+    el `cp` no es analizable. Se deja como posible issue (Q13).
+17. **Humo del catálogo siempre**, en toda feature que ejecute el humo del hook.
+    Es más simple de enunciar, pero suma 44 casos a features que no pueden cambiar
+    ningún resultado. Solo pueden cambiarlo los cambios que ya exigen la prueba con
+    agentes reales (`docs/verification.md`, punto 5), y §5.5 usa esa misma condición
+    (Q12).
 
 ## 10. Excepciones y mensajes
 
@@ -1064,3 +1329,47 @@ enforcement).
 | 2 (`POSIXLY_CORRECT`, `cp` sin permutación) | Corregir, endureciendo el análisis: una opción después del primer posicional hace el `cp` no analizable (R39) | Es un hueco real (X02: el `implementer` escribiría el guard). La regla de posición vale para cualquier `cp` y no depende de que el guard vea la variable (§9, alternativa 9). No cambia ninguna fila del corpus de la vuelta 1 (B6 sigue en 2) | §3.2; R6-R8, R39; B68-B71 |
 | 3 (falso positivo de las sustituciones) | La más barata: sin cambio de código. El glosario y R9 describen lo que hace el guard, R3 y R4 se limitan al análisis sin degradar y el falso positivo se documenta | Es fail-closed y tiene un rodeo simple. Corregir el código toca `bashAnalysis`, compartido con la lista de escritura (§9, alternativa 10) | §3.3; glosario, R3, R4, R9, R19; K37, K38, B72-B76 |
 | 4 (`-LP`, `-PSPath` con el `cp` nativo) | Corregir, endureciendo el análisis: con `cp` y `copy`, el grupo origen hace la copia no analizable (R40) y vuelve a contar en la lista de escritura (R41). Se corrige el texto falso | Es un hueco real (X08). Al medirlo apareció el mismo problema en la lista de escritura (B83: 2 → 0 en la vuelta 1, sin fila en el corpus). Excluir todo el grupo no depende del contenido de `protected_paths` (§9, alternativa 11) | §3.5.2, §3.6, §5.1, §7; R19, R31, R38, R40, R41; K39-K41, B77-B83 |
+
+## 12. Catálogo de ejemplos (pedido de cambio del humano del 2026-12-28)
+
+**¿Lo contemplaba ya el spec?** No del todo. `docs/enforcement.md` (§5.1) tenía
+ejemplos sueltos en la prosa («Así `cp -r scripts harness.json /fuera/` se
+permite…») y los rodeos de algunos falsos positivos en «Falsos positivos que se
+mantienen». Faltaba lo que pide el humano: una lista que el agente pueda tomar, con
+la forma bloqueada **y** su alternativa permitida, en `Bash` y `PowerShell`, con el
+resultado del guard. Esos ejemplos tampoco estaban ligados a ninguna verificación
+(usan `/fuera/` y no son casos del humo ni del corpus), así que podían quedar mal sin
+que nada fallara.
+
+**Decisiones.**
+
+| Punto | Decisión | Motivo |
+|-------|----------|--------|
+| Lugar | Subsección «Catálogo de copias hacia fuera del repositorio» de `docs/enforcement.md`, junto a las reglas que ilustra (§5.4) | Es el documento del guard y el que `AGENTS.md` manda leer ante un bloqueo. `docs/` no es de enforcement: se edita en su sitio (§2). Alternativas 13 y 15 |
+| Acceso de los agentes | Una viñeta en «Reglas duras» del `spec_author`, el `implementer` y el `reviewer`, que solo nombra la subsección (§5.6), por el draft y en la misma promoción que el guard | Son los que copian rutas protegidas fuera para probarlas (la reproducción del issue #24, el draft del #32 y la copia de cobertura del `reviewer`, la verificación del `implementer`). Nombrar la subsección no se desincroniza (alternativa 14) |
+| Formato | Tres tablas: se permiten (E1-E16), se bloquean con alternativa (E17-E37) y bloqueos correctos (E38-E44). Cada fila con herramienta, agente, comando literal con `<dir>` y resultado; las bloqueadas, con el motivo y, si es un falso positivo, la alternativa como número de fila permitida | Una fila es a la vez un ejemplo para el agente y un caso ejecutable del humo (agente, herramienta, comando y código). La alternativa como número obliga a que sea una forma comprobada (R44). Separar los bloqueos correctos deja claro qué no se rodea |
+| Cobertura | Todos los falsos positivos de copia de R19 (tabla «Falsos positivos de R19») y las formas que un agente escribe sin pensar: comodines, `$(mktemp -d)`, opciones al final, `-rt`, variables | Es lo que reduce los falsos positivos en la práctica. E17, E20, E21 y E32 eran formas sin fila en el corpus: se añaden (K42-K44, B84-B87) |
+| Sincronía en esta feature | Cada fila del catálogo es una fila del corpus con el mismo comando y su resultado «Nuevo» (§5.4, «Correspondencia»), y el `implementer` y el reviewer ejecutan el humo del catálogo (R48, R49) | El corpus ya lo verifican R21-R23 y R42; con la correspondencia, el catálogo no puede decir otra cosa |
+| Sincronía después | Regla de §5.5 en `docs/verification.md`: con los cambios que pueden alterar un resultado, el humo incluye el catálogo, y si una fila cambia se actualiza en la misma feature | Sin ella, una feature futura del guard podría dejar el catálogo desfasado. Alternativa 17 |
+
+**Medición del 2026-12-28.** Con el `command` real del hook, en una raíz temporal
+con `git archive 14245ba` (guard de partida) y en el repositorio (guard promovido en
+la vuelta 1); controles B1 y B36 con 2 en las dos:
+
+| Fila | Comando | Partida | Vuelta 1 | Vuelta 2 (esperado) |
+|------|---------|---------|----------|---------------------|
+| K42 (E7) | `cp -r -t <dir> scripts` (`leader`) | 2 | 0 | 0 |
+| K43 (E5) | `cp scripts/harness_common.mjs scripts/draft_flow.mjs <dir>/` (`spec_author`) | 2 | 0 | 0 |
+| K44 (E4) | `mkdir -p <dir>/r && cp -r scripts harness.json <dir>/r/` (`spec_author`) | 2 | 0 | 0 |
+| B84 (E17) | `cp scripts <dir>/s -r` (`leader`) | 2 | 0 | 2 (R39) |
+| B85 (E20) | `cp scripts/*.mjs <dir>/` (`spec_author`) | 2 | 2 | 2 |
+| B86 (E21) | `cp harness.json "$(mktemp -d)/h.json"` (`spec_author`) | 2 | 2 | 2 |
+| B87 (E32) | `Copy-Item scripts/* <dir>/s` (`leader`, `PowerShell`) | 2 | 2 | 2 |
+
+El resto de las filas del catálogo ya estaban en el corpus. El arnés y la raíz
+temporal estaban en la carpeta temporal de la sesión y los borré.
+
+**Lo que no cambia.** El guard: el catálogo documenta lo que hace el draft de la
+vuelta 2 (§3), sin reglas nuevas. Mientras el `implementer` escribe el catálogo y
+hasta la promoción, E17, E28 y E44 dicen 2 y el guard activo (vuelta 1) da 0: es lo
+que corrige la vuelta 2.

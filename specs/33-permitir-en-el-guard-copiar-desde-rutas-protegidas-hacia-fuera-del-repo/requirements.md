@@ -55,6 +55,23 @@
 >   la afirmación falsa.
 > - R42 compara el guard promovido en la vuelta 1 con el draft nuevo.
 >
+> **Pedido de cambio del humano (2026-12-28, `history.md`): ejemplos de comandos.**
+> El spec no tenía un catálogo de ejemplos que los agentes pudieran tomar: solo
+> ejemplos sueltos en la prosa de `docs/enforcement.md` (con `/fuera/`, sin resultado
+> ni alternativa) y rodeos en «Limitaciones conocidas». Se añade (R43-R51, detalle en
+> `design.md` §5.4-§5.6 y §12):
+>
+> - un «Catálogo de copias hacia fuera del repositorio» en `docs/enforcement.md`, con
+>   las formas que se permiten, las que se bloquean con su alternativa permitida
+>   (también los falsos positivos aceptados de R19) y los bloqueos correctos, en
+>   `Bash` y `PowerShell` (R43-R46);
+> - una regla en `docs/verification.md` para que cada fila del catálogo sea un caso
+>   del humo del hook (R47), y el humo de las filas en esta feature (R48, R49); cada
+>   fila es además una fila del corpus (`design.md` §5.4, «Correspondencia»);
+> - una regla en las definiciones del `spec_author`, el `implementer` y el
+>   `reviewer` que remite al catálogo antes de copiar, por el draft de enforcement
+>   (R50, R51).
+>
 > **Dependencia.** El issue #24 está integrado en `main`
 > (`24-corregir-el-guard-con-la-redaccion-de-r55-y-el-readme`, `done`).
 
@@ -67,6 +84,7 @@
 | C3 | Un `mv` desde una ruta protegida se sigue bloqueando, porque también modifica el origen | `Bash`: R10, R11. `PowerShell`: R36, R37 |
 | C4 | La comprobación reproducible del guard (`docs/verification.md`) incluye los tres casos anteriores | R14, R15 |
 | — | Reproducción, alcance, documentación, draft de enforcement y verificación | R1, R13, R16-R27, R38, R42 |
+| — | Catálogo de ejemplos de copias (pedido de cambio del 2026-12-28) | R43-R51 |
 
 ## Glosario
 
@@ -125,6 +143,12 @@
   (`docs/verification.md`, punto 3), fuera del repositorio, escrito en el payload como
   ruta absoluta literal.
 - **Corpus:** la tabla de `design.md` §6.
+- **Catálogo:** la subsección «Catálogo de copias hacia fuera del repositorio» de
+  `docs/enforcement.md` (`design.md` §5.4). Sus filas se numeran `E1`-`E44` y cada
+  una tiene herramienta, agente, comando y resultado (0 o 2).
+- **Fila permitida / bloqueada con alternativa / bloqueo correcto:** una fila de la
+  primera (resultado 0), la segunda (resultado 2, con alternativa) o la tercera tabla
+  del catálogo (resultado 2, sin alternativa).
 
 ## A — Reproducción
 
@@ -465,6 +489,65 @@ registrar, sobre una raíz de `node scripts/draft_flow.mjs stage` y con el méto
 `design.md` §8.5, la comparación del guard promovido en la vuelta 1 frente al draft
 sobre el corpus completo: casos de control, total de casos y lista de diferencias, en
 la que las únicas diferencias son las filas que `design.md` §6.3 marca «0 → 2».
+
+## K — Catálogo de ejemplos de copias (pedido de cambio del 2026-12-28)
+
+### R43
+`docs/enforcement.md` DEBE tener, entre «Destino real de escritura vs. texto citado»
+y «Qué escribe cada agente (`agent_write_paths`)», la subsección «Catálogo de copias
+hacia fuera del repositorio» con la introducción y las tres tablas de `design.md`
+§5.4 (filas E1-E44, con su número, herramienta, agente, comando y resultado y, en
+las filas bloqueadas, el motivo y, si la tiene, la alternativa).
+
+### R44
+SI una fila del catálogo es una fila bloqueada con alternativa ENTONCES su columna
+«Alternativa» DEBE remitir solo a filas permitidas del catálogo (p. ej. E17,
+`cp scripts <dir>/s -r`, remite a E3, `cp -r scripts <dir>/s`).
+
+### R45
+El catálogo DEBE incluir, por cada falso positivo de copia que documenta
+«Limitaciones conocidas» de `docs/enforcement.md` (R19), al menos una fila bloqueada
+con alternativa, según la tabla «Falsos positivos de R19» de `design.md` §5.4.
+
+### R46
+Los bloques «Copias con `cp`» y «Copias con `Copy-Item` en PowerShell» de
+`docs/enforcement.md` DEBEN terminar remitiendo al catálogo con la frase de
+`design.md` §5.4, «Remisiones».
+
+### R47
+`docs/verification.md`, en el punto 3 («Humo del hook») de «Verificación del
+harness», DEBE incluir, tras la tabla de casos obligatorios del guard, el párrafo
+«Catálogo de copias» de `design.md` §5.5: cuando una feature cambia
+`.claude/hooks/guard.mjs`, `scripts/harness_common.mjs`, `protected_paths` o
+`agent_write_paths` de `harness.json`, o el `PreToolUse` de `.claude/settings.json`,
+el humo incluye cada fila del catálogo con su agente, su herramienta, su comando y
+su resultado, y la feature que cambia el resultado de una fila actualiza el catálogo.
+
+### R48
+CUANDO el `implementer` termina el draft de la vuelta 2, `process_implementer.md`
+DEBE registrar, sobre una raíz de `node scripts/draft_flow.mjs stage` y con el método
+de `docs/verification.md`, punto 3, el humo de cada fila del catálogo (E1-E44) con el
+código esperado (el de su tabla), el obtenido y la fila del corpus que le corresponde
+(`design.md` §5.4, «Correspondencia con el corpus»).
+
+### R49
+CUANDO el reviewer emite su veredicto, `process_reviewer.md` DEBE registrar el humo de
+cada fila del catálogo (E1-E44), repetido en el repositorio tras la promoción, con el
+código esperado y el obtenido.
+
+### R50
+Las definiciones del `spec_author`, el `implementer` y el `reviewer`
+(`.claude/agents/spec_author.md`, `.claude/agents/implementer.md` y
+`.claude/agents/reviewer.md`) DEBEN contener, en «Reglas duras», justo después de la
+viñeta «✅ Ante una duda, consulta `docs/knowledge/index.md`…», la viñeta de
+`design.md` §5.6 que remite al catálogo antes de copiar una ruta protegida fuera del
+repositorio.
+
+### R51
+El cambio de `.claude/agents/spec_author.md`, `.claude/agents/implementer.md` y
+`.claude/agents/reviewer.md` DEBE hacerse por el draft de enforcement
+(`specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/draft/_claude/agents/<agente>.md.draft`,
+promovido por el humano), sin que ningún agente modifique esos archivos en su sitio.
 
 ## Requisitos reemplazados
 
