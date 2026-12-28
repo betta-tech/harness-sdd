@@ -31,6 +31,7 @@
 - 2026-12-27 — decisión — agente: leader — crear el issue «Reconocer en el guard las rutas de Git Bash del propio repositorio» (Q5), con los criterios propuestos
 - 2026-12-27 — aprobación — agente: leader — el humano aprueba el spec revisado (R1-R38, T1-T10), incluidos los requisitos reemplazados de la feature 3 (R96, R12, R67) y las propuestas por defecto de Q6 y Q7
 - 2026-12-27 — aclaración — agente: leader — el humano verificó que el implementer (vuelta 1/3) ya terminó; el worktree está limpio tras el commit 469fb84 y el draft de guard.mjs sigue pendiente de promoción
+- 2026-12-27 — aprobación — agente: leader — el humano ejecutó en su terminal la promoción del draft de .claude/hooks/guard.mjs; draft_flow check sale con 0 e ./init.sh sale con 0
 
 ### Próximo paso
 
