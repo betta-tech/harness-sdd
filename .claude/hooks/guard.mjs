@@ -817,11 +817,13 @@ function bashAnalysis(original, depth = 0, context = {}) {
   // `original` pasa a ser el texto con los cuerpos de heredoc enmascarados pero con
   // los literales intactos (mismos índices que `text`): de ahí se leen los destinos.
   original = neutral.source;
+  // `degraded`: este nivel, o alguno de sus análisis internos, no se pudo delimitar (R9).
   const result = {
     redirects: redirectTargets(text, original, "\\"),
     segments: [],
     execBodies: [...neutral.execBodies],
     psScripts: [],
+    degraded: Boolean(neutral.degraded),
   };
   const raws = [];
   const rawPre = [];
@@ -879,6 +881,7 @@ function bashAnalysis(original, depth = 0, context = {}) {
       result.segments.push(...inner.segments);
       result.execBodies.push(...inner.execBodies);
       result.psScripts.push(...inner.psScripts);
+      if (inner.degraded) result.degraded = true;
     }
   }
   return result;
@@ -983,11 +986,73 @@ function legacyStripPrefix(tokens) {
   return tokens.slice(i);
 }
 
+// Opciones de `cp` que reconoce `cpDestinations` (lista cerrada: `-l`, `-s` y cualquier otra
+// opción, abreviada o de valor pegado, hacen que el `cp` no sea analizable).
+const CP_SHORT_FLAGS = /^-[abdfHiLnPpRrTuvx]+$/;
+const CP_LONG_FLAGS = new Set([
+  "archive", "backup", "dereference", "force", "interactive", "no-clobber", "no-dereference",
+  "no-target-directory", "one-file-system", "parents", "preserve", "recursive", "reflink",
+  "remove-destination", "strip-trailing-slashes", "update", "verbose",
+]);
+const CP_LONG_VALUED = new Set([
+  "backup", "no-preserve", "preserve", "reflink", "sparse", "suffix", "target-directory", "update",
+]);
+
+/**
+ * Destinos de un `cp` (tokens tras `stripPrefix`, con `opQuoted`) para la comprobación de rutas
+ * protegidas (R2): `[destino]`, o `null` si no es un `cp` analizable (se cuentan todos sus
+ * argumentos, R8). Un `cp` copia sus orígenes sin modificarlos; con `-l`/`-s` enlazaría el
+ * destino con el origen, por eso la lista de opciones es cerrada.
+ */
+function cpDestinations(toksRaw) {
+  if (!toksRaw.length || baseName(toksRaw[0]) !== "cp") return null;
+  const args = dropRedirections(toksRaw).slice(1);
+  // Expansiones que el guard no resuelve (también en valores de opciones).
+  if (args.some((a) => /[*?[{}$`]/.test(a) || a.startsWith("~"))) return null;
+  const positional = [];
+  const targets = [];
+  let afterDashes = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (afterDashes || a === "-" || !a.startsWith("-")) {
+      positional.push(a);
+      continue;
+    }
+    if (a === "--") {
+      afterDashes = true;
+      continue;
+    }
+    // R39: una opción después de un posicional no es analizable: sin permutación de opciones
+    // (`POSIXLY_CORRECT`, `cp` BSD) el destino sería otro.
+    if (positional.length) return null;
+    if (a === "-t" || a === "-S" || a === "--target-directory" || a === "--suffix") {
+      if (i + 1 >= args.length) return null;
+      const value = args[++i];
+      if (a === "-t" || a === "--target-directory") targets.push(value);
+      continue;
+    }
+    if (CP_SHORT_FLAGS.test(a)) continue;
+    if (!a.startsWith("--")) return null;
+    const eq = a.indexOf("=");
+    if (eq < 0) {
+      if (!CP_LONG_FLAGS.has(a.slice(2))) return null;
+      continue;
+    }
+    const key = a.slice(2, eq);
+    if (!CP_LONG_VALUED.has(key)) return null;
+    if (key === "target-directory") targets.push(a.slice(eq + 1));
+  }
+  if (targets.length > 1 || targets.some((target) => !target)) return null;
+  if (targets.length === 1) return positional.length ? [targets[0]] : null;
+  return positional.length >= 2 ? [positional[positional.length - 1]] : null;
+}
+
 /**
  * Rutas protegidas que encontraría el algoritmo de `guard.py` en `text`; los tokens y los
  * destinos se leen de `source` (mismos índices que `text`). Se une siempre al análisis actual.
+ * Con `allowCp`, de un `cp` analizable solo cuenta el destino (R2); sin él es el port literal.
  */
-export function legacyProtectedTargets(text, source, protectedPaths, root) {
+export function legacyProtectedTargets(text, source, protectedPaths, root, allowCp = false) {
   const hits = [];
   for (const m of text.matchAll(LEGACY_REDIRECT)) {
     const end = m.index + m[0].length;
@@ -996,7 +1061,8 @@ export function legacyProtectedTargets(text, source, protectedPaths, root) {
     if (rel) hits.push(rel);
   }
   for (const [a, b] of segmentRanges(text, false, LEGACY_SEGMENT_SPLIT)) {
-    const toks = legacyStripPrefix(tokenize(source.slice(a, b).trim()));
+    const segment = source.slice(a, b).trim();
+    const toks = legacyStripPrefix(tokenize(segment));
     if (!toks.length) continue;
     const name = baseName(toks[0]);
     const args = toks.slice(1);
@@ -1006,6 +1072,20 @@ export function legacyProtectedTargets(text, source, protectedPaths, root) {
       GIT_WRITE_SUBCOMMANDS.has(gitSubcommand(toks)) ||
       (INLINE_INTERPRETERS.has(name) && args.some((x) => x === "-c" || x === "-e"));
     if (!writes) continue;
+    if (allowCp && name === "cp") {
+      // Tokens con `opQuoted` (como `segmentTokens`), para que un operador entre comillas no se descarte.
+      const detailed = tokenizeDetailed(segment);
+      const cpToks = legacyStripPrefix(detailed.map((token) => token.text));
+      cpToks.opQuoted = detailed.slice(detailed.length - cpToks.length).map((token) => token.opQuoted);
+      const destinations = cpDestinations(cpToks);
+      if (destinations) {
+        for (const cand of destinations) {
+          const rel = protectedRel(cand, protectedPaths, root);
+          if (rel) hits.push(rel);
+        }
+        continue;
+      }
+    }
     for (const arg of args) {
       const candidates = INLINE_INTERPRETERS.has(name) ? inlineCandidates(arg) : [arg];
       for (const cand of candidates) {
@@ -1024,8 +1104,10 @@ export function bashProtectedTargets(command, protectedPaths, root) {
   // inertes (de cualquier nivel) y, en un comando inerte, los literales y las partes literales
   // de las cadenas dobles; nunca el código de las sustituciones. Nada si está degradado (R57).
   const neutral = neutralizeBash(String(command));
+  // `allowCp`: de un `cp` analizable solo cuenta el destino, salvo con el análisis degradado (R2, R9).
+  const allowCp = !analysis.degraded;
   hits.push(
-    ...legacyProtectedTargets(neutral.inert ? neutral.cbl : neutral.cb, neutral.cb, protectedPaths, root)
+    ...legacyProtectedTargets(neutral.inert ? neutral.cbl : neutral.cb, neutral.cb, protectedPaths, root, allowCp)
   );
   for (const target of analysis.redirects) {
     const rel = protectedRel(target, protectedPaths, root);
@@ -1040,6 +1122,15 @@ export function bashProtectedTargets(command, protectedPaths, root) {
       GIT_WRITE_SUBCOMMANDS.has(gitSubcommand(toks)) ||
       (INLINE_INTERPRETERS.has(name) && args.some((a) => a === "-c" || a === "-e"));
     if (!writes) continue;
+    // R2: de un `cp` analizable solo cuenta el destino; si no es analizable, todos sus argumentos (R8).
+    const destinations = allowCp && name === "cp" ? cpDestinations(toks) : null;
+    if (destinations) {
+      for (const cand of destinations) {
+        const rel = protectedRel(cand, protectedPaths, root);
+        if (rel) hits.push(rel);
+      }
+      continue;
+    }
     for (const arg of args) {
       const candidates = INLINE_INTERPRETERS.has(name) ? inlineCandidates(arg) : [arg];
       for (const cand of candidates) {
@@ -1079,15 +1170,23 @@ function psArgCandidates(arg) {
  */
 function powershellAnalysis(command, depth = 0, maskLiterals = true) {
   // En `depth >= 4` se degrada (R57, R58): se analiza sin enmascarar y sin recursión adicional.
-  const { text, source } =
-    depth >= 4 ? { text: command, source: command } : neutralizePowerShell(command, maskLiterals);
+  const neutral =
+    depth >= 4 ? { text: command, source: command, degraded: true } : neutralizePowerShell(command, maskLiterals);
+  const { text, source } = neutral;
   const segments = [];
   for (const [a, b] of segmentRanges(text)) {
     const trimmed = source.slice(a, b).trim();
     if (!trimmed) continue;
-    segments.push({ text: trimmed, masked: text.slice(a, b).trim(), toks: segmentTokens(trimmed, "`") });
+    segments.push({ text: trimmed, masked: text.slice(a, b).trim(), toks: segmentTokens(trimmed, "`"), nested: false });
   }
-  const result = { text, redirects: redirectTargets(text, source, "`"), segments };
+  // `degraded` (R35): here-string sin cierre, texto que `scanPowerShell` no puede delimitar, nivel 4
+  // o un análisis interno degradado. `nested` marca los segmentos de texto evaluado o de un bloque.
+  const result = {
+    text,
+    redirects: redirectTargets(text, source, "`"),
+    segments,
+    degraded: Boolean(neutral.degraded) || scanPowerShell(source) === null,
+  };
   if (depth < 4) {
     // Texto evaluado (`iex`, `Invoke-Expression`, `powershell -c`, `pwsh -Command`) y
     // bloques `{...}` (`& { }`, `. { }`, `ForEach-Object { }`): se analizan de forma recursiva.
@@ -1099,7 +1198,8 @@ function powershellAnalysis(command, depth = 0, maskLiterals = true) {
     for (const script of inners) {
       const inner = powershellAnalysis(script, depth + 1, false);
       result.redirects.push(...inner.redirects);
-      result.segments.push(...inner.segments);
+      result.segments.push(...inner.segments.map((segment) => ({ ...segment, nested: true })));
+      if (inner.degraded) result.degraded = true;
     }
   }
   return result;
@@ -1123,6 +1223,68 @@ function braceBlocks(text) {
   return blocks;
 }
 
+// Parámetros de `Copy-Item` que reconoce `psCopyDestination` (nombre completo, en minúsculas).
+const PS_COPY_SOURCE_PARAMS = new Set(["path", "literalpath", "pspath", "lp"]);
+const PS_COPY_SWITCHES = new Set(["recurse", "force", "container", "passthru", "verbose", "whatif"]);
+// Nombres que fuera de Windows pueden ser el `cp` nativo (R40, R41).
+const NATIVE_CP_NAMES = new Set(["cp", "copy"]);
+// Nombres con los que una copia de PowerShell es analizable (sin `ci`, sin ruta, sin `.exe`).
+const PS_COPY_ANALYZABLE = /^(?:copy-item|cp|copy|cpi)(?=\s)/i;
+// Caracteres que PowerShell expande o con los que cambia qué parámetro recibe cada valor.
+const PS_COPY_EXCLUDED = /[$*?[\]{}()@,&#<>`]|''|""|['"]-/;
+
+/**
+ * Destino de una copia de PowerShell (`segment` de un segmento del nivel superior) para la
+ * comprobación de rutas protegidas (R28): `[destino]`, o `null` si no es una copia analizable
+ * (se cuentan todos sus argumentos, R34). Una copia no modifica su origen.
+ */
+function psCopyDestination(segment) {
+  const { text, toks } = segment;
+  // Primer token sin prefijos (`&`, `VAR=`, `sudo`...), sin comillas y con el nombre exacto.
+  if (!PS_COPY_ANALYZABLE.test(text) || !toks.length) return null;
+  if (PS_COPY_EXCLUDED.test(text)) return null;
+  // Comillas sin pareja: el segmento se partió dentro de una cadena y sus tokens no valen.
+  if ((text.match(/'/g) || []).length % 2 || (text.match(/"/g) || []).length % 2) return null;
+  const args = toks.slice(1);
+  if (args.some((a) => a.startsWith("~"))) return null;
+  let sources = 0;
+  let destination = null;
+  let destinations = 0;
+  const positional = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (!a.startsWith("-")) {
+      positional.push(a);
+      continue;
+    }
+    const m = /^-([A-Za-z]+)(?::(.*))?$/.exec(a);
+    if (!m) return null;
+    const key = m[1].toLowerCase();
+    if (PS_COPY_SWITCHES.has(key)) {
+      if (m[2] !== undefined) return null;
+      continue;
+    }
+    const isSource = PS_COPY_SOURCE_PARAMS.has(key);
+    if (!isSource && key !== "destination") return null;
+    // R40: con `cp` o `copy` (fuera de Windows, el `cp` nativo) el grupo origen no es analizable:
+    // `-LP` son las opciones `-L -P` y copia al último operando.
+    if (isSource && NATIVE_CP_NAMES.has(toks[0].toLowerCase())) return null;
+    let value = m[2];
+    if (value === undefined) {
+      if (i + 1 >= args.length || args[i + 1].startsWith("-")) return null;
+      value = args[++i];
+    }
+    if (!value) return null;
+    if (isSource) sources++;
+    else {
+      destinations++;
+      destination = value;
+    }
+  }
+  if (sources > 1 || destinations > 1 || sources + destinations + positional.length !== 2) return null;
+  return [destinations === 1 ? destination : positional[positional.length - 1]];
+}
+
 export function powershellProtectedTargets(command, protectedPaths, root, evaluated = false) {
   const analysis = powershellAnalysis(String(command), 0, !evaluated);
   const hits = [];
@@ -1130,7 +1292,8 @@ export function powershellProtectedTargets(command, protectedPaths, root, evalua
     const rel = protectedRel(target, protectedPaths, root);
     if (rel) hits.push(rel);
   }
-  for (const { text, masked, toks } of analysis.segments) {
+  for (const segment of analysis.segments) {
+    const { text, masked, toks } = segment;
     if (PS_DOTNET_WRITE.test(masked)) {
       for (const word of text.match(/[^\s'"`(),;=]+/g) || []) {
         const rel = protectedRel(word, protectedPaths, root);
@@ -1147,6 +1310,17 @@ export function powershellProtectedTargets(command, protectedPaths, root, evalua
       GIT_WRITE_SUBCOMMANDS.has(gitSubcommand(toks)) ||
       (INLINE_INTERPRETERS.has(name) && args.some((a) => a === "-c" || a === "-e"));
     if (!writes) continue;
+    // R28: de una copia analizable del nivel superior solo cuenta el destino; en texto evaluado,
+    // en un bloque o con el análisis degradado, todos sus argumentos (R35).
+    const destinations =
+      !evaluated && !analysis.degraded && !segment.nested && PS_COPY.has(name) ? psCopyDestination(segment) : null;
+    if (destinations) {
+      for (const cand of destinations) {
+        const rel = protectedRel(cand, protectedPaths, root);
+        if (rel) hits.push(rel);
+      }
+      continue;
+    }
     for (const arg of args) {
       const candidates = INLINE_INTERPRETERS.has(name) ? inlineCandidates(arg) : psArgCandidates(arg);
       for (const cand of candidates) {
@@ -1305,6 +1479,8 @@ function joinCommaTokens(args) {
 function psCommandTargets(name, rawArgs, quoted = []) {
   const args = joinCommaTokens(dropRedirections(rawArgs, quoted, PS_REDIRECT_TOKEN));
   const named = [];
+  const destinations = []; // valores de `-Destination` (R31)
+  let sourceNamed = false; // `-Path`, `-LiteralPath`, `-PSPath` o `-LP` por nombre (R31)
   const positional = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
@@ -1318,14 +1494,29 @@ function psCommandTargets(name, rawArgs, quoted = []) {
     if (value === undefined && (PS_PATH_PARAMS.has(key) || PS_VALUE_PARAMS.has(key)) && i + 1 < args.length) {
       value = args[++i];
     }
-    if (PS_PATH_PARAMS.has(key) && value) named.push(...value.split(",").filter(Boolean));
+    if (PS_PATH_PARAMS.has(key) && value) {
+      const values = value.split(",").filter(Boolean);
+      named.push(...values);
+      if (key === "destination") destinations.push(...values);
+      else if (key !== "filepath") sourceNamed = true;
+    }
   }
   const split = (list) => list.flatMap((p) => p.split(",").filter(Boolean));
   if (PS_REMOVE_LIKE.has(name)) return [...named, ...split(positional)];
   if (PS_MOVE.has(name)) return [...named, ...split(positional)];
   if (PS_COPY.has(name)) {
-    const hasDestination = args.some((a) => /^-destination\b/i.test(a));
-    return hasDestination ? named : [...named, ...split(positional.slice(1, 2))];
+    // R41: con `cp` o `copy` y `-Path`/`-LiteralPath`/`-PSPath`/`-LP` por nombre, cuentan los valores
+    // de esos parámetros y, sin `-Destination`, todos los posicionales (fail-closed): fuera de
+    // Windows el `cp` nativo copia al último operando y no sabemos cuál se ejecuta.
+    if (sourceNamed && NATIVE_CP_NAMES.has(name)) {
+      const hasDestination = args.some((a) => /^-destination\b/i.test(a));
+      return hasDestination ? named : [...named, ...split(positional)];
+    }
+    // R31: de una copia con destino solo cuenta el destino; `-Path`/`-LiteralPath` es un origen.
+    if (destinations.length) return destinations;
+    if (args.some((a) => /^-destination\b/i.test(a))) return named;
+    if (sourceNamed && positional.length) return split(positional.slice(0, 1));
+    return [...named, ...split(positional.slice(1, 2))]; // sin destino: lo de siempre
   }
   return named.length ? named : split(positional.slice(0, 1));
 }

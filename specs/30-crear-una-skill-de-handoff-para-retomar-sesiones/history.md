@@ -15,7 +15,7 @@ Push de la rama y, si el humano lo confirma, PR.
 
 ### Notas
 
-_—_
+- 2026-12-29 — leader: merge de origin/main (4df630f) sin conflictos; `merge-prune` sin drafts desfasados; `./init.sh` verde; lanzo al reviewer en modo merge (ronda 1)
 
 ### Intervenciones del humano
 
@@ -67,3 +67,10 @@ Preguntar al humano si se crea el PR.
   - 2026-12-29 — decisión — agente: leader — «Vamos a probar el cierre desde una sesión nueva»
   - 2026-12-29 — decisión — agente: leader — en la sesión nueva pide leer el handoff y retomar desde ahí
 - **Próximo:** el leader pregunta al humano por el push y el PR.
+
+### 2026-12-29 — 30-crear-una-skill-de-handoff-para-retomar-sesiones (merge de origin/main)
+- **origin/main:** 4df630f
+- **Archivos en conflicto:** `ninguno`
+- **Archivos de enforcement promovidos:** `ninguno`
+- **Drafts desfasados borrados:** `ninguno`
+- **Informes:** [process_reviewer_merge.md](process_reviewer_merge.md)

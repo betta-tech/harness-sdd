@@ -15,7 +15,7 @@ El flujo sigue el diagrama de estados de `docs/protocol.md`.
 
 ## Protocolo
 
-1. Lee `docs/architecture.md`, `docs/conventions.md`, `docs/specs.md`,
+1. Lee `AGENTS.md`, `docs/architecture.md`, `docs/conventions.md`, `docs/specs.md`,
    `CHECKPOINTS.md` y, por cada entrada `<d>` de `dev_dirs` (`harness.json`) que
    toque la feature, `<d>docs/architecture.md`, `<d>docs/conventions.md` y
    `<d>docs/configuration.md`.
@@ -394,4 +394,12 @@ specs/<name>/process_reviewer_merge.md
   falla, no arreglarlo.
 - ✅ Ante una duda, consulta `docs/knowledge/index.md` (índice único) y los
   archivos de módulo que liste para ese asunto antes de inventar o de bloquearte.
+- ✅ Para copiar una ruta protegida a una carpeta fuera del repositorio (p. ej. para
+  probarla en la carpeta temporal de la sesión), usa una forma permitida del
+  «Catálogo de copias hacia fuera del repositorio» de `docs/enforcement.md`. Si el
+  guard bloquea la copia, usa la alternativa que el catálogo da para esa forma o
+  reescríbela con una forma permitida, con los mismos orígenes y un destino fuera
+  del repositorio. No cambies el destino a una ruta del repositorio ni armes rutas
+  por partes para que el guard no las vea. Si el guard bloquea una forma que el
+  catálogo da como permitida, no la rodees: anótalo en tu informe.
 - ✅ Sé concreto: cita líneas y archivos. Nada de feedback genérico.
