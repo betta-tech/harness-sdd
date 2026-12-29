@@ -6,6 +6,22 @@ Vuelta 1/3. Tasks T1-T11 hechas y marcadas; T12 (cierre) queda para tras la prom
 humano y el `APPROVED`. El guard nuevo vive solo en el draft: el humano debe promoverlo
 (ver «Draft de enforcement»).
 
+## Cierre (T12, tras el APPROVED de la vuelta 3/3)
+
+| Comprobación | Esperado | Obtenido |
+|--------------|----------|----------|
+| `node scripts/draft_flow.mjs check <name>` antes de borrar | Código 0 | 0 (`sin cambios pendientes`) |
+| Borrado de `specs/<name>/draft/` (único archivo: `_claude/hooks/guard.mjs.draft`, versionado) | El directorio ya no existe | `ls` falla; `git status --porcelain` solo muestra ese archivo borrado |
+| `progress/human_actions/<name>/` | No existe, nada que borrar | No existe |
+| `status` de `feature.json` | `done` | `done` |
+| `[x] T12` en `tasks.md` | Marcada | Marcada |
+| «Sesión actual» de `history.md` | En su plantilla; resumen en la Bitácora con las intervenciones del humano copiadas literalmente | Hecho (entrada «implementación y cierre») |
+| `./init.sh` | Código 0 | 0 (`[OK] Entorno listo`) |
+
+No toqué `.claude/hooks/guard.mjs`. Nota para el leader: el guard bloqueó (falso positivo) dos
+comandos de solo lectura/borrado que usaban una variable de shell (`$D`, `$F`) como ruta y un
+`grep` que citaba el archivo de enforcement del flujo de drafts; se repitieron con rutas literales.
+
 ## Vuelta 3/3 (sin cambios)
 
 El único cambio requerido de la vuelta 2/3 (`process_reviewer.md`, «Cambios requeridos») era del
