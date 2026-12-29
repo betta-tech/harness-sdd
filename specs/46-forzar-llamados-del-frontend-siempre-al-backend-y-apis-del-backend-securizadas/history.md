@@ -6,12 +6,12 @@
 
 ## Sesión actual
 
-- **Agente:** leader
-- **Inicio:** 2026-12-29
+- **Agente:** _—_
+- **Inicio:** _—_
 
 ### Plan
 
-Push y PR de la feature cerrada.
+_—_
 
 ### Notas
 
@@ -19,8 +19,7 @@ _—_
 
 ### Intervenciones del humano
 
-- 2026-12-29 — decisión — agente: leader — pide el push de la rama de la feature («hace el push»)
-- 2026-12-29 — aprobación — agente: leader — confirma la creación del PR contra `main` («sí, creá el PR»)
+_—_
 
 ### Próximo paso
 
@@ -58,3 +57,11 @@ _—_
   - 2026-12-29 — aclaración — agente: leader — aprobación condicionada del spec: «si no hay más preguntas, dejo mi aprobación»; el informe del spec_author trae Q9-Q11, así que la feature sigue en `spec_ready` hasta que las responda
   - 2026-12-29 — aprobación — agente: leader — acepta las propuestas por defecto de Q9, Q10 y Q11 («acepto las tres propuestas»): se cumple la condición y el spec queda aprobado
 - **Próximo:** el leader commitea el cierre. Queda sin resolver la observación 1 de `process_reviewer.md` (`README.md`, «Adoptarlo en un proyecto», paso 3: quien adopte el harness copiará también `## Acceso a datos`).
+
+### 2026-12-29 — 46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas (push y PR)
+- **Agente:** leader.
+- **Cambios:** push de la rama a `origin` y PR https://github.com/Emanuel5325/harness-sdd/pull/54 contra `main`.
+- **Intervenciones del humano:**
+  - 2026-12-29 — decisión — agente: leader — pide el push de la rama de la feature («hace el push»)
+  - 2026-12-29 — aprobación — agente: leader — confirma la creación del PR contra `main` («sí, creá el PR»)
+- **Próximo:** el humano revisa y mergea el PR.
