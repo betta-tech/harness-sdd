@@ -6,7 +6,7 @@
 
 ## Sesión actual
 
-- **Agente:** implementer (vuelta 1/3)
+- **Agente:** leader (vuelta 2/3 terminada; la 3/3 es la última)
 - **Inicio:** 2026-12-29
 
 ### Plan
@@ -46,6 +46,7 @@ Las tasks T1..T12 de specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-s
   - mg7 Bash `git log --oneline -1` (dentro) → permitido.
 - 2026-12-29 — leader: terminó implementer — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; draft pendiente de promoción (`check` sale con 1)
 - 2026-12-29 — leader: terminó implementer (vuelta 2/3) — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; `check` sale con 0
+- 2026-12-29 — leader: vuelta 2/3 — CHANGES_REQUESTED — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_reviewer.md (pide mg8: intento del merger dentro de su ámbito)
 
 ### Intervenciones del humano
 
