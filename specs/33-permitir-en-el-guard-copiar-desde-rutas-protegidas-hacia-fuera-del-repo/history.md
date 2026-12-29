@@ -39,6 +39,7 @@
 
 ### Intervenciones del humano
 
+- 2026-12-29 — aprobación — agente: leader — el humano aprueba el spec revisado (3cca7eb: R1-R52, T1-T24), acepta Q14 (caso X6 en el humo, fila 12 de R14) y Q15 (contar todos los posicionales de cp/copy de PowerShell con parámetro de origen y sin -Destination; reemplazo parcial de la feature 3 R67), además de los reemplazos de R96, R12 y R67 acotado
 - 2026-12-28 — pedido de cambio — agente: leader — sobre el reviewer de la vuelta 1/3 de la serie nueva (706a708): cambio 1 (excepción de cp/copy de PowerShell y lista de escritura, X6/X7/X13) pasa por el spec_author con la propuesta del reviewer; cambio 2 (escritura dentro de ámbito del merger) lo hace el leader ahora; cambio 3 (tabla de «Reproducción» de process_implementer.md) lo corrige el implementer
 - 2026-12-27 — decisión — agente: leader — comenzar el desarrollo del issue 33 con scope harness
 - 2026-12-27 — pedido de cambio — agente: leader — cambios al spec: Q2 entra en esta feature (Copy-Item/cp/copy de PowerShell desde ruta protegida hacia fuera del repo se permite; hacia ruta protegida y Move-Item desde ruta protegida se siguen bloqueando); Q4 aceptada; Q1 y Q3 aceptadas con la propuesta por defecto; Q5 aceptada: crear el issue «Reconocer en el guard las rutas de Git Bash del propio repositorio»
