@@ -227,3 +227,17 @@ La comparación de la vuelta 1 con la vuelta 2 (R42, §8.5: 151 casos, 12 difere
 ## Issues sugeridos
 
 Ninguno nuevo. Los de la vuelta 1 (reconocer la redefinición de `cp`/`copy` por `alias` o funciones; rebasar los drafts cuando `origin/main` cambia el mismo archivo) los recoge el leader (la issue unificada #52 que anota `history.md`) y no se repiten aquí.
+
+## Cierre (ejecución tras el APPROVED)
+
+El reviewer aprobó (`process_reviewer.md`, `**Veredicto:** APPROVED`, vuelta 1/3 de la serie nueva).
+
+| Paso | Comprobación | Resultado |
+|------|--------------|-----------|
+| Tasks | T7, T8, T16 y T24 marcadas `[x]`; `grep -c "^- \[ \]" tasks.md` | 0 pendientes |
+| Draft | `node scripts/draft_flow.mjs check 33-…` antes de borrar | código 0, «sin cambios pendientes» (guard y tres agentes ya promovidos, `b7087f7` y `4b654e2`, con `Agente: humano`) |
+| Borrado | `specs/33-…/draft/` borrado; `ls specs/33-…/` | sin `draft/` |
+| Acciones humanas | `progress/human_actions/33-…/` | no existía; ningún script que listar |
+| Estado | `feature.json` | `"status": "done"` |
+| Historia | Bitácora con la entrada de cierre y las 15 intervenciones del humano copiadas literalmente; Sesión actual con la plantilla | hecho |
+| `./init.sh` | ver la salida final registrada por el leader al commitear | salió con código 0 tras el cierre («Entorno listo»); solo `[WARN]` de frontend/ y backend/ (comandos tbd) |
