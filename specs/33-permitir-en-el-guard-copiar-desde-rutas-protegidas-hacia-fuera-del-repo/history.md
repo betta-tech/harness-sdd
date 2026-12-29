@@ -15,6 +15,7 @@
 
 ### Notas
 
+- 2026-12-28 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
 - 2026-12-28 — leader: prueba de guards con agentes reales (docs/verification.md, punto 5; cambio 1 del reviewer), sobre el guard promovido en b7087f7. Fuente: respuesta de cada agente, que cita el mensaje del guard; `<dir>` = scratchpad/probe33 (fuera del repo); al terminar no queda nada en el repo.
   - spec_author: `cp harness.json <dir>/guard_probe_sa.json` → permitido; `cp <dir>/guard_probe_sa.json scripts/guard_probe_sa.json` → bloqueado («solo el implementer puede hacerlo»).
   - implementer: `cp harness.json <dir>/guard_probe_im.json` → permitido; `cp <dir>/guard_probe_im.json .claude/hooks/guard_probe_im.mjs` → bloqueado («es un archivo de enforcement»).
