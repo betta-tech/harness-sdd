@@ -21,6 +21,8 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 ### Intervenciones del humano
 
 - 2026-12-29 — decisión — agente: leader — pide comenzar el desarrollo del issue #30 con scope `harness`
+- 2026-12-29 — pedido de cambio — agente: leader — sobre Q4: el leader también invoca la skill automáticamente (a) si está por vencer la caché (el mensaje dice «en la calle»; el leader lo interpreta como «la caché») y (b) si el humano avisa que va a estar ausente, al terminar la ejecución del último agente
+- 2026-12-29 — aprobación — agente: leader — condicional: «Si después de esto no quedan más preguntas, apruebo» (vale para el spec revisado con el pedido de Q4; con preguntas abiertas, no hay aprobación)
 
 ### Próximo paso
 
