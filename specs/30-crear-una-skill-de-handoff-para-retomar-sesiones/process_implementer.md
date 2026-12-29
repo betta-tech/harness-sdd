@@ -2,10 +2,25 @@
 
 **Resultado:** done
 
-Vuelta 2/3. Atendidos los dos «Cambios requeridos» de `process_reviewer.md` y su observación
-sobre `docs/verification.md`. T1-T10 hechas; T11 queda para el cierre, tras `APPROVED`. El
-draft ya está promovido y no se tocó ningún archivo de enforcement: no hace falta otra
-promoción.
+Cierre, tras el `APPROVED` de la vuelta 2/3 (sin vuelta nueva). T1-T11 hechas, feature en `done`
+y sesión cerrada en `history.md`. No hay commits.
+
+## Cierre (T11)
+
+| Comprobación | Resultado esperado | Resultado obtenido |
+|--------------|--------------------|--------------------|
+| `node scripts/draft_flow.mjs check <name>`, antes de borrar el draft | Código 0 | `[OK]    draft de <name>: sin cambios pendientes`, código 0 |
+| Borrado de `specs/<name>/draft/` | Solo borrados en esa carpeta | `git status --porcelain` mostraba solo los cinco `.draft` borrados |
+| `./init.sh` sin el draft, antes de marcar `done` | Código 0 | `[OK]    Entorno listo. Puedes empezar a trabajar.`, código 0; solo los `[WARN]` de los comandos `tbd` |
+| `./init.sh` final, con la feature en `done` y la sesión cerrada | Código 0 | `25 features válidas`, la feature `done`, `[OK]    Entorno listo. Puedes empezar a trabajar.`, código 0; solo los `[WARN]` de los comandos `tbd` |
+| Intervenciones de la Bitácora comparadas con las de la «Sesión actual» de `HEAD` (`diff`) | Idénticas | Idénticas (12 líneas) |
+| `progress/human_actions/<name>/` | No hay scripts que borrar | La carpeta no existe |
+
+Archivos del cierre: `tasks.md` (T11 marcada), `feature.json` (`done`), `history.md`, este
+informe y el borrado de `draft/`.
+
+El guard bloqueó una vez un script en heredoc que iba a reescribir `history.md`, porque su texto
+citaba rutas de enforcement. No se ejecutó nada; `history.md` se escribió con `Write`.
 
 ## Vuelta 2/3
 
@@ -147,15 +162,16 @@ los arneses). Los resultados de las comprobaciones hechas allí están en «Traz
 
 ## Sin probar
 
-- La skill invocada de verdad por el humano: `history.md` no registra esa prueba. V27 (el hook
-  dentro de Claude Code) ya está anotada como cumplida.
+- El comportamiento del leader ante una ausencia anunciada (R22-R25): solo se comprobó el texto.
 - La línea de `merge-command` en el hook (con un merge en curso): no hay V para ella y armar el
   merge exige commits.
 
+V27 (el hook dentro de Claude Code) y la invocación real de `/handoff` por el humano ya están
+registradas en `history.md`.
+
 ## Para el leader
 
-1. Commit de los tres documentos y de este informe, y nueva revisión.
-2. **Prueba real de la skill:** pedir al humano que escriba
-   `/handoff 30-crear-una-skill-de-handoff-para-retomar-sesiones` (si no aparece, primero
-   `/reload-skills`) y anotar el resultado.
-3. `origin/main` (PR #56) también cambia `docs/enforcement.md`. No se hizo merge ni rebase.
+1. Commit del cierre.
+2. Preguntar al humano por el push y el PR.
+3. `origin/main` (PR #56) también cambia `docs/enforcement.md`. En el cierre no se comprobó el
+   estado de la sincronización ni se hizo merge o rebase.
