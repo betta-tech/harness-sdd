@@ -49,6 +49,7 @@ Las tasks T1..T12 de specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-s
 - 2026-12-29 — leader: terminó implementer (vuelta 2/3) — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; `check` sale con 0
 - 2026-12-29 — leader: vuelta 2/3 — CHANGES_REQUESTED — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_reviewer.md (pide mg8: intento del merger dentro de su ámbito)
 - 2026-12-29 — leader: terminó implementer (vuelta 3/3) — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; mg8 hecho y registrado; el implementer confirmó que no había nada que corregir; `check` sale con 0
+- 2026-12-29 — leader: vuelta 3/3 — APPROVED — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_reviewer.md
 
 ### Intervenciones del humano
 
