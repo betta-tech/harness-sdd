@@ -146,3 +146,10 @@ _—_
 - **Intervenciones del humano:**
   - 2026-12-29 — decisión — agente: leader — el humano pide hacer el push del merge de origin/main a la rama de la feature
 - **Próximo:** revisión e integración del PR #63 por el humano.
+
+### 2026-12-29 — 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes (issue #64)
+- **Agente:** leader.
+- **Cambios:** creado el issue #64 «Hacer el push de la rama de la feature de forma automática y pedir autorización solo para el alta del PR» (https://github.com/Emanuel5325/harness-sdd/issues/64), scope harness, con los puntos que el humano quiere revisar con el `spec_author`. No cambia esta feature.
+- **Intervenciones del humano:**
+  - 2026-12-29 — decisión — agente: leader — el humano pide crear un issue con todo lo que se debería revisar con el spec_author para hacer el push automático y pedir autorización solo para el alta del PR; lo lanzará él después
+- **Próximo:** el humano importa el issue #64 y lanza el spec_author.
