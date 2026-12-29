@@ -31,6 +31,8 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 - 2026-12-29 — implementer (vuelta 2/3): corregidos `docs/architecture.md` y `docs/installation.md`, y añadido `handoff.mjs` en `docs/verification.md`. `./init.sh` con código 0. Sin archivos de enforcement. Detalle en `process_implementer.md`
 - 2026-12-29 — leader: terminó implementer (vuelta 2/3) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_implementer.md
 
+- 2026-12-29 — leader: vuelta 2/3 — APPROVED — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_reviewer.md
+
 ### Intervenciones del humano
 
 - 2026-12-29 — decisión — agente: leader — pide comenzar el desarrollo del issue #30 con scope `harness`
@@ -45,7 +47,7 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 
 ### Próximo paso
 
-Revisión de las correcciones (`reviewer`, vuelta 2/3); con `APPROVED`, prueba de `/handoff` por el humano y cierre.
+El humano prueba `/handoff 30-crear-una-skill-de-handoff-para-retomar-sesiones`; después, cierre (`implementer`, T11).
 
 ## Bitácora
 

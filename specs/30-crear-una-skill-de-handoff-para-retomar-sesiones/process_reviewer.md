@@ -1,20 +1,32 @@
 # Review — feature 30-crear-una-skill-de-handoff-para-retomar-sesiones
 
-**Veredicto:** CHANGES_REQUESTED
-**Vuelta:** 1/3
+**Veredicto:** APPROVED
+**Vuelta:** 2/3
 
-La skill, el hook y los textos cumplen todos los requirements y no encontré fallos de
-funcionamiento. Rechazo por dos documentos que la feature deja incompletos (checkpoint C3 y
-«Cambios requeridos»). Son dos ediciones de documentación, sin draft ni promoción.
+Los dos cambios pedidos en la vuelta 1 están hechos y son correctos. Desde entonces solo cambiaron
+tres documentos, `history.md` y `process_implementer.md`. Queda la prueba real de `/handoff`, a
+cargo del humano (ver «Sin probar»).
+
+## Correcciones de la vuelta 2
+
+Commit `8fc858a`, revisado con `git diff 2267ccc HEAD`.
+
+| Archivo | Comprobación | Resultado | ¿Cumple? |
+|---------|--------------|-----------|----------|
+| `docs/architecture.md:18` (cambio 1) | Lectura de la tabla «Componentes» | Fila propia «Handoff» con la skill y el hook; dice que no impone ni bloquea nada, como `docs/enforcement.md` | [x] |
+| `docs/installation.md:24-28` (cambio 2) | `grep` de `26` en hooks, `scripts/`, `githooks/`, `init.sh`, `settings.json`, la CI y los documentos que nombra la lista | `handoff.mjs` añadido; ningún lugar con la versión queda fuera de la lista | [x] |
+| `docs/verification.md:520-522` (observación) | Lectura | Nombra los tres hooks sin tests automáticos | [x] |
+| Resto de la feature | `git diff --name-only 2267ccc HEAD` | Ningún archivo de enforcement, skill, hook ni otro documento cambió | [x] |
 
 ## Trazabilidad requirements ↔ evidencia
 ### Feature `harness` (comprobaciones reproducibles)
 
-Las repetí en mis propias carpetas: `<S>` = raíz creada con `draft_flow.mjs stage`, en la rama de
-la feature; `<wt>` = un worktree de `<S>` en otra carpeta; `<T>` = la carpeta madre de `<S>`. El
-hook se ejecutó con el `command` real de `Stop` leído de `<S>/.claude/settings.json`. La
-«simulación» sigue los pasos de `SKILL.md` con un script propio: no es una invocación real.
-R26-R31 están retirados.
+Son las comprobaciones de la vuelta 1. En la 2 solo repetí `./init.sh` (R21): los archivos que
+evalúan las demás no cambiaron. Las hice en mis propias carpetas: `<S>` = raíz creada con
+`draft_flow.mjs stage`, en la rama de la feature; `<wt>` = un worktree de `<S>` en otra carpeta;
+`<T>` = la carpeta madre de `<S>`. El hook se ejecutó con el `command` real de `Stop` leído de
+`<S>/.claude/settings.json`. La «simulación» sigue los pasos de `SKILL.md` con un script propio: no
+es una invocación real. R26-R31 están retirados.
 
 | R<n> | Comprobación (comando o inspección) | Resultado esperado | Resultado obtenido | ¿Cumple? |
 |------|-------------------------------------|--------------------|--------------------|----------|
@@ -57,12 +69,8 @@ R26-R31 están retirados.
 
 ## Sin probar
 
-- **V27, el hook dentro de Claude Code.** Hay evidencia favorable, pero el leader la tiene que
-  confirmar y anotar en `history.md`: existe
-  `G:/proyectos/github/handoff_harness-sdd_30-crear-una-skill-de-handoff-para-retomar-sesiones.md`,
-  de las 13:15:18 (10 segundos después del commit `4ac3e05`), con la marca del hook, el mensaje
-  final del leader y `reviewer (Revisar la feature 30)` en «En curso». Yo solo vi el archivo, no
-  el evento que lo escribió.
+- **V27, el hook dentro de Claude Code:** ya no está pendiente. La confirmó el leader
+  (`history.md`, «Notas»); yo solo vi el archivo escrito, en la vuelta 1.
 - **La invocación real de `/handoff`,** a cargo del humano. Tampoco se probó que los permisos
   `Read(//**/handoff_*_*.md)` y `Edit(//**/handoff_*_*.md)` eviten la confirmación en Windows:
   conviene mirarlo en esa misma prueba.
@@ -77,8 +85,9 @@ R26-R31 están retirados.
 ## Draft y `./init.sh`
 
 - `node scripts/draft_flow.mjs check 30-crear-una-skill-de-handoff-para-retomar-sesiones`: código 0,
-  sin cambios pendientes. Con `cmp`, los cinco destinos son iguales a su draft.
-- `./init.sh`: código 0, `Entorno listo`. Solo los `[WARN]` de los comandos `tbd`.
+  sin cambios pendientes (repetido en la vuelta 2). En la vuelta 1, con `cmp`, los cinco destinos
+  eran iguales a su draft, y ni unos ni otros cambiaron.
+- `./init.sh`: código 0 (repetido en la vuelta 2), `Entorno listo`. Solo los `[WARN]` de los comandos `tbd`.
 - La promoción está registrada en `history.md` («Ya está promovido»). No hay «Acciones humanas».
 - Salidas del `[FAIL]`: no aplica. `audit` es `tbd`, no hay líneas de vulnerabilidad y el diff no
   toca `harness.json` ni los listados de pendientes.
@@ -87,9 +96,9 @@ R26-R31 están retirados.
 ## Checkpoints
 - C1: [x]
 - C2: [x] una feature `in_progress` en la rama; solo su carpeta y las rutas de su spec; worktree limpio.
-- C3: [ ]
-  - [ ] Solo existen los componentes previstos en `docs/architecture.md`: faltan
-    `.claude/hooks/handoff.mjs` y `.claude/skills/` (cambio 1).
+- C3: [x]
+  - [x] Solo existen los componentes previstos en `docs/architecture.md`: la fila «Handoff» cubre
+    la skill y el hook.
   - [x] Sin manifiesto en la raíz.
   - [x] Sin trazas de depuración ni TODO.
 - C4: [x]
@@ -97,27 +106,10 @@ R26-R31 están retirados.
 - C6: [x]
 - C7: [x]
 
-## Cambios requeridos
-
-1. **`docs/architecture.md`, tabla «Componentes» (líneas 10-20).** Añadir el hook
-   `.claude/hooks/handoff.mjs` y la skill `.claude/skills/handoff/SKILL.md` con su responsabilidad.
-   La fila «Enforcement» nombra los hooks uno a uno y el nuevo no está en ninguna. Mejor una fila
-   propia que esa, porque el hook no impone nada (`docs/enforcement.md`, «Hook de handoff
-   `handoff.mjs`»). Las features 6, 7, 9, 11 y 12 añadieron ahí sus componentes nuevos.
-2. **`docs/installation.md`, «Versión de Node.js» (líneas 21-28).** Añadir
-   `.claude/hooks/handoff.mjs` a los lugares que comprueban la versión. El texto dice que son
-   «todos los lugares que la piden» y nombra `guard.mjs` y `protocol.mjs`; `handoff.mjs:189-190`
-   también tiene el 26 escrito. Sin esto, quien suba la mínima se lo salta.
-
-`design.md` §2 no lista ninguno de los dos archivos: el implementer lo anota como desviación en su
-informe. Al no ser de enforcement, no hace falta otra promoción.
-
 ## Observaciones (no bloquean)
 
-- **«Próximo paso» desactualizado.** El handoff real dice «Implementación (`implementer`, vuelta
-  1/3)» con la implementación terminada, porque el hook copia `history.md` y ahí sigue ese texto.
-  El leader debería actualizarlo tras cada agente.
-- **`docs/verification.md:520-521`** nombra `guard.mjs` y `protocol.mjs` como los hooks sin tests
-  automáticos. Se puede añadir `handoff.mjs` en la misma edición.
-- **`origin/main` (PR #56)** no está sincronizado y también cambia `docs/enforcement.md`.
-  `git merge-tree` entre `HEAD` y `origin/main` no da conflictos; el merge pasa igual por su revisión.
+- **`design.md:547`** termina con una línea en blanco de más
+  (`git diff --check origin/main...HEAD`).
+- **`origin/main` (PR #56)** no estaba sincronizado en la vuelta 1 y también cambia
+  `docs/enforcement.md`. `git merge-tree` no daba conflictos entonces; no lo repetí. El merge pasa
+  igual por su revisión.
