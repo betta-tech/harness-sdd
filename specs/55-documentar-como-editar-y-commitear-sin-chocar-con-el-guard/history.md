@@ -17,11 +17,15 @@ Flujo SDD: spec → aprobación humana → implementación → revisión.
 
 - 2026-12-29 — leader: rama `create` `55_documentar-como-editar-y-commitear-sin-chocar-con-el-guard` desde origin/main `3727228`
 - 2026-12-29 — leader: terminó spec_author — specs/55-documentar-como-editar-y-commitear-sin-chocar-con-el-guard/process_spec_author.md
+- 2026-12-29 — leader: rama `resume` `55_documentar-como-editar-y-commitear-sin-chocar-con-el-guard`, origin/main `3727228`; comienza la implementación
+- 2026-12-29 — leader: comentarios publicados en #41 (issuecomment-8188263581) y #43 (issuecomment-8188264523)
 
 ### Intervenciones del humano
 
 - 2026-12-29 — decisión — agente: leader — comenzar el desarrollo del issue #55 con scope `harness` (importado con `--scope harness`)
 - 2026-12-29 — pedido de cambio — agente: leader — el issue #55 se actualizó (por un error en otra sesión): actualizar la feature y avisar al `spec_author`. La actualización es un comentario del issue (2026-12-29T14:06:05Z; el body no cambió): mientras #41 siga abierto, para escribir o borrar con Bash se usan rutas absolutas (`C:/...`), no `cd` seguido de rutas relativas
+- 2026-12-29 — aprobación — agente: leader — aprueba el spec (sin cambios; Q1-Q3 quedan con las propuestas por defecto)
+- 2026-12-29 — decisión — agente: leader — sumar a los issues del guard los bloqueos vistos hoy (comentario en #41 para el `grep` con `git commit`; en #43 para el script de solo lectura con función flecha)
 
 ### Próximo paso
 
