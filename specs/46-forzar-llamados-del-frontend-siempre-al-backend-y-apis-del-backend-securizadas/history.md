@@ -24,6 +24,7 @@ Plan: las tasks T1..T4 de specs/46-forzar-llamados-del-frontend-siempre-al-backe
 
 - 2026-12-29 — leader: rama resume `46_forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas` (origin/main 648fb49); inicio de la implementación
 - 2026-12-29 — leader: terminó implementer — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_implementer.md
+- 2026-12-29 — leader: vuelta 1/3 — APPROVED — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_reviewer.md
 
 ### Intervenciones del humano
 
