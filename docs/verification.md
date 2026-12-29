@@ -541,9 +541,9 @@ todo `[SKIP]`, postcondiciones en el repo y registro de la ejecución en
 
 **Decisión** (2026-12-09, del humano, en la feature
 `26-definir-como-se-verifica-el-harness`): los scripts del harness
-(`scripts/*.mjs`) y sus hooks (`.claude/hooks/guard.mjs` y
-`.claude/hooks/protocol.mjs`) **no llevan tests automáticos**. Se verifican con las
-pruebas manuales reproducibles de esta sección.
+(`scripts/*.mjs`) y sus hooks (`.claude/hooks/guard.mjs`,
+`.claude/hooks/protocol.mjs` y `.claude/hooks/handoff.mjs`) **no llevan tests
+automáticos**. Se verifican con las pruebas manuales reproducibles de esta sección.
 
 **Motivos:**
 

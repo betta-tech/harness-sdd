@@ -22,9 +22,10 @@ pre-commit rechaza los commits. Quien cambie la mínima cambia en la misma featu
 todos los lugares que la piden: `MIN_NODE_MAJOR` de `scripts/harness_common.mjs`, el
 respaldo de `checkNodeVersion` y el mensaje de compatibilidad de `scripts/init.mjs`,
 el `node-version` de la CI, esta tabla, la comprobación de versión de
-`.claude/hooks/guard.mjs` y `.claude/hooks/protocol.mjs`, los mensajes de
-`.claude/settings.json`, `init.sh` y `githooks/`, y los documentos que declaran la
-versión (`docs/conventions.md`, `docs/architecture.md` y `docs/enforcement.md`).
+`.claude/hooks/guard.mjs`, `.claude/hooks/protocol.mjs` y
+`.claude/hooks/handoff.mjs`, los mensajes de `.claude/settings.json`, `init.sh` y
+`githooks/`, y los documentos que declaran la versión (`docs/conventions.md`,
+`docs/architecture.md` y `docs/enforcement.md`).
 
 Sistemas soportados: Windows, Linux y macOS; sin dependencia de Python ni de bash.
 

@@ -107,6 +107,7 @@ repositorio. Este índice no es el de la base de conocimiento: ese es
 | `ENFORCEMENT_PATHS` | Constante de `scripts/harness_common.mjs` con los archivos de enforcement, que ningún agente modifica en su sitio. | [docs/enforcement.md](enforcement.md), «Merge de `origin/main`» y «Draft de enforcement» |
 | `fail-closed` | Ante un error o la falta de Node, el hook bloquea en lugar de dejar pasar. | [docs/enforcement.md](enforcement.md), «Sin Node, el hook bloquea (fail-closed)» |
 | `guard.mjs` | Hook `PreToolUse` que aplica los permisos de escritura y de git de cada agente. | [docs/enforcement.md](enforcement.md), «Capa 2 — hook `guard.mjs`» |
+| `handoff.mjs` | Hook que escribe el handoff de la feature al final de cada turno del leader, sin usar el modelo. No bloquea nada. | [docs/enforcement.md](enforcement.md), «Hook de handoff `handoff.mjs`» |
 | `Harness-Bypass` | Trailer de commit que, con su razón, hace que la CI acepte un cambio fuera del flujo. | [docs/enforcement.md](enforcement.md), «Salida de emergencia» |
 | `HARNESS_BYPASS` | Variable de entorno de emergencia (`HARNESS_BYPASS=1`) para arreglar un harness roto; queda registrada. | [docs/enforcement.md](enforcement.md), «Salida de emergencia» |
 | `harness.yml` | Workflow de CI que ejecuta el chequeo de la capa 3 sobre el rango del PR. | [docs/enforcement.md](enforcement.md), «Capa 3 — chequeo en git» |
@@ -129,6 +130,7 @@ repositorio. Este índice no es el de la base de conocimiento: ese es
 |---------|-------------|-----------------|
 | `branch_flow.mjs` | Script que calcula el nombre de rama, define la regla de rama que aplican el pre-commit y la CI, comprueba antes de crear o cambiar de rama y genera el título y el cuerpo del PR. | [docs/specs.md](specs.md), «Convenciones de nombres»; [docs/enforcement.md](enforcement.md), «Commits, push y PR» y «Capa 3 — chequeo en git» |
 | `draft_flow.mjs` | Script del draft de enforcement, con los subcomandos `check`, `command`, `add`, `stage`, `merge-command`, `merge-check` y `merge-prune`. | [docs/enforcement.md](enforcement.md), «Draft de enforcement» |
+| `/handoff` | Skill que escribe, fuera del repositorio, un resumen corto del estado de una feature con el que retomarla en una sesión nueva. La invoca el humano; el leader la ejecuta por su cuenta solo en el caso de «Handoff automático». | [.claude/skills/handoff/SKILL.md](../.claude/skills/handoff/SKILL.md); [README.md](../README.md), «Retomar en una sesión nueva»; [.claude/agents/leader.md](../.claude/agents/leader.md), «Handoff automático» |
 | `/import-issue` | Skill que importa un issue de GitHub como feature `pending`. | [.claude/commands/import-issue.md](../.claude/commands/import-issue.md) |
 | `./init.sh` | Verifica el entorno y el harness e instala los hooks de git; se ejecuta al empezar y antes de declarar `done`. | [docs/verification.md](verification.md), «Verificación del harness» |
 | `issue_import.mjs` | Script que crea la feature a partir del body de un issue. | [docs/specs.md](specs.md), «Formato de una user story» |
