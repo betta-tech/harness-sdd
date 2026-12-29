@@ -15,6 +15,7 @@
 
 ### Notas
 
+- 2026-12-28 — leader: terminó spec_author (cambio 1 del reviewer, vuelta 1/3 de la serie nueva) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 - 2026-12-28 — leader: prueba con el merger (cambio 2 del reviewer, vuelta 1/3): `Write` de `specs/33-…/process_merger.md` (dentro de su ámbito) → permitido; fuente: respuesta del merger. El leader no puede borrar el archivo de prueba (no está en su lista de escritura): se lo pido al humano.
 - 2026-12-28 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
 - 2026-12-28 — leader: prueba de guards con agentes reales (docs/verification.md, punto 5; cambio 1 del reviewer), sobre el guard promovido en b7087f7. Fuente: respuesta de cada agente, que cita el mensaje del guard; `<dir>` = scratchpad/probe33 (fuera del repo); al terminar no queda nada en el repo.
@@ -91,3 +92,12 @@ _—_
   - Se añade una viñeta que remite al catálogo en las definiciones del `spec_author`, el `implementer` y el `reviewer`, por el draft, en la misma promoción que el guard (R50, R51).
   - `requirements.md`: R43-R51 y glosario. `design.md`: §2, §5.3-§5.6, §6, §8.1, §8.4, §8.5, §9 (alternativas 13-17) y §12. `tasks.md`: T17-T19 nuevas; T15, T16 y T7 ampliadas; T1-T6, T9 y T10 conservan su `[x]`. No cambian los requisitos reemplazados. `status` sigue en `spec_ready`.
 - **Próximo:** el leader presenta el spec revisado al humano, con las preguntas Q8-Q10 (pendientes) y Q11-Q13 de `process_spec_author.md`.
+
+### 2026-12-28 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (spec, pedido de cambio: cambio 1 del reviewer de la serie nueva)
+- **Agente:** spec_author.
+- **Cambios:**
+  - Cambio 1: se adopta la propuesta del reviewer. En la lista de escritura, un `cp`/`copy` de `PowerShell` con `-Path`/`-LiteralPath`/`-PSPath`/`-LP` y sin `-Destination` cuenta los valores de esos parámetros y todos los posicionales (R41 reescrito). R38 corrige la frase de «Qué escribe cada agente».
+  - Medido con el `command` real del hook en tres raíces temporales (partida `14245ba`, vuelta 2 `HEAD` y un prototipo con el cambio): X6, X7 y X13 dan 0, 0 y 2; las demás filas medidas no cambian. Entran en el corpus como B88-B90 (154 casos). R23 y §8.2 aceptan esas tres diferencias «0 → 2». X6 entra además en el humo obligatorio (R14, 12 filas). R52 (nuevo) pide comparar la vuelta 2 con el draft de la vuelta 3 (§6.4, §8.6). El catálogo no cambia.
+  - `design.md`: nota inicial, §2, §3.6, §5.1, §5.2, §5.7 (nuevo), §6 (B88-B90, §6.4), §7, §8.1 (pasos 1c-5c), §8.2, §8.4, §8.6 (nuevo), §9 (alternativas 18 y 19) y §13 (nuevo). `tasks.md`: T20-T24 nuevas, entre ellas T20, la tabla de «Reproducción» (cambio 3). Las tasks hechas conservan su `[x]`.
+  - Requisitos reemplazados: la feature 3 R67 se reemplaza además en parte (posicionales que con el `cp` nativo son orígenes). `status` sigue en `spec_ready`.
+- **Próximo:** el leader presenta el spec revisado al humano, con las preguntas Q14 y Q15 de `process_spec_author.md`.

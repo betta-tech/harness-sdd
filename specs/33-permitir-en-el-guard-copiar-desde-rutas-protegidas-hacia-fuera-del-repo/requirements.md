@@ -72,6 +72,27 @@
 >   `reviewer` que remite al catálogo antes de copiar, por el draft de enforcement
 >   (R50, R51).
 >
+> **Pedido de cambio del humano (2026-12-28, `history.md`): cambio 1 del reviewer de
+> la vuelta 1/3 de la serie nueva** (`process_reviewer.md`, commit `706a708`). La
+> excepción de `cp` y `copy` en la lista de escritura (R41) contaba el segundo
+> argumento posicional, como el guard de partida. Con un solo posicional después de
+> `-Path`, `-LiteralPath`, `-PSPath` o `-LP`, ese posicional es el destino real y no
+> se contaba: el `spec_author` podía escribir `progress/x.md` con
+> `cp -LP <dir>/x progress/x.md` (X6), `copy -Path <dir>/x progress/x.md` (X7) o
+> `cp -LiteralPath <dir>/x progress/x.md` (X13). Se adopta la propuesta del reviewer
+> (vuelta 3; detalle y evidencia en `design.md` §3.6 y §13):
+>
+> - sin `-Destination`, R41 cuenta los valores de los parámetros de ruta y **todos**
+>   los argumentos posicionales (fail-closed); con `-Destination`, no cambia;
+> - R38 corrige la frase de «Qué escribe cada agente», que describía otra cosa;
+> - X6, X7 y X13 entran en el corpus (B88-B90, partida 0 y nuevo 2), así que R23
+>   acepta esas diferencias «0 → 2»; X6 entra además en el humo obligatorio (R14);
+> - R52 compara el guard promovido en la vuelta 2 con el draft de la vuelta 3.
+>
+> El cambio 2 (escritura del `merger` dentro de su ámbito) lo hizo el leader. El
+> cambio 3 (tabla de «Reproducción» de `process_implementer.md`) lo hace el
+> `implementer` (R1, `tasks.md` T20).
+>
 > **Dependencia.** El issue #24 está integrado en `main`
 > (`24-corregir-el-guard-con-la-redaccion-de-r55-y-el-readme`, `done`).
 
@@ -83,7 +104,7 @@
 | C2 | Un `cp` cuyo destino es una ruta protegida se sigue bloqueando a quien no puede escribirla | `Bash`: R6, R7, R8, R9, R39. `PowerShell`: R32, R33, R34, R35, R40, R41 |
 | C3 | Un `mv` desde una ruta protegida se sigue bloqueando, porque también modifica el origen | `Bash`: R10, R11. `PowerShell`: R36, R37 |
 | C4 | La comprobación reproducible del guard (`docs/verification.md`) incluye los tres casos anteriores | R14, R15 |
-| — | Reproducción, alcance, documentación, draft de enforcement y verificación | R1, R13, R16-R27, R38, R42 |
+| — | Reproducción, alcance, documentación, draft de enforcement y verificación | R1, R13, R16-R27, R38, R42, R52 |
 | — | Catálogo de ejemplos de copias (pedido de cambio del 2026-12-28) | R43-R51 |
 
 ## Glosario
@@ -267,8 +288,10 @@ la copia hacia un archivo de enforcement del `implementer` con una opción despu
 los argumentos posicionales (`POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks`),
 bloqueada; y con `PowerShell`, el `Copy-Item` desde una ruta protegida hacia `<dir>`
 del `spec_author`, permitido; el `Copy-Item` hacia una ruta protegida del `leader`,
-bloqueado; el `Move-Item` desde una ruta protegida del `leader`, bloqueado; y el
-`cp <dir>/x -LP scripts` del `leader`, bloqueado.
+bloqueado; el `Move-Item` desde una ruta protegida del `leader`, bloqueado; el
+`cp <dir>/x -LP scripts` del `leader`, bloqueado; y el
+`cp -LP <dir>/x progress/x.md` del `spec_author`, bloqueado por su lista de
+escritura.
 
 ### R15
 `docs/verification.md`, en el método del humo del hook («Cómo ejecutarlo sin armar
@@ -330,8 +353,9 @@ un destino, que con el nombre `cp` o `copy` no se admiten `-Path`, `-LiteralPath
 `{ }` o con el análisis degradado se cuentan todos sus argumentos; y en «Qué escribe
 cada agente», que de un `Copy-Item`/`cp`/`copy`/`cpi` de PowerShell solo cuenta como
 destino de escritura el destino, no el valor de `-Path`/`-LiteralPath`, salvo en un
-`cp` o `copy` con `-Path`, `-LiteralPath`, `-PSPath` o `-LP`, que cuenta también esos
-valores.
+`cp` o `copy` con `-Path`, `-LiteralPath`, `-PSPath` o `-LP`, que cuenta esos valores
+y, sin `-Destination`, todos sus argumentos posicionales. El texto NO DEBE decir que
+de ese `cp` o `copy` cuenta «el posicional que le corresponde».
 
 ## H — Draft de enforcement y verificación
 
@@ -356,7 +380,8 @@ CUANDO el reviewer emite su veredicto, `process_reviewer.md` DEBE registrar una
 comparación diferencial del guard de partida frente al promovido sobre el corpus, con
 el método de `design.md` §8.2: caso de control bloqueado por el guard de partida,
 total de casos y lista de diferencias, en la que las únicas regresiones (partida 2,
-nuevo 0) son las filas que el corpus marca como «2 → 0».
+nuevo 0) son las filas que el corpus marca como «2 → 0» y los únicos endurecimientos
+(partida 0, nuevo 2) son las filas que el corpus marca como «0 → 2» (B88-B90).
 
 ### R24
 CUANDO el reviewer emite su veredicto, `process_reviewer.md` DEBE registrar el humo
@@ -478,10 +503,13 @@ ellos, siguen R28.
 ### R41
 CUANDO el guard calcula los destinos de escritura de la lista por agente de un `cp` o
 `copy` de PowerShell con un parámetro `-Path`, `-LiteralPath`, `-PSPath` o `-LP` por
-nombre, DEBE contar lo mismo que el guard de partida: los valores de los parámetros
-de ruta y, si no hay `-Destination`, el segundo argumento posicional (p. ej. el
-`spec_author` con `cp <dir>/x -LP progress/x.md` se bloquea, porque `progress/x.md`
-no está en su lista).
+nombre, DEBE contar los valores de todos sus parámetros de ruta y, si no hay
+`-Destination`, también **todos** sus argumentos posicionales (p. ej. el
+`spec_author` con `cp <dir>/x -LP progress/x.md`, `cp -LP <dir>/x progress/x.md`,
+`copy -Path <dir>/x progress/x.md` o `cp -LiteralPath <dir>/x progress/x.md` se
+bloquea, porque `progress/x.md` no está en su lista). (Revisado en la vuelta 3: la
+versión anterior contaba, como el guard de partida, solo el segundo argumento
+posicional.)
 
 ### R42
 CUANDO el `implementer` termina el draft de la vuelta 2, `process_implementer.md` DEBE
@@ -549,10 +577,21 @@ El cambio de `.claude/agents/spec_author.md`, `.claude/agents/implementer.md` y
 (`specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/draft/_claude/agents/<agente>.md.draft`,
 promovido por el humano), sin que ningún agente modifique esos archivos en su sitio.
 
+## L — Cambio de la vuelta 3 (pedido de cambio del 2026-12-28, cambio 1 del reviewer)
+
+### R52
+CUANDO el `implementer` termina el draft de la vuelta 3, `process_implementer.md` DEBE
+registrar, sobre una raíz de `node scripts/draft_flow.mjs stage` y con el método de
+`design.md` §8.6, la comparación del guard promovido en la vuelta 2 frente al draft
+sobre el corpus completo (154 casos): casos de control, total de casos y lista de
+diferencias, en la que las únicas diferencias son las filas que `design.md` §6.4
+marca «0 → 2» (B88, B89 y B90).
+
 ## Requisitos reemplazados
 
 | Feature de origen | R<n> reemplazado | R<n> que lo sustituye | Motivo |
 |-------------------|------------------|-----------------------|--------|
 | `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R96 (solo los `cp` analizables con orígenes protegidos y un destino que el agente puede escribir) | R2, R3, R5 | `guard.py` de `f103d8b` bloqueaba esos `cp` porque contaba el origen como destino; el guard nuevo los permite, así que dejan de salir con código 2 sin proceder de texto inerte |
 | `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R12 (solo `Copy-Item`, `cp`, `copy` y `cpi` analizables cuya ruta protegida es solo el origen y cuyo destino el agente puede escribir) | R12, R28, R30 | Con la ruta protegida solo como origen de una copia analizable de PowerShell, el guard deja de salir con código 2: la copia no modifica el origen |
-| `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R67 (solo el valor de `-Path`/`-LiteralPath` de un `Copy-Item` o `cpi` con destino) | R31 | En una copia de PowerShell con destino, `-Path`/`-LiteralPath` es un origen que solo se lee: deja de ser destino de escritura de la lista por agente, como el origen de `cp` en `Bash`. En un `cp` o `copy` con esos parámetros R67 sigue vigente (R41) |
+| `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R67 (solo el valor de `-Path`/`-LiteralPath` de un `Copy-Item` o `cpi` con destino) | R31 | En una copia de PowerShell con destino, `-Path`/`-LiteralPath` es un origen que solo se lee: deja de ser destino de escritura de la lista por agente, como el origen de `cp` en `Bash`. En un `cp` o `copy` con esos parámetros rige R41 (fila siguiente) |
+| `3-migrar-los-scripts-del-harness-de-python-a-node-js` | R67 (solo los argumentos posicionales de un `cp` o `copy` de PowerShell con `-Path`/`-LiteralPath`/`-PSPath`/`-LP` por nombre y sin `-Destination` que, con el `cp` nativo, son orígenes que solo se leen) | R41 | R67 cuenta el primer argumento posicional y dice que los orígenes de una copia no son destinos de escritura. El guard no sabe si `cp` es el alias de `Copy-Item` (el destino es el único posicional) o el `cp` nativo (el destino es el último operando, y los demás posicionales son orígenes), así que cuenta todos los posicionales (fail-closed, vuelta 3). Con más de un posicional, el alias da error sin copiar nada |

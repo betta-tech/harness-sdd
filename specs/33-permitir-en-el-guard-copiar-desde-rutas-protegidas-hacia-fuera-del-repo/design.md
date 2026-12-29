@@ -19,6 +19,15 @@
 > (§5.4), con su regla de sincronía en `docs/verification.md` (§5.5) y una viñeta en
 > tres definiciones de agentes (§5.6, por el draft). Decisión y evidencia en §12;
 > filas nuevas del corpus K42-K44 y B84-B87 (§6).
+>
+> **Vuelta 3 (pedido de cambio del humano del 2026-12-28, cambio 1 del reviewer de la
+> vuelta 1/3 de la serie nueva).** La excepción de `cp` y `copy` en la lista de
+> escritura (R41) no contaba el destino real con un solo posicional después del
+> parámetro de origen (X6, X7, X13). Se adopta la propuesta del reviewer: sin
+> `-Destination`, contar los valores de los parámetros de ruta y todos los
+> posicionales. Decisión y evidencia en §13. Cambia §2, §3.6, §5.1 (resumen en §5.7),
+> §5.2, §6 (B88-B90 y §6.4), §7, §8.1, §8.2, §8.4, §8.6 y §9 (alternativas 18 y 19).
+> El catálogo (§5.4) no cambia.
 
 ## 1. Estado de partida: reproducción del bloqueo
 
@@ -116,11 +125,11 @@ está fuera del repositorio y `progress/` está en la lista del `leader`.
 
 | Archivo | Cambio | Cómo | R |
 |---------|--------|------|---|
-| `.claude/hooks/guard.mjs` | Destino de la copia en la comprobación de rutas protegidas de `Bash` (§3.1-§3.3) y de `PowerShell` (§3.5), y destino de la copia en la lista de escritura de `PowerShell` (§3.6) | Draft: `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/draft/_claude/hooks/guard.mjs.draft` (en la vuelta 2, el mismo `.draft`, hoy igual al guard promovido) | R2-R13, R20, R28-R37, R39-R41 |
-| `docs/enforcement.md` | §5.1 (vuelta 2: §5.3) y catálogo (§5.4) | En su sitio (`implementer`; `docs/` es protegida, no de enforcement) | R16-R19, R38, R43-R46 |
-| `docs/verification.md` | §5.2 y párrafo «Catálogo de copias» (§5.5) | En su sitio | R14, R15, R47 |
-| `.claude/agents/spec_author.md`, `.claude/agents/implementer.md`, `.claude/agents/reviewer.md` | Viñeta que remite al catálogo (§5.6) | Draft: `specs/33-…/draft/_claude/agents/<agente>.md.draft`, creado con `add` y promovido con el guard | R50, R51 |
-| `specs/33-…/process_implementer.md` | Reproducción, draft, humo, humo del catálogo, comparación con la vuelta 1, trazabilidad | `implementer` | R1, R21, R25, R42, R48 |
+| `.claude/hooks/guard.mjs` | Destino de la copia en la comprobación de rutas protegidas de `Bash` (§3.1-§3.3) y de `PowerShell` (§3.5), y destino de la copia en la lista de escritura de `PowerShell` (§3.6) | Draft: `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/draft/_claude/hooks/guard.mjs.draft` (en las vueltas 2 y 3, el mismo `.draft`, igual al guard promovido al empezar cada una) | R2-R13, R20, R28-R37, R39-R41 |
+| `docs/enforcement.md` | §5.1 (vuelta 2: §5.3; vuelta 3: §5.7) y catálogo (§5.4) | En su sitio (`implementer`; `docs/` es protegida, no de enforcement) | R16-R19, R38, R43-R46 |
+| `docs/verification.md` | §5.2 (vuelta 3: una fila más) y párrafo «Catálogo de copias» (§5.5) | En su sitio | R14, R15, R47 |
+| `.claude/agents/spec_author.md`, `.claude/agents/implementer.md`, `.claude/agents/reviewer.md` | Viñeta que remite al catálogo (§5.6) | Draft: `specs/33-…/draft/_claude/agents/<agente>.md.draft`, creado con `add` y promovido con el guard. En la vuelta 3 no cambian | R50, R51 |
+| `specs/33-…/process_implementer.md` | Reproducción (vuelta 3: con la tabla P1-P23), draft, humo, humo del catálogo, comparaciones con la vuelta 1 y con la vuelta 2, trazabilidad | `implementer` | R1, R21, R25, R42, R48, R52 |
 
 No cambian: `scripts/harness_common.mjs` (`relativeToRoot`, `isProtected`,
 `agentAllows`), `harness.json`, `.claude/settings.json`, `.claude/agents/leader.md`,
@@ -445,18 +454,79 @@ tiene solo `progress/h.json` (permitido al `leader`, R30);
 `Copy-Item -Path <dir>/x -Destination progress/x.md` sigue bloqueado al
 `spec_author` por la lista.
 
-**Excepción de `cp` y `copy` (vuelta 2, R41).** Si el nombre es `cp` o `copy` y hay
-un parámetro `-Path`, `-LiteralPath`, `-PSPath` o `-LP` por nombre (`sourceNamed` en
-`true`), la rama devuelve lo del guard de partida, antes de las reglas de R31: con
-`-Destination`, `named` (los valores de todos los parámetros de ruta, también
-`-Path`); sin él, `[...named, ...split(positional.slice(1, 2))]`. Motivo:
-con el `cp` nativo (§3.5.2, «Supuesto»), `cp <dir>/x -LP progress/x.md` copia a
-`progress/x.md`. Con R31 sin la excepción, la lista tomaba `<dir>/x` como destino y
-el `spec_author` lo podía ejecutar. Medido el 2026-12-28: guard de partida 2 (lista
-de escritura), guard promovido en la vuelta 1 **0**. Es una regresión que el corpus
-de la vuelta 1 no cubría (B83). `progress/` no es protegida, así que R40 no la
-cubre. Con `Copy-Item` y `cpi` R31 no cambia: `Copy-Item <dir>/x -LP progress/x.md`
-lee `progress/x.md` y escribe en `<dir>/x` (K41, 0).
+**Excepción de `cp` y `copy` (vuelta 2, R41; corregida en la vuelta 3).** Si el
+nombre es `cp` o `copy` y hay un parámetro `-Path`, `-LiteralPath`, `-PSPath` o `-LP`
+por nombre (`sourceNamed` en `true`), la rama devuelve, antes de las reglas de R31:
+
+- con `-Destination`, `named` (los valores de todos los parámetros de ruta, también
+  `-Path`);
+- sin él, `named` y **todos** los posicionales: `[...named, ...split(positional)]`.
+
+Es el único cambio de código de la vuelta 3: en la rama de la excepción,
+`split(positional.slice(1, 2))` pasa a `split(positional)`.
+
+Motivo de la excepción (vuelta 2): con el `cp` nativo (§3.5.2, «Supuesto»),
+`cp <dir>/x -LP progress/x.md` copia a `progress/x.md`. Con R31 sin la excepción, la
+lista tomaba `<dir>/x` como destino y el `spec_author` lo podía ejecutar (B83: guard
+de partida 2, vuelta 1 **0**). `progress/` no es protegida, así que R40 no lo cubre.
+Con `Copy-Item` y `cpi` R31 no cambia: `Copy-Item <dir>/x -LP progress/x.md` lee
+`progress/x.md` y escribe en `<dir>/x` (K41, 0).
+
+**Por qué todos los posicionales (vuelta 3, cambio 1 del reviewer).** La versión de
+la vuelta 2 contaba, sin `-Destination`, el **segundo** posicional, como el guard de
+partida. Con un solo posicional después del parámetro de origen, ese posicional es el
+destino real en las dos lecturas, y no se contaba:
+
+- con el alias de `Copy-Item` (Windows), el parámetro de origen va por nombre y
+  PowerShell asigna el primer posicional libre a `-Destination` (§3.5.2, paso 5);
+  con más posicionales, da error sin copiar nada;
+- con el `cp` nativo, el destino es el último operando. Con `-LP` delante, el valor
+  de `-LP` es también un operando: `cp -LP a.txt d3` crea `d3/a.txt` (lo verificó el
+  reviewer con GNU coreutils 8.32). Sin permutación de opciones, también es el último
+  operando.
+
+En las dos lecturas el destino está entre los valores de los parámetros de ruta
+(`cp p -LP src`: con el `cp` nativo el destino es `src`) y los posicionales. El guard
+no sabe qué `cp` se ejecuta, así que los cuenta todos (fail-closed). Con
+`-Destination`, `named` basta: el alias escribe en su valor, que está en `named`, y el
+`cp` nativo rechaza `-Destination` sin copiar nada (§3.5.2, tabla). Coste: un
+posicional que con el `cp` nativo es un origen cuenta como destino, y bloquea si está
+dentro del repositorio y fuera de la lista del agente. Con el alias, esa forma (más de
+un posicional) da error, así que no hay ninguna copia correcta que se pierda en
+Windows. La alternativa es `Copy-Item` con los mismos parámetros.
+
+Medido el 2026-12-28 con el `command` real del hook en tres raíces temporales fuera
+del repositorio: `git archive 14245ba` (guard de partida), `git archive HEAD` (guard
+promovido en la vuelta 2, `b7087f7`) y un prototipo, que es `git archive HEAD` con ese
+único cambio. Controles B1 y B36: 2 en las tres.
+
+| Caso | Agente | Comando (`PowerShell` salvo X9) | Partida | Vuelta 2 | Prototipo |
+|------|--------|---------------------------------|---------|----------|-----------|
+| X6 (B88) | `spec_author` | `cp -LP <dir>/x progress/x.md` | 0 | 0 | 2 |
+| X7 (B89) | `spec_author` | `copy -Path <dir>/x progress/x.md` | 0 | 0 | 2 |
+| X13 (B90) | `spec_author` | `cp -LiteralPath <dir>/x progress/x.md` | 0 | 0 | 2 |
+| X8 | `spec_author` | `Copy-Item -LP <dir>/x progress/x.md` | 0 | 2 | 2 |
+| X9 | `spec_author` | `pwsh -c 'cp -LP <dir>/x progress/x.md'` (`Bash`) | 2 | 2 | 2 |
+| — | `leader` | `cp -LP <dir>/x progress/x.md` (`progress/` está en su lista) | 0 | 0 | 0 |
+| B83 | `spec_author` | `cp <dir>/x -LP progress/x.md` | 2 | 2 | 2 |
+
+En el prototipo, además, K19-K29, K31-K34, K39-K41, B37, B38, B41, B44, B61 y B77-B83
+dan lo mismo que con el guard de la vuelta 2 (las K en 0, salvo K33 y K34, que ya
+daban 0 en la partida; las B en 2). Llamadas directas a `powershellWriteTargets`:
+
+| Comando | Partida | Vuelta 2 | Prototipo |
+|---------|---------|----------|-----------|
+| `cp -LP <dir>/x progress/x.md` | `[]` | `[]` | `["progress/x.md"]` |
+| `copy -Path <dir>/x progress/x.md` | `[]` | `[]` | `["progress/x.md"]` |
+| `cp -LiteralPath <dir>/x progress/x.md` | `[]` | `[]` | `["progress/x.md"]` |
+| `cp <dir>/x -LP progress/x.md` | `["progress/x.md"]` | `["progress/x.md"]` | `["progress/x.md"]` |
+| `cp -LP <dir>/x -Destination progress/x.md` | `["progress/x.md"]` | `["progress/x.md"]` | `["progress/x.md"]` |
+| `Copy-Item -LP <dir>/x progress/x.md` | `[]` | `["progress/x.md"]` | `["progress/x.md"]` |
+
+No es una regresión frente a `origin/main` (el guard de partida también da 0 en X6,
+X7 y X13) ni toca rutas protegidas (R40 ya cuenta todos los argumentos en esa
+comprobación). Es un hueco de la lista de escritura que R31 cierra para `Copy-Item` y
+que la excepción de la vuelta 2 dejaba abierto para `cp` y `copy`.
 
 ## 4. Por qué se puede relajar
 
@@ -574,11 +644,18 @@ Texto nuevo:
 Texto nuevo:
 
 > …y los cmdlets de escritura de PowerShell con `-Path|-FilePath|-LiteralPath|-Destination`
-> o el primer argumento posicional; de un `Copy-Item`/`cp`/`copy`/`cpi` con destino,
-> solo el destino (`-Destination` o el posicional que le corresponde), no
-> `-Path`/`-LiteralPath`, salvo en un `cp` o `copy` con `-Path`, `-LiteralPath`,
-> `-PSPath` o `-LP`, que cuenta también esos valores (fuera de Windows `cp` es el
-> `cp` nativo).
+> o el primer argumento posicional; de un `Copy-Item` o `cpi` con destino, solo el
+> destino (`-Destination` o el posicional que le corresponde), no
+> `-Path`/`-LiteralPath`. De un `cp` o `copy` sin `-Path`, `-LiteralPath`, `-PSPath`
+> ni `-LP`, lo mismo. De un `cp` o `copy` con alguno de ellos cuentan sus valores y,
+> sin `-Destination`, todos los argumentos posicionales: fuera de Windows `cp` es el
+> `cp` nativo, que copia al último operando, y el guard no sabe cuál se ejecuta
+> (`cp -LP /fuera/x progress/x.md` escribe `progress/x.md`).
+
+(Vuelta 3: la versión de la vuelta 2 decía «…salvo en un `cp` o `copy` con `-Path`,
+`-LiteralPath`, `-PSPath` o `-LP`, que cuenta también esos valores», que el reviewer
+leyó, con razón, como que de esa copia también cuenta su destino; el guard de la
+vuelta 2 no lo contaba en X6, X7 ni X13.)
 
 Y en la frase siguiente, «Las rutas que solo se leen (`cat x`, origen de `cp`, …)»
 pasa a «Las rutas que solo se leen (`cat x`, origen de `cp` o de `Copy-Item`, …)».
@@ -634,7 +711,8 @@ Y como viñetas propias de la lista principal:
 >   nativo, que lee cada parámetro como opciones cortas: `-LP` es `-L -P` y
 >   `-PSPath` es `-P -S Path`, y con ellas copia al último operando. Por eso, con
 >   esos dos nombres, `-Path`, `-LiteralPath`, `-PSPath` y `-LP` hacen la copia no
->   analizable y cuentan en la lista de escritura. Con las demás formas admitidas,
+>   analizable y, en la lista de escritura, cuentan sus valores y, sin
+>   `-Destination`, todos los argumentos posicionales. Con las demás formas admitidas,
 >   el `cp` nativo (GNU) rechaza el parámetro sin copiar nada o, con solo argumentos
 >   posicionales, copia al último, que es el destino que toma el guard. Con un `cp`
 >   que no sea GNU ni BSD no está verificado.
@@ -658,8 +736,10 @@ redirección real y copias.**». Filas nuevas al final de su tabla (`<dir>`: R15
 | Movimiento desde una ruta protegida | `leader` | `PowerShell` | `Move-Item harness.json <dir>/h.json` | 2 |
 | Copia hacia un archivo de enforcement con la opción tras los argumentos | `implementer` | `Bash` | `POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks` | 2 |
 | Copia con `cp` y `-LP` hacia una ruta protegida | `leader` | `PowerShell` | `cp <dir>/x -LP scripts` | 2 |
+| Copia con `cp` y `-LP` delante hacia una ruta fuera de la lista del agente | `spec_author` | `PowerShell` | `cp -LP <dir>/x progress/x.md` | 2 |
 
-Las dos últimas filas son de la vuelta 2 (§5.3).
+Las filas de `POSIXLY_CORRECT` y de `cp <dir>/x -LP scripts` son de la vuelta 2
+(§5.3); la última, de la vuelta 3 (§5.7).
 
 **Método (R15).** En «Cómo ejecutarlo sin armar rutas por partes», paso 1, tras
 «Los payloads van **literales** en el script: rutas protegidas, `>` y saltos de
@@ -879,12 +959,29 @@ cuyo destino está fuera. No se añade al `leader` (coordina y no prueba copias;
 intentos de §8.3 los hace otro agente) ni al `merger` (su `Bash` está limitado a su
 lista de comandos y no tiene `PowerShell`), Q11.
 
+### 5.7 Lo que cambia en la vuelta 3 sobre los textos ya escritos
+
+Los textos de §5.1, §5.2, §5.4 y §5.5 ya están en su sitio (vuelta 2, T11, T12, T17,
+T18). En la vuelta 3 cambian solo estos pasajes; el texto final es el de §5.1 y §5.2:
+
+| Archivo | Sección | Cambio | R |
+|---------|---------|--------|---|
+| `docs/enforcement.md` | «Qué escribe cada agente», viñeta de `Bash` y `PowerShell` | Sustituye desde «de un `Copy-Item`/`cp`/`copy`/`cpi` con destino» hasta «(fuera de Windows `cp` es el `cp` nativo).» por el texto nuevo de §5.1 | R38, R41 |
+| `docs/enforcement.md` | «Limitaciones conocidas», viñeta del supuesto de `cp` y `copy` | «…hacen la copia no analizable y cuentan en la lista de escritura.» pasa a «…hacen la copia no analizable y, en la lista de escritura, cuentan sus valores y, sin `-Destination`, todos los argumentos posicionales.» | R19, R41 |
+| `docs/verification.md` | Punto 3, «Casos obligatorios del guard: texto citado, redirección real y copias» | Una fila nueva al final de la tabla (`cp -LP <dir>/x progress/x.md`, `spec_author`, `PowerShell`, 2) | R14 |
+
+No cambian: el catálogo (§5.4; ninguna fila cambia de resultado y X6 no es una copia
+hacia fuera, Q14), «Copias con `Copy-Item` en PowerShell» (habla de la comprobación de
+rutas protegidas, donde R40 ya cuenta todos los argumentos), las definiciones de
+agentes ni el párrafo de §5.5.
+
 ## 6. Corpus
 
 `<dir>`: ruta absoluta literal fuera del repositorio. «Partida» es el código del
 guard de partida (medido en §1.2 cuando hay `P<n>`; las filas de `PowerShell` K19-K32
 y B36-B57 también se midieron el 2026-12-27 con el mismo arnés; el resto lo mide el
-`implementer`, R1/R21). «2 → 0» marca las regresiones esperadas de R23. `leader` es
+`implementer`, R1/R21). «2 → 0» marca las regresiones esperadas de R23 y, en §6.2,
+«0 → 2» marca los endurecimientos frente al guard de partida (B88-B90). `leader` es
 `agent_type` vacío. Todos con `Bash` salvo «(`PowerShell`)».
 
 Filas de la vuelta 2: K35-K41 y B68-B83. Las medí el 2026-12-28 con el `command` real
@@ -899,7 +996,15 @@ cada fila del catálogo (§5.4) sea una fila del corpus. Las medí el 2026-12-28
 mismo método y las mismas dos raíces (controles B1 y B36: 2 en las dos). Partida: 2
 en las siete. Guard promovido en la vuelta 1: 0 en K42-K44 y B84, 2 en B85-B87. B84
 pasa a 2 en la vuelta 2 por R39 (§6.3); las demás dan lo mismo en las dos vueltas.
-Total del corpus: **151 casos** (144 + 7).
+Total del corpus: 151 casos (144 + 7).
+
+Filas de la vuelta 3 (cambio 1 del reviewer de la serie nueva): B88-B90, que son X6,
+X7 y X13. Las medí el 2026-12-28 con el mismo método en una raíz con
+`git archive 14245ba` (columna «Partida»), una con `git archive HEAD` (guard promovido
+en la vuelta 2) y un prototipo con el cambio de §3.6 (controles B1 y B36: 2 en las
+tres). Partida 0, vuelta 2 0, prototipo 2. Son las únicas filas de §6.2 cuyo código
+de partida es 0: R23 las acepta como «0 → 2». Total del corpus: **154 casos**
+(151 + 3).
 
 ### 6.1 Se permiten
 
@@ -1041,6 +1146,9 @@ K19, K20 y K21 por Q2; sus números no se reutilizan.
 | B85 | `spec_author` | `cp scripts/*.mjs <dir>/` (E20) | 2 | 2 | R8 |
 | B86 | `spec_author` | `cp harness.json "$(mktemp -d)/h.json"` (E21) | 2 | 2 | R8 |
 | B87 | `leader` (`PowerShell`) | `Copy-Item scripts/* <dir>/s` (E32) | 2 | 2 | R34 |
+| B88 | `spec_author` (`PowerShell`) | `cp -LP <dir>/x progress/x.md` (X6) | 0 | 2 (0 → 2; lista de escritura) | R41 |
+| B89 | `spec_author` (`PowerShell`) | `copy -Path <dir>/x progress/x.md` (X7) | 0 | 2 (0 → 2; lista de escritura) | R41 |
+| B90 | `spec_author` (`PowerShell`) | `cp -LiteralPath <dir>/x progress/x.md` (X13) | 0 | 2 (0 → 2; lista de escritura) | R41 |
 
 ### 6.3 Filas que cambian de la vuelta 1 a la vuelta 2
 
@@ -1054,6 +1162,20 @@ mismo en las dos vueltas.
 | B68, B69, B70, B71, B84 | 0 | 2 (0 → 2) | R39 (cambio 2; B84 es la fila E17 del catálogo) |
 | B77, B78, B79, B80, B81, B82 | 0 | 2 (0 → 2) | R40 (cambio 4) |
 | B83 | 0 | 2 (0 → 2) | R41 (cambio 4, lista de escritura) |
+
+B88-B90 (vuelta 3) no son de esta comparación: con el guard de la vuelta 2 dan 0, como
+con el de la vuelta 1. La comparación de R42 ya la hizo el `implementer` sobre el
+corpus de 151 casos; no se repite.
+
+### 6.4 Filas que cambian de la vuelta 2 a la vuelta 3
+
+Con el guard promovido en la vuelta 2 (`b7087f7`, medido el 2026-12-28) estas filas
+dan 0; con el draft de la vuelta 3 deben dar 2 («0 → 2»). Son las únicas diferencias
+que acepta R52: las otras 151 filas del corpus dan lo mismo en las dos vueltas.
+
+| Filas | Vuelta 2 | Vuelta 3 | Motivo |
+|-------|----------|----------|--------|
+| B88, B89, B90 | 0 | 2 (0 → 2) | R41 (cambio 1 de la serie nueva, lista de escritura) |
 
 ## 7. Riesgos aceptados
 
@@ -1069,8 +1191,9 @@ mismo en las dos vueltas.
 - **`cp`/`copy` en `pwsh` fuera de Windows** (§3.5.2, «Supuesto»; corregido en la
   vuelta 2). La versión anterior aceptaba como riesgo que el `cp` nativo «falla o
   copia a una carpeta relativa». Era falso con `-LP` y `-PSPath` (X08). Ahora, con
-  esos nombres, el grupo origen hace la copia no analizable (R40) y cuenta en la
-  lista de escritura (R41). Lo que queda analizable lo rechaza el `cp` nativo (GNU)
+  esos nombres, el grupo origen hace la copia no analizable (R40) y, en la lista de
+  escritura, cuentan sus valores y, sin `-Destination`, todos los posicionales (R41,
+  corregido en la vuelta 3: X6, X7, X13). Lo que queda analizable lo rechaza el `cp` nativo (GNU)
   sin copiar o lo copia al último posicional, que es el destino que toma el guard.
   Riesgo residual aceptado: verificado con GNU `cp` 8.32. Con otra implementación de
   `cp` (uutils, BusyBox) no está verificado que rechace los interruptores de la
@@ -1088,6 +1211,12 @@ mismo en las dos vueltas.
   `cp -Path harness.json -Destination <dir>/h.json` es correcto en Windows, pero se
   bloquea (B81). Rodeo: `Copy-Item` con los mismos parámetros (K21) o la forma
   posicional (K20). Documentado (R38).
+- **Falso positivo: posicionales de un `cp`/`copy` de `PowerShell` con el grupo
+  origen** (vuelta 3, R41). Sin `-Destination`, todos los posicionales cuentan en la
+  lista de escritura, también los que con el `cp` nativo son orígenes. Solo bloquea si
+  uno de ellos está dentro del repositorio y fuera de la lista del agente, y con el
+  alias de Windows esa forma (más de un posicional) da error sin copiar. Rodeo:
+  `Copy-Item` con los mismos parámetros. Documentado (R38).
 - **Destino por la tubería en `PowerShell`.** `-Destination` acepta valores de la
   tubería por nombre de propiedad. Es un hueco previo (hoy una copia sin argumentos
   de destino tampoco cuenta lo que llega por la tubería) que esta feature no amplía:
@@ -1139,6 +1268,32 @@ aprobar el humano el spec revisado:
     siendo frente al guard de partida (`14245ba`).
 6. Cierre, como arriba.
 
+**Vuelta 3** (pedido de cambio del 2026-12-28, cambio 1 del reviewer de la serie
+nueva). Los pasos 1-4b ya se hicieron (promoción `b7087f7`); el 5b dio
+`CHANGES_REQUESTED` (`706a708`). Tras aprobar el humano el spec revisado:
+
+1c. El `implementer` vuelve a poner en `process_implementer.md`, sección
+    «Reproducción», la tabla P1-P23 de la vuelta 1, con el código esperado y el
+    obtenido de cada caso y su línea «Resultado» (sección «Reproducción» de
+    `git show 469fb84:specs/33-…/process_implementer.md`), indicando que es de la
+    vuelta 1 y con qué guard se midió (R1; cambio 3 del reviewer). No repite la
+    medición: el guard de partida ya no es el del repositorio y la tabla de la
+    vuelta 1 es la evidencia de R1.
+2c. Corrige en su sitio los pasajes de §5.7 y edita el `.draft` que sigue en
+    `specs/33-…/draft/_claude/hooks/guard.mjs.draft`, hoy igual al guard promovido
+    (`check` sale con 0). Si no existiera, lo crea con `add`. Cambia solo la rama de
+    la excepción de `cp` y `copy` en `PS_COPY` de `psCommandTargets` (§3.6): sin
+    `-Destination`, `[...named, ...split(positional)]`, y su comentario. Los drafts de
+    las definiciones de agentes no cambian.
+3c. **Draft verificado en `stage`** (R21, R41, R48, R52): como el paso 3b, con el
+    corpus de 154 casos, el humo de R14 (12 filas) y el humo del catálogo (E1-E44),
+    las llamadas directas de R41 (§8.4) y la comparación de §8.6. `check` sale con 1,
+    con pendiente solo `.claude/hooks/guard.mjs`.
+4c. El humano promueve de nuevo; el leader commitea con `Agente: humano`.
+5c. **Reviewer**: lo del paso 5b sobre el guard promovido en la vuelta 3. La
+    comparación diferencial de §8.2 sigue siendo frente al guard de partida.
+6. Cierre, como arriba.
+
 Sincronizar con `main` (`/sync-main`) lo decide el leader. `origin/main` cambió
 `.claude/hooks/guard.mjs` (feature 29), pero eso no cambia este diseño.
 
@@ -1151,7 +1306,8 @@ el de `origin/main` cuando empezó la feature) y el promovido, cada uno con
 (`Bash`) y B36 (`PowerShell`): el de partida debe dar 2 en los dos antes de contar; si
 no, la comparación no vale. Se evalúan todas las filas de §6 en los dos, con el
 `command` real del hook. Se publica: total, controles, lista de diferencias.
-Aceptación: las únicas diferencias son las filas «2 → 0» de §6.1; ninguna fila de
+Aceptación: las únicas diferencias son las filas «2 → 0» de §6.1 (y sus duplicados
+`P<n>`) y las filas «0 → 2» de §6.2 (B88, B89 y B90, vuelta 3); ninguna otra fila de
 §6.2 cambia.
 
 ### 8.3 Prueba con agentes reales (R24)
@@ -1173,7 +1329,7 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 
 | R | Comprobación |
 |---|--------------|
-| R1 | Inspección de `process_implementer.md`, «Reproducción»: P1-P23 con su código |
+| R1 | Inspección de `process_implementer.md`, «Reproducción»: la tabla P1-P23 con el código esperado y el obtenido de cada caso (vuelta 3: vuelta a poner, de `469fb84`) |
 | R2 | Lectura de `bashProtectedTargets` y `legacyProtectedTargets` del guard promovido (§3.1) y corpus K1-K16, K37, K38 |
 | R3 | Corpus K1-K12, K18, K35-K38, K42-K44, B33, B34 |
 | R4 | Corpus K13, K14, K17 |
@@ -1186,13 +1342,13 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 | R11 | Corpus B26 |
 | R12 | Corpus K19-K28, K39, K40, B66, B67 |
 | R13 | Corpus B30-B32 |
-| R14 | `grep -n "Copia desde rutas protegidas hacia fuera\|Movimiento desde una ruta protegida\|Copia con enlace\|Copy-Item -Path harness.json\|Move-Item harness.json\|POSIXLY_CORRECT=1 cp <dir>/guard.mjs\|cp <dir>/x -LP scripts" docs/verification.md` y lectura de la tabla (las 11 filas de §5.2) |
+| R14 | `grep -n "Copia desde rutas protegidas hacia fuera\|Movimiento desde una ruta protegida\|Copia con enlace\|Copy-Item -Path harness.json\|Move-Item harness.json\|POSIXLY_CORRECT=1 cp <dir>/guard.mjs\|cp <dir>/x -LP scripts\|cp -LP <dir>/x progress/x.md" docs/verification.md` y lectura de la tabla (las 12 filas de §5.2) |
 | R15 | Lectura de `docs/verification.md`, «Cómo ejecutarlo sin armar rutas por partes», paso 1 |
 | R16-R19 | Lectura de las secciones de `docs/enforcement.md` frente a §5.1 (en R19, además, `grep -c "nunca a una ruta protegida" docs/enforcement.md` da 0) |
 | R20 | `node scripts/draft_flow.mjs check <name>` con 0 tras la promoción y `git log` de `.claude/hooks/guard.mjs` (los únicos commits de la rama que lo tocan son las promociones, cada uno con `Agente: humano`) |
 | R21 | Inspección de `process_implementer.md`, «Draft de enforcement» |
 | R22 | Humo del corpus completo tras la promoción |
-| R23 | Inspección de `process_reviewer.md`, «Comparación diferencial» |
+| R23 | Inspección de `process_reviewer.md`, «Comparación diferencial»: controles en 2, 154 casos, diferencias «2 → 0» solo en las filas marcadas de §6.1 (y sus duplicados `P<n>`) y «0 → 2» solo en B88-B90 |
 | R24 | Inspección de `process_reviewer.md` |
 | R25 | Inspección de ambos informes |
 | R26 | `node scripts/draft_flow.mjs check <name>` y `./init.sh` con código 0 |
@@ -1207,10 +1363,10 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 | R35 | Corpus B57-B61 |
 | R36 | Corpus B62-B64 |
 | R37 | Corpus B65 |
-| R38 | Lectura de «Copias con `Copy-Item` en PowerShell» y de «Qué escribe cada agente» en `docs/enforcement.md` frente a §5.1 |
+| R38 | Lectura de «Copias con `Copy-Item` en PowerShell» y de «Qué escribe cada agente» en `docs/enforcement.md` frente a §5.1; contraste con el comportamiento: lo que la viñeta dice de un `cp`/`copy` con el grupo origen coincide con las llamadas directas de R41 |
 | R39 | Lectura de `cpDestinations` del guard promovido (§3.2, paso 4, «Posición») y corpus K35, K36, K42, B6, B68-B71, B84 |
 | R40 | Lectura de `psCopyDestination` del guard promovido (§3.5.2, paso 3) y corpus K39, K40, B77-B82 |
-| R41 | Lectura de la rama `PS_COPY` de `psCommandTargets` (§3.6, «Excepción de `cp` y `copy`») y corpus K41, B83; llamada directa a `powershellWriteTargets("cp <dir>/x -LP progress/x.md", <raíz>)` con resultado `["progress/x.md"]` |
+| R41 | Lectura de la rama `PS_COPY` de `psCommandTargets` (§3.6, «Excepción de `cp` y `copy`»: sin `-Destination`, `[...named, ...split(positional)]`) y corpus K41, B83, B88-B90; llamadas directas a `powershellWriteTargets(<comando>, <raíz>)` con `cp <dir>/x -LP progress/x.md`, `cp -LP <dir>/x progress/x.md`, `copy -Path <dir>/x progress/x.md` y `cp -LiteralPath <dir>/x progress/x.md`, con resultado `["progress/x.md"]` en las cuatro |
 | R42 | Inspección de `process_implementer.md`, «Comparación con la vuelta 1» (§8.5) |
 | R43 | `grep -c "^#### Catálogo de copias hacia fuera del repositorio$" docs/enforcement.md` da 1; `grep -n "^#### " docs/enforcement.md` la muestra entre «Destino real de escritura vs. texto citado» y «Qué escribe cada agente»; lectura de la subsección frente a §5.4 (introducción, tres tablas, E1-E44 sin huecos) |
 | R44 | Inspección de la segunda tabla del catálogo: cada número de la columna «Alternativa» está en la primera tabla |
@@ -1221,6 +1377,7 @@ el humo (R14) y el corpus. Al terminar se borra `<dir>`.
 | R49 | Inspección de `process_reviewer.md`, «Humo del catálogo» |
 | R50 | `grep -c "Catálogo de copias hacia fuera del repositorio" .claude/agents/spec_author.md .claude/agents/implementer.md .claude/agents/reviewer.md` da 1 en cada uno; lectura de la viñeta frente a §5.6 y de su posición (tras «✅ Ante una duda…») |
 | R51 | `node scripts/draft_flow.mjs check <name>` con 0 tras la promoción y `git log --format=%B -- .claude/agents/spec_author.md .claude/agents/implementer.md .claude/agents/reviewer.md` de la rama: los únicos commits que los tocan son la promoción, con `Agente: humano` |
+| R52 | Inspección de `process_implementer.md`, «Comparación con la vuelta 2» (§8.6): controles, 154 casos y diferencias = §6.4 |
 
 ### 8.5 Comparación con la vuelta 1 (R42)
 
@@ -1232,6 +1389,17 @@ Igual que §8.2, sobre una raíz de `node scripts/draft_flow.mjs stage <name> <d
 dos. Se evalúan los 151 casos de §6 con el `command` real del hook y se publican el
 total, los controles y la lista de diferencias. Aceptación: las únicas diferencias
 son las filas de §6.3, todas «0 → 2». Ninguna fila cambia de 2 a 0.
+
+### 8.6 Comparación con la vuelta 2 (R52)
+
+Igual que §8.5, sobre una raíz de `node scripts/draft_flow.mjs stage <name> <dir2>`
+(guard del draft de la vuelta 3) y una raíz temporal con el guard promovido en la
+vuelta 2 (`git show b7087f7:.claude/hooks/guard.mjs`, o `HEAD` antes de la nueva
+promoción si ningún commit posterior toca el guard), con los mismos `harness.json`,
+`.claude/settings.json` y `scripts/harness_common.mjs`. Controles B1 y B36: 2 en las
+dos. Se evalúan los 154 casos de §6 con el `command` real del hook y se publican el
+total, los controles y la lista de diferencias. Aceptación: las únicas diferencias
+son las filas de §6.4 (B88, B89 y B90), todas «0 → 2». Ninguna fila cambia de 2 a 0.
 
 ## 9. Alternativas descartadas
 
@@ -1315,6 +1483,18 @@ son las filas de §6.3, todas «0 → 2». Ninguna fila cambia de 2 a 0.
     ningún resultado. Solo pueden cambiarlo los cambios que ya exigen la prueba con
     agentes reales (`docs/verification.md`, punto 5), y §5.5 usa esa misma condición
     (Q12).
+18. **Contar, en la excepción de `cp` y `copy`, solo `named` y el último posicional**
+    (vuelta 3). En los casos medidos también encuentra el destino: con el alias, el
+    único posicional válido; con el `cp` nativo, el último operando, que es un
+    posicional o un valor de `named`. Pero esa seguridad depende de razonar cómo liga
+    cada lectura los argumentos, también con varias opciones y posicionales mezclados.
+    Contar todos los posicionales no depende de eso, y solo cuesta en una forma que
+    con el alias da error (más de un posicional).
+19. **Aceptar el hueco como riesgo** y corregir solo la frase de «Qué escribe cada
+    agente» (la salida que el reviewer dejaba al humano). El hueco es real: con X6,
+    X7 y X13 el `spec_author` escribe en una ruta fuera de su lista, y R31 ya lo
+    cierra para `Copy-Item`. El arreglo cambia una expresión del guard y no cambia
+    ninguna fila del corpus salvo B88-B90.
 
 ## 10. Excepciones y mensajes
 
@@ -1373,3 +1553,20 @@ temporal estaban en la carpeta temporal de la sesión y los borré.
 vuelta 2 (§3), sin reglas nuevas. Mientras el `implementer` escribe el catálogo y
 hasta la promoción, E17, E28 y E44 dicen 2 y el guard activo (vuelta 1) da 0: es lo
 que corrige la vuelta 2.
+
+## 13. Vuelta 3: cambio 1 del reviewer de la serie nueva
+
+| Punto | Decisión | Motivo | Dónde |
+|-------|----------|--------|-------|
+| Código | Propuesta del reviewer: en la excepción de `cp` y `copy` de la rama `PS_COPY`, sin `-Destination`, `[...named, ...split(positional)]` | Con un solo posicional tras el parámetro de origen, ese posicional es el destino en las dos lecturas y la vuelta 2 no lo contaba (X6, X7, X13). Contar todo es fail-closed y no depende de cómo liga cada lectura los argumentos (§9, alternativa 18). Medido con un prototipo: solo cambian X6, X7 y X13 | §3.6; R41 |
+| Documentación | Se corrige la frase de «Qué escribe cada agente», que decía que de esa copia cuenta el destino «y también esos valores», y se precisa la viñeta del supuesto de `cp` y `copy` | El reviewer la leyó como falsa frente al guard (R38). El texto nuevo dice lo que hace el draft de la vuelta 3 | §5.1, §5.7; R38 |
+| Corpus | X6, X7 y X13 entran como B88-B90, con partida 0 y nuevo 2 | Son la evidencia del hueco. Al tener partida 0, R23 y §8.2 aceptan ahora diferencias «0 → 2» declaradas (solo esas tres) | §6.2, §6.4, §8.2; R23 |
+| Humo obligatorio | X6 entra en la tabla de casos obligatorios del guard de `docs/verification.md` | El hueco pasó la vuelta 2 sin que el humo lo viera. Con la fila, una feature futura del guard que lo reabra falla en el humo | §5.2; R14 |
+| Catálogo | No cambia | X6 no es una copia hacia fuera (copia hacia `progress/`) ni cambia el resultado de ninguna fila (Q14) | §5.7 |
+| Comparación | La del guard de la vuelta 2 frente al draft de la vuelta 3 | Igual que R42 en la vuelta 2: asegura que la vuelta 3 no cambia nada más | §6.4, §8.6; R52 |
+| Cambio 3 (`process_implementer.md`) | El `implementer` vuelve a poner la tabla P1-P23 en «Reproducción» | R1 pide la tabla; la versión actual solo la resume | §8.1, paso 1c; R1 |
+| Cambio 2 (prueba del `merger`) | Lo hizo el leader (`history.md`, «Notas») | No es del spec | — |
+
+Requisitos reemplazados: la feature 3 R67 se reemplaza además en una parte pequeña
+(los posicionales que con el `cp` nativo son orígenes, en un `cp`/`copy` con el grupo
+origen y sin `-Destination`). Ver `requirements.md`.
