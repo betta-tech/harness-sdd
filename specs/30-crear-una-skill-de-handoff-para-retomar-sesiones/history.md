@@ -20,6 +20,7 @@ _—_
 ### Intervenciones del humano
 
 - 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push de la rama, sin pedir sincronizar antes con `main`
+- 2026-12-29 — decisión — agente: leader — ejecuta `/sync-main`: sincronizar la rama con `origin/main`
 
 ### Próximo paso
 
