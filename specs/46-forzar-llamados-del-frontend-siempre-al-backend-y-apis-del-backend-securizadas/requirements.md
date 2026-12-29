@@ -4,8 +4,9 @@
 > comprobación reproducible (`design.md` §5), no un test. La feature solo cambia
 > documentos: no hay código de la app que modificar.
 >
-> **Pedido de cambio del 2026-12-29** (`history.md`): cambian R7, R8, R9 y R10, y se
-> añaden R12-R21. Los demás conservan su número y su texto.
+> **Pedidos de cambio del 2026-12-29** (`history.md`). Primero: cambian R7, R8, R9 y R10,
+> y se añaden R12-R21. Segundo: cambian R7, R16, R17, R18 y R20, y se añaden R22 y R23.
+> Los demás conservan su número y su texto.
 >
 > **Términos.**
 >
@@ -14,6 +15,8 @@
 > - **Operación:** cada acción que la API del backend expone a quien la llama.
 > - **Login:** la operación con la que un usuario entra al sistema y que genera el token.
 > - **Token válido:** el que el backend acepta; un token vencido no es válido.
+> - **Servicio externo:** una aplicación de fuera del sistema (una API de terceros u otro
+>   servicio). La base de datos del propio sistema no lo es.
 > - **Recuperación de contraseña:** las operaciones con las que quien no recuerda su
 >   contraseña pide recuperarla y fija una nueva. Cambiarla con la sesión iniciada no lo es.
 > - **Health check:** la operación que informa si el backend funciona.
@@ -22,9 +25,9 @@
 
 | C | Criterio (`acceptance`, resumido) | Requirements |
 |---|-----------------------------------|--------------|
-| C1 | Algún `architecture.md` habla de la securización del backend | R5, R6, R8, R14, R15, R16, R17, R18, R19 |
+| C1 | Algún `architecture.md` habla de la securización del backend | R5, R6, R8, R14, R15, R16, R17, R18, R19, R22 |
 | C2 | Algún `architecture.md` habla de la excepción para el login inicial | R7 |
-| C3 | Algún `architecture.md` dice que el frontend siempre DEBE llamar al backend y que los datos del exterior los obtiene el backend | R1, R2, R3, R4, R12, R13 |
+| C3 | Algún `architecture.md` dice que el frontend siempre DEBE llamar al backend y que los datos del exterior los obtiene el backend | R1, R2, R3, R4, R12, R13, R23 |
 | — | Pedido de cambio (Q4): el pendiente en la documentación del harness | R20, R21 |
 | — | Transversal: lo que se conserva, alcance y cierre | R9, R10, R11 |
 
@@ -57,6 +60,10 @@ llama al backend solo por HTTPS.
 que el backend es el encargado de obtener los datos de fuera del sistema y de exponerlos
 al frontend en su API.
 
+### R23
+`backend/docs/architecture.md`, en la misma sección, DEBE establecer que el backend llama
+a los servicios externos solo por HTTPS, tanto para obtener datos como para enviarlos.
+
 ## B — Seguridad de la API del backend (C1, C2)
 
 ### R14
@@ -75,23 +82,28 @@ que toda operación de la API, incluidas las nuevas, exige un token válido.
 `backend/docs/architecture.md`, en la misma sección, DEBE establecer que una petición sin
 un token válido se rechaza sin ejecutar la operación ni devolver sus datos.
 
+### R22
+`backend/docs/architecture.md`, en la misma sección, DEBE establecer que un token sin
+roles es válido.
+
 ### R16
 `backend/docs/architecture.md`, en la misma sección, DEBE establecer que toda operación
-que exige token define qué roles la pueden usar y exige que el usuario tenga uno de ellos.
+que exige token declara de forma explícita su acceso: unos roles concretos, o cualquier
+token válido, tenga o no roles.
 
 ### R17
-`backend/docs/architecture.md`, en la misma sección, DEBE establecer que una petición con
-un token válido de un usuario sin un rol autorizado se rechaza sin ejecutar la operación
-ni devolver sus datos.
+`backend/docs/architecture.md`, en la misma sección, DEBE establecer que una petición a
+una operación que exige roles concretos, con un token válido que no tiene ninguno de ellos
+(también un token sin roles), se rechaza sin ejecutar la operación ni devolver sus datos.
 
 ### R7
 `backend/docs/architecture.md`, en la misma sección, DEBE establecer que las únicas
-excepciones al token y a los roles son el login (porque genera el token), el registro, la
+operaciones que no exigen token son el login (porque genera el token), el registro, la
 recuperación de contraseña y el health check.
 
 ### R18
 `backend/docs/architecture.md`, en la misma sección, DEBE establecer que la renovación del
-token no es una excepción: exige el token sin vencer.
+token no es una excepción: exige el token sin vencer, tenga o no roles.
 
 ### R19
 `backend/docs/architecture.md`, en la misma sección, DEBE establecer que un token vencido
@@ -108,8 +120,9 @@ una se decide en la feature que la desarrolle.
 ### R20
 `docs/architecture.md`, en la sección `## Pendientes para el inicio de la app`, DEBE
 contener el pendiente «Comprobar automáticamente que el frontend solo llama al backend y
-que la API exige token», con criterios de aceptación que cubran el token, los roles,
-HTTPS y las llamadas del frontend a otro origen.
+que la API exige token», con criterios de aceptación que cubran el token, el
+acceso que declara cada operación (con roles o sin ellos), HTTPS en la API y en las
+llamadas a servicios externos, y las llamadas del frontend a otro origen.
 
 ### R21
 `docs/architecture.md`, en la misma sección, DEBE indicar que el pendiente se carga como

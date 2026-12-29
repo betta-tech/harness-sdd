@@ -20,6 +20,8 @@ Fase de spec (Caso A) y puerta de aprobación humana.
 
 - 2026-12-29 — leader: terminó spec_author — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_spec_author.md
 
+- 2026-12-29 — leader: terminó spec_author — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_spec_author.md
+
 ### Intervenciones del humano
 
 - 2026-12-28 — decisión — agente: leader — comenzar el desarrollo del issue #46 con scope `harness`
@@ -45,4 +47,9 @@ _—_
 ### 2026-12-29 — 46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas (spec, pedido de cambio)
 - **Agente:** spec_author.
 - **Cambios:** se aplica el pedido de cambio del 2026-12-29: roles, HTTPS, cuatro excepciones al token, renovación solo con el token sin vencer y el pendiente en `docs/architecture.md`. `requirements.md` (cambian R7-R10, se añaden R12-R21), `design.md` y `tasks.md` (T1-T4); `status` sigue en `spec_ready`. Informe con las preguntas Q5-Q8 en `process_spec_author.md`.
+- **Próximo:** el humano aprueba el spec o pide cambios.
+
+### 2026-12-29 — 46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas (spec, segundo pedido de cambio)
+- **Agente:** spec_author.
+- **Cambios:** se aplica el segundo pedido de cambio del 2026-12-29: tokens válidos sin roles, acceso declarado por cada operación y HTTPS en las llamadas a servicios externos; el pendiente de `docs/architecture.md` se alinea con ambos. `requirements.md` (cambian R7, R16, R17, R18 y R20, se añaden R22 y R23), `design.md` y `tasks.md` (T1-T4); `status` sigue en `spec_ready`. Informe con las preguntas Q9-Q11 en `process_spec_author.md`.
 - **Próximo:** el humano aprueba el spec o pide cambios.

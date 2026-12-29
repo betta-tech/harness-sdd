@@ -20,7 +20,7 @@
 | Archivo | Cambio | R<n> |
 |---------|--------|------|
 | `frontend/docs/architecture.md` | Se añade al final `## Acceso a datos` (§3.1) | R1, R2, R3, R9, R12, R13 |
-| `backend/docs/architecture.md` | Se añaden al final `## Seguridad de la API` y `## Datos del exterior` (§3.2) | R4, R5, R6, R7, R8, R9, R14, R15, R16, R17, R18, R19 |
+| `backend/docs/architecture.md` | Se añaden al final `## Seguridad de la API` y `## Datos del exterior` (§3.2) | R4, R5, R6, R7, R8, R9, R14, R15, R16, R17, R18, R19, R22, R23 |
 | `docs/architecture.md` | Se añade al final `## Pendientes para el inicio de la app` (§3.3) | R9, R20, R21 |
 
 Una feature `harness` admite los tres (`docs/` de la raíz y de las entradas de
@@ -86,13 +86,16 @@ expone a quien la llama.
 **Token y roles**
 
 - Toda operación DEBE exigir un token válido, también cada operación nueva. Un token
-  vencido no es válido.
-- Toda operación que exige token DEBE definir qué roles la pueden usar y exigir que el
-  usuario tenga uno de ellos.
-- Si una petición llega sin un token válido, o su usuario no tiene un rol autorizado, el
-  backend DEBE rechazarla sin ejecutar la operación ni devolver sus datos.
+  vencido no es válido; un token sin roles sí lo es.
+- Toda operación que exige token DEBE declarar de forma explícita su acceso, con una de
+  estas dos opciones:
+  - **Roles concretos:** solo la usa un token que tiene al menos uno de esos roles.
+  - **Cualquier token válido:** la usa todo token válido, tenga o no roles.
+- Si una petición llega sin un token válido, o la operación exige roles concretos y el
+  token no tiene ninguno de ellos (también si no tiene roles), el backend DEBE rechazarla
+  sin ejecutar la operación ni devolver sus datos.
 
-**Excepciones al token y a los roles**
+**Excepciones al token**
 
 Solo estas:
 
@@ -107,8 +110,9 @@ Para añadir otra excepción hay que cambiar antes esta tabla, con la aprobació
 
 **Renovación del token**
 
-No es una excepción: exige el token sin vencer. Un token vencido NO DEBE renovarse: el
-usuario tiene que hacer un nuevo login.
+No es una excepción: exige el token sin vencer. Su acceso es «cualquier token válido»: un
+token sin roles también se renueva. Un token vencido NO DEBE renovarse: el usuario tiene
+que hacer un nuevo login.
 
 **Decisión pendiente:** el tipo de token, su caducidad, cómo se envía, qué roles hay y
 cómo se asignan, las rutas de las excepciones y en qué punto de la infraestructura termina
@@ -120,6 +124,10 @@ El backend es el encargado de obtener los datos de fuera del sistema (APIs de te
 otros servicios). DEBE exponerlos al frontend en su API, con las reglas de «Seguridad de
 la API»: el frontend no los pide directamente a su origen
 (`frontend/docs/architecture.md`, «Acceso a datos»).
+
+El backend DEBE llamar a los servicios externos solo por HTTPS, tanto para obtener datos
+como para enviarlos. Un servicio externo es una aplicación de fuera del sistema; la base
+de datos del propio sistema no lo es.
 ```
 
 ### 3.3 `docs/architecture.md`
@@ -136,13 +144,16 @@ aquí (`## Documentación que se corrige` de su `design.md`).
 ### Comprobar automáticamente que el frontend solo llama al backend y que la API exige token
 
 Hoy las reglas de `frontend/docs/architecture.md`, «Acceso a datos», y
-`backend/docs/architecture.md`, «Seguridad de la API», solo las comprueba el `reviewer`.
-Criterios de aceptación:
+`backend/docs/architecture.md`, «Seguridad de la API» y «Datos del exterior», solo las
+comprueba el `reviewer`. Criterios de aceptación:
 
 - [ ] Un test falla si una operación que no es una excepción se ejecuta sin un token válido, incluida la renovación con un token vencido
-- [ ] Un test falla si una operación que exige token se ejecuta para un usuario sin un rol autorizado
+- [ ] Un test falla si una operación que exige token no declara su acceso (roles concretos o cualquier token válido)
+- [ ] Un test falla si una operación que exige roles concretos se ejecuta con un token que no tiene ninguno de ellos, también con un token sin roles
+- [ ] Un test falla si una operación abierta a cualquier token válido rechaza un token sin roles
 - [ ] Un test falla si la API ejecuta una operación que no llega por HTTPS, también si es una excepción al token
 - [ ] Una comprobación falla si el frontend llama a otro origen para obtener o enviar datos, o al backend sin HTTPS
+- [ ] Una comprobación falla si el backend llama a un servicio externo sin HTTPS
 ```
 
 ## 4. Alternativas descartadas
@@ -157,13 +168,15 @@ Criterios de aceptación:
 | A6. Guardar el pendiente en un archivo nuevo de `docs/` | Ningún agente lo leería sin cambiar además `AGENTS.md` o los agentes |
 | A7. Guardar el pendiente en `docs/structure.md`, junto a la decisión pendiente de «Tests» | Se copia a otros proyectos, que no tienen estas reglas |
 | A8. Guardar el pendiente en `backend/docs/` o `frontend/docs/` | Afecta a los dos proyectos, y quien trabaje solo en uno no vería el del otro |
+| A9. Dar a todo token al menos un rol básico, para que toda operación exija roles | El humano decidió que puede haber tokens sin roles |
+| A10. Abrir a cualquier token válido las operaciones que no declaran su acceso | Un olvido dejaría abierta una operación que debía exigir un rol |
 
 ## 5. Verificación
 
 | V | R<n> | Comprobación | Resultado esperado |
 |---|------|--------------|--------------------|
 | V1 | R1, R2, R3, R12, R13 | Orden V1 | Sin salida, código 0 |
-| V2 | R4, R5, R6, R7, R8, R14, R15, R16, R17, R18, R19 | Orden V2 | Sin salida, código 0 |
+| V2 | R4, R5, R6, R7, R8, R14, R15, R16, R17, R18, R19, R22, R23 | Orden V2 | Sin salida, código 0 |
 | V3 | R20, R21 | Orden V3 | Sin salida, código 0 |
 | V4 | R9 | `git diff --numstat $(git merge-base origin/main HEAD) -- docs frontend/docs backend/docs` | Tres líneas, una por `architecture.md`, con `0` en la segunda columna (líneas borradas) |
 | V5 | R10 | `git diff --name-only $(git merge-base origin/main HEAD) -- . ":!specs/46-*"` y `git status --short` | El primero lista solo los tres `architecture.md`; el segundo no muestra archivos sin versionar fuera de `specs/46-*` |
