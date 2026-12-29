@@ -2,26 +2,39 @@
 
 **Resultado:** spec_ready
 
+Revisión por el pedido de cambio sobre Q4: el leader también hace el handoff por su cuenta.
+
 ## Archivos escritos
 
-- `requirements.md`: R1-R21. Invocación (R1-R3), destino (R4-R7), contenido (R8-R13), sin
-  efectos en el repo (R14), `README.md` (R15-R17), coherencia con el harness (R18-R21).
-- `design.md`: texto completo de la skill (§3) y de los demás cambios (§4), alternativas
-  (§5) y comprobaciones (§6).
-- `tasks.md`: T1-T8.
-- `feature.json`: `status` pasa a `spec_ready`.
+- `requirements.md`: nueva sección G, «Handoff automático» (R22-R34). Cambian R2 y R5; los
+  demás siguen igual.
+- `design.md`: qué permite Claude Code con la caché (§1), `leader.md` (§4.5), hook nuevo
+  (§4.6), `settings.json` (§4.7), `docs/enforcement.md` (§4.8), alternativas (§5) y
+  comprobaciones V17-V27 (§6).
+- `tasks.md`: T1-T11, renumeradas (no había ninguna marcada).
 - `history.md`: entrada de la Bitácora.
 
-Comprobado al redactar: el comando de git da la misma ruta desde el repo principal y desde
-dos worktrees, y el guard actual permite al leader ese comando y escribir en la carpeta
-madre. La skill en sí no se probó: se verifica en la implementación (`design.md` §6).
+## Cómo queda el handoff automático
 
-El handoff de la feature 13 que cita el issue ya no está en la carpeta madre. La plantilla
-se basa en los de las features 26 y 44, que sí están.
+- **Ausencia.** Si el humano dice que va a estar ausente, el leader sigue trabajando y
+  escribe el handoff cuando termina el último agente y ya no puede avanzar sin él. La
+  ausencia no autoriza nada.
+- **Caché por vencer.** El leader no puede enterarse solo: Claude Code no avisa y el leader
+  no se ejecuta entre turnos. Sí se lo puede despertar con un hook en segundo plano, que
+  espera 55 minutos desde el final del turno y no gasta tokens mientras espera.
+  - La caché dura una hora con una suscripción de Claude y cinco minutos con clave de API o
+    créditos de uso. Las respuestas de esta sesión usan la de una hora.
+  - Avisa una sola vez hasta que el humano vuelva a escribir.
+  - No avisa con la caché de cinco minutos, con la sesión cerrada ni con la PC suspendida.
 
-Hay dos archivos de enforcement (la skill y `scripts/init.mjs`): el humano tendrá que
-promover el draft. Después, el leader le pide que pruebe `/handoff` una vez, porque un
-subagente no puede invocarla.
+**Sin probar:** que el hook despierte al leader está en la documentación de Claude Code, pero
+no se probó aquí. Lo comprueba el humano tras la promoción, en una prueba de unos tres
+minutos (`design.md` §6). Si falla, la feature no se cierra y se le consulta.
+
+**Draft:** pasa de dos a cinco archivos de enforcement: la skill, el hook, `leader.md`,
+`settings.json` y `scripts/init.mjs`. `settings.json` permite además, sin confirmación, leer
+y escribir archivos `handoff_*_*.md` y ejecutar cuatro comandos de solo lectura: con el
+humano ausente, una confirmación dejaría el handoff sin escribir.
 
 ## Requisitos reemplazados
 
@@ -31,11 +44,9 @@ ninguno
 
 | Q | Pregunta | Propuesta por defecto |
 |---|----------|-----------------------|
-| Q1 | ¿`<name>` es el nombre de la feature (su carpeta en `specs/`)? El issue no lo define. | Sí (R3): el handoff remite a `specs/<name>/history.md`. Con otro valor, la skill no escribe nada y pide uno válido. |
-| Q2 | Si ya existe un handoff de esa feature, ¿se reemplaza? | Sí (R5): solo sirve el estado más reciente. |
-| Q3 | ¿Qué límite se usa para «menos de una pantalla»? | 300 palabras y 40 líneas, sin contar los comandos (R12). Es orientativo: nada lo impone. |
-| Q4 | ¿Solo la invoca el humano, o también el leader por su cuenta (p. ej. si el humano se ausenta)? | Solo el humano (R2), como dice el criterio 1. |
-| Q5 | ¿`./init.sh` falla si falta la skill, como con `/import-issue` y `/sync-main`? El issue no lo pide. | Sí (R20): es una línea en `scripts/init.mjs`, que va en el mismo draft. |
+| Q6 | Tu mensaje dice «si se está por vencer en la calle». ¿Te referías a la caché de la sesión? Si es así, ¿aceptas que lo resuelva un hook nuevo que despierta al leader a los 55 minutos sin que escribas? | Sí a las dos: el spec ya está escrito así y no necesita más cambios. Si no era la caché o no quieres el hook, se quitan R26-R31 y R33 y lo relacionado en R22, R32 y R34; la ausencia y `/handoff` quedan igual. |
+
+Q1, Q2, Q3 y Q5 quedan con su propuesta, sin objeciones del humano.
 
 ## Motivo del bloqueo (si aplica)
 

@@ -5,14 +5,20 @@
 >
 > **Términos.**
 >
-> - **La skill:** `.claude/skills/handoff/SKILL.md`, que el humano invoca con
->   `/handoff <name>` y ejecuta el leader en la sesión principal.
+> - **La skill:** `.claude/skills/handoff/SKILL.md`. La ejecuta el leader en la sesión
+>   principal, cuando el humano la invoca con `/handoff <name>` o en un handoff automático.
+> - **Handoff automático:** el que hace el leader sin que el humano lo invoque, en los dos
+>   casos de la sección G.
 > - **`<name>`:** el identificador de la feature (`docs/specs.md`, «Convenciones de
 >   nombres»), igual a su carpeta `specs/<name>/`.
 > - **Repo principal:** la carpeta que contiene el directorio `.git` común a todos los
 >   worktrees. **`<repo>`:** el nombre de esa carpeta. **Carpeta madre:** la carpeta que
 >   contiene al repo principal.
 > - **El handoff:** el archivo que escribe la skill.
+> - **La caché:** la caché de prompt de la conversación principal. Dura una hora o cinco
+>   minutos desde la última respuesta, según la cuenta (`design.md` §1).
+> - **El hook de caché:** `.claude/hooks/handoff_cache.mjs`. **El aviso:** el mensaje con
+>   el que despierta al leader; empieza por `[harness] Handoff:`.
 
 ## Cobertura de los criterios de aceptación
 
@@ -25,6 +31,7 @@
 | C5 | No modifica archivos dentro del repo | R14 |
 | C6 | `README.md` explica cómo generar el handoff y cómo retomar | R15, R16, R17 |
 | — | Coherencia con el harness (`docs/conventions.md`, archivos base de `init`) | R18, R19, R20, R21 |
+| — | Handoff automático (pedido de cambio del humano sobre Q4, 2026-12-29) | R22-R34 |
 
 ## A — Invocación (C1)
 
@@ -33,8 +40,9 @@ El sistema DEBE tener la skill `.claude/skills/handoff/SKILL.md`, con `name: han
 `argument-hint: <name>` en su front matter.
 
 ## R2
-El front matter de la skill DEBE tener `disable-model-invocation: true`, de modo que solo
-la invoque el humano.
+El front matter de la skill DEBE tener `disable-model-invocation: true`, de modo que
+ningún agente la cargue por iniciativa propia: aparte del humano, solo la ejecuta el
+leader en los casos de R22.
 
 ## R3
 SI el parámetro falta, no tiene la forma de un `<name>` o no existe
@@ -48,9 +56,8 @@ La skill DEBE obtener el repo principal de la salida de
 `git rev-parse --path-format=absolute --git-common-dir`.
 
 ## R5
-CUANDO el humano invoca la skill con un `<name>` válido, la skill DEBE escribir el
-handoff en `<carpeta madre>/handoff_<repo>_<name>.md`, reemplazándolo entero si ya
-existe.
+CUANDO la skill se ejecuta con un `<name>` válido, la skill DEBE escribir el handoff
+en `<carpeta madre>/handoff_<repo>_<name>.md`, reemplazándolo entero si ya existe.
 
 ## R6
 CUANDO la skill se invoca con el mismo `<name>` desde el repo principal o desde
@@ -126,6 +133,68 @@ terminar con código 1, como con los demás archivos base del harness.
 ## R21
 CUANDO se ejecuta `./init.sh` con la feature completa, el sistema DEBE terminar con
 código 0.
+
+## G — Handoff automático (pedido de cambio de Q4)
+
+## R22
+`.claude/agents/leader.md` DEBE ordenar al leader hacer el handoff sin que el humano lo
+invoque en exactamente dos casos, el aviso del hook de caché y la ausencia anunciada por
+el humano, siguiendo los pasos de `.claude/skills/handoff/SKILL.md` con la feature de la
+rama actual como `<name>`.
+
+## R23
+CUANDO el humano dice que va a estar ausente, el leader DEBE registrarlo como intervención
+`aclaración` y hacer el handoff al terminar el último agente: después del commit de ese
+agente, cuando no puede seguir sin una decisión o una acción del humano.
+
+## R24
+SI el humano dice que va a estar ausente y no hay ningún agente en curso ni por lanzar
+ENTONCES el leader DEBE hacer el handoff en ese mismo turno.
+
+## R25
+MIENTRAS el humano está ausente, el leader NO DEBE saltarse ninguna aprobación ni
+confirmación del humano: la ausencia no autoriza nada.
+
+## R26
+CUANDO pasan 55 minutos desde que el leader terminó su turno en la rama de una feature,
+con una caché de una hora y sin otro turno ni mensaje del humano, el hook de caché DEBE
+despertar al leader con el aviso, que nombra la feature.
+
+## R27
+CUANDO el leader recibe el aviso, el leader DEBE hacer el handoff y terminar el turno, sin
+lanzar agentes ni continuar el flujo.
+
+## R28
+SI la última respuesta no usó una caché de una hora o su duración no se puede leer, hay un
+subagente en segundo plano, la rama no es de una feature, el humano no escribió nada desde
+el aviso anterior o ya pasaron 60 minutos (p. ej. porque la PC estuvo suspendida) ENTONCES
+el hook de caché NO DEBE avisar.
+
+## R29
+CUANDO empieza otra espera o el humano envía un mensaje, el proceso en espera del hook de
+caché DEBE terminar en 20 segundos o menos, sin avisar.
+
+## R30
+SI el hook de caché encuentra un error ENTONCES DEBE terminar con un código distinto de 2,
+de modo que no despierte al leader ni bloquee ningún turno ni mensaje.
+
+## R31
+DONDE la variable de entorno `HARNESS_HANDOFF_CACHE_MIN` es un entero de 1 a 59, el hook
+de caché DEBE esperar esos minutos en lugar de 55; con `0`, NO DEBE avisar nunca.
+
+## R32
+`.claude/settings.json` DEBE registrar el hook de caché en `UserPromptSubmit` y, con
+`asyncRewake: true`, en `Stop`, sin quitar los hooks actuales, y permitir sin confirmación
+la lectura y la escritura de archivos `handoff_*_*.md` y los comandos de solo lectura de
+`scripts/` que usa la skill.
+
+## R33
+SI falta `.claude/hooks/handoff_cache.mjs` ENTONCES `init` DEBE imprimir `[FAIL]` y
+terminar con código 1.
+
+## R34
+`README.md` DEBE explicar los dos casos del handoff automático y sus límites;
+`docs/enforcement.md`, el hook de caché; y `docs/index.md` DEBE tener su entrada.
 
 ## Requisitos reemplazados
 

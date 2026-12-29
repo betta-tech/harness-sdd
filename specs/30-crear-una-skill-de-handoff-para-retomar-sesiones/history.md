@@ -18,6 +18,8 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 - 2026-12-29 — leader: rama `30_crear-una-skill-de-handoff-para-retomar-sesiones` — create — origin/main e69d6e8
 - 2026-12-29 — leader: terminó spec_author — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
 
+- 2026-12-29 — leader: terminó spec_author (revisión por Q4) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
+
 ### Intervenciones del humano
 
 - 2026-12-29 — decisión — agente: leader — pide comenzar el desarrollo del issue #30 con scope `harness`
@@ -39,3 +41,8 @@ Esperar la aprobación humana del spec (`spec_ready`).
 - **Agente:** spec_author.
 - **Cambios:** `requirements.md` (R1-R21), `design.md`, `tasks.md` (T1-T8) y `process_spec_author.md`; la feature pasa a `spec_ready`. No reemplaza requisitos de otras features.
 - **Próximo:** el humano responde Q1-Q5 y aprueba el spec o pide cambios.
+
+### 2026-12-29 — 30-crear-una-skill-de-handoff-para-retomar-sesiones (spec revisado por el pedido de Q4)
+- **Agente:** spec_author.
+- **Cambios:** handoff automático (R22-R34; cambian R2 y R5): por ausencia del humano y por caché a punto de vencer, con un hook nuevo. `design.md`, `tasks.md` (T1-T11) y `process_spec_author.md` actualizados. No reemplaza requisitos de otras features. La feature sigue en `spec_ready`.
+- **Próximo:** el humano responde Q6; con preguntas abiertas, su aprobación condicional no se aplica.
