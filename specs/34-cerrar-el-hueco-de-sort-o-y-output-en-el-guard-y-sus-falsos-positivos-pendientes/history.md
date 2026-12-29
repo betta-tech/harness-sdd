@@ -44,6 +44,7 @@ Las tasks T1..T12 de specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-s
   - mg5 Bash `sort -o <tmp>/orden_merger.txt …` → bloqueado: el esperado «permitido» era un error mío de la prueba, porque `sort` no está entre los comandos del merger. Sustituido por mg6 y mg7.
   - mg6 Bash `git status --porcelain` (dentro) → permitido.
   - mg7 Bash `git log --oneline -1` (dentro) → permitido.
+  - mg8 (vuelta 2/3, pedido del reviewer; guard `871a730`; fuente: `<scratchpad>/probe34/resultado_merger3.md`) `Read` y `Edit` de `specs/24-…/process_merger.md` con un `old_string` inexistente (dentro: `specs/*/process_merger.md`) → permitido: sin `[harness] Bloqueado`; el Edit falló solo por «String to replace not found in file»; `git status --porcelain` vacío.
 - 2026-12-29 — leader: terminó implementer — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; draft pendiente de promoción (`check` sale con 1)
 - 2026-12-29 — leader: terminó implementer (vuelta 2/3) — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; `check` sale con 0
 - 2026-12-29 — leader: vuelta 2/3 — CHANGES_REQUESTED — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_reviewer.md (pide mg8: intento del merger dentro de su ámbito)
