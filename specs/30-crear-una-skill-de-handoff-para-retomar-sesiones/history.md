@@ -6,8 +6,8 @@
 
 ## Sesión actual
 
-- **Agente:** _—_
-- **Inicio:** _—_
+- **Agente:** leader
+- **Inicio:** 2026-12-29
 
 ### Plan
 
@@ -19,7 +19,7 @@ _—_
 
 ### Intervenciones del humano
 
-_—_
+- 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza subir al PR #60 los commits de registro pendientes
 
 ### Próximo paso
 
