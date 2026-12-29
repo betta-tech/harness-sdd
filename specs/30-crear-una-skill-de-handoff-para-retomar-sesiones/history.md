@@ -6,27 +6,24 @@
 
 ## Sesión actual
 
-- **Agente:** leader
-- **Inicio:** 2026-12-29
+- **Agente:** _—_
+- **Inicio:** _—_
 
 ### Plan
 
-Push de la rama y, si el humano lo confirma, PR.
+_—_
 
 ### Notas
 
-- 2026-12-29 — leader: merge de origin/main (4df630f) sin conflictos; `merge-prune` sin drafts desfasados; `./init.sh` verde; lanzo al reviewer en modo merge (ronda 1)
+_—_
 
 ### Intervenciones del humano
 
-- 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push de la rama, sin pedir sincronizar antes con `main`
-- 2026-12-29 — decisión — agente: leader — ejecuta `/sync-main`: sincronizar la rama con `origin/main`
-- 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push del merge; todavía sin confirmar el PR
-- 2026-12-29 — aprobación — agente: leader — «crea el pr»: confirma la creación del PR hacia `main`
+_—_
 
 ### Próximo paso
 
-Preguntar al humano si se crea el PR.
+_—_
 
 ## Bitácora
 
@@ -76,3 +73,13 @@ Preguntar al humano si se crea el PR.
 - **Archivos de enforcement promovidos:** `ninguno`
 - **Drafts desfasados borrados:** `ninguno`
 - **Informes:** [process_reviewer_merge.md](process_reviewer_merge.md)
+
+### 2026-12-29 — 30-crear-una-skill-de-handoff-para-retomar-sesiones (push y PR)
+- **Agente:** leader.
+- **Cambios:** merge de `origin/main` aprobado, rama subida a `origin` y PR https://github.com/Emanuel5325/harness-sdd/pull/60 creado hacia `main`.
+- **Intervenciones del humano:**
+  - 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push de la rama, sin pedir sincronizar antes con `main`
+  - 2026-12-29 — decisión — agente: leader — ejecuta `/sync-main`: sincronizar la rama con `origin/main`
+  - 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push del merge; todavía sin confirmar el PR
+  - 2026-12-29 — aprobación — agente: leader — «crea el pr»: confirma la creación del PR hacia `main`
+- **Próximo:** el humano revisa el PR y decide si se suben los commits de registro posteriores a su creación.
