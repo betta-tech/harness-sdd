@@ -15,7 +15,7 @@ El flujo sigue el diagrama de estados de `docs/protocol.md`.
 
 ## Protocolo
 
-1. Lee `docs/architecture.md`, `docs/conventions.md`, `docs/specs.md`,
+1. Lee `AGENTS.md`, `docs/architecture.md`, `docs/conventions.md`, `docs/specs.md`,
    `CHECKPOINTS.md` y, por cada entrada `<d>` de `dev_dirs` (`harness.json`) que
    toque la feature, `<d>docs/architecture.md`, `<d>docs/conventions.md` y
    `<d>docs/configuration.md`.
