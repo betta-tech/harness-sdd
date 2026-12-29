@@ -2,10 +2,26 @@
 
 **Resultado:** done
 
-Vuelta 1/3. Hechas T1-T4. Queda el draft de `.claude/agents/reviewer.md` pendiente de
-promoción por el humano (T5) y el cierre (T6).
+Vuelta 1/3, `APPROVED`. Primera ejecución: T1-T4. Ejecución de cierre: T5 y T6 marcadas,
+draft borrado y `status` en `done` (ver «Cierre»). Las secciones «Archivos tocados» y
+«Draft de enforcement» describen la primera ejecución.
 
 `N=55-documentar-como-editar-y-commitear-sin-chocar-con-el-guard`.
+
+## Cierre
+
+| Paso | Resultado |
+|------|-----------|
+| T5 | El humano promovió el draft; commit `e005c9e` (`Agente: humano`); el `reviewer` repitió V1-V8 y dio `APPROVED` |
+| `node scripts/draft_flow.mjs check N` | Código 0: `[OK]    draft de N: sin cambios pendientes` |
+| `progress/human_actions/N/` | No existe: no hay scripts que borrar |
+| `specs/N/draft/` | Borrado |
+| `./init.sh` antes de marcar `done` | Código 0, `[OK]    Entorno listo` |
+| `./init.sh` después de marcar `done` | Código 0, `[OK]    Entorno listo`; la feature figura `done`; solo los `[WARN]` de comandos `tbd` |
+
+Archivos tocados en el cierre: `specs/N/tasks.md` (T5, T6), `specs/N/feature.json`
+(`done`), `specs/N/history.md` (entrada de cierre y Sesión actual vaciada), este informe y
+`specs/N/draft/` (borrado).
 
 ## Archivos tocados
 
@@ -62,11 +78,11 @@ mkdir -p -- '.claude/agents' && cp -- 'specs/55-documentar-como-editar-y-commite
 | R2 | V2: la misma lectura | La regla de R1 incluye la excepción del agente sin `Edit` ni `Write` | Presente: el `reviewer` usa `cat > <ruta absoluta> <<'EOF'` en una llamada propia, sin encadenar |
 | R3 | V3: la misma lectura | Regla del `git commit` multilínea solo en su llamada, igual que en §3 | Presente; V-texto sin diferencias |
 | R4 | V4: `grep -n "issue #41" AGENTS.md` | Dos líneas, una en cada regla temporal | Líneas 69 (commit) y 75 (rutas absolutas) |
-| R5 | V5: `grep -n "AGENTS.md" .claude/agents/*.md` en la raíz de `stage` | Una línea del protocolo de cada uno de los cinco agentes; en `reviewer.md`, la del paso 1 | `implementer.md:29`, `leader.md:14`, `merger.md:77`, `reviewer.md:18`, `spec_author.md:88`. En el repositorio, `reviewer.md:18` queda pendiente de la promoción |
+| R5 | V5: `grep -n "AGENTS.md" .claude/agents/*.md` en la raíz de `stage` | Una línea del protocolo de cada uno de los cinco agentes; en `reviewer.md`, la del paso 1 | `implementer.md:29`, `leader.md:14`, `merger.md:77`, `reviewer.md:18`, `spec_author.md:88`. Tras la promoción (`e005c9e`), igual en el repositorio |
 | R6 | V6: `grep -n -A 6 "Copia al proyecto" README.md` | La lista incluye `AGENTS.md` | Línea 55: `1. Copia al proyecto: `AGENTS.md`, ...` |
 | R7 | V3: la misma lectura | Regla de las rutas absolutas igual que en §3 | Presente; V-texto sin diferencias |
 | R8 | V4: `grep -n "issue #41" AGENTS.md` | La regla de R7 se declara temporal | Línea 75, «Regla temporal, hasta que el guard lo corrija (issue #41 ...)» |
-| R9 | V7: `git diff --name-only origin/main...HEAD -- . ":(exclude)specs"` tras commitear la promoción; V8: `git diff origin/main...HEAD -- .claude/agents/reviewer.md` | Solo `.claude/agents/reviewer.md` y `AGENTS.md`; en `reviewer.md` solo la primera línea del paso 1 | pendiente (depende de la promoción). Hoy `git status --porcelain` fuera de `specs/` solo muestra `AGENTS.md`, y el `diff` del draft solo la línea 18 |
+| R9 | V7: `git diff --name-only origin/main...HEAD -- . ":(exclude)specs"` tras commitear la promoción; V8: `git diff origin/main...HEAD -- .claude/agents/reviewer.md` | Solo `.claude/agents/reviewer.md` y `AGENTS.md`; en `reviewer.md` solo la primera línea del paso 1 | Tras la promoción: V7 lista `.claude/agents/reviewer.md` y `AGENTS.md`; V8 muestra una sola línea cambiada, la 18 |
 
 Comando V-texto (Git Bash, desde la raíz, con `D=specs/N/design.md`; el rango 59-75 son
 las líneas de las tres reglas en `AGENTS.md`). Resultado esperado y obtenido: sin salida
