@@ -6,6 +6,18 @@ Vuelta 1/3. Tasks T1-T11 hechas y marcadas; T12 (cierre) queda para tras la prom
 humano y el `APPROVED`. El guard nuevo vive solo en el draft: el humano debe promoverlo
 (ver «Draft de enforcement»).
 
+## Vuelta 3/3 (sin cambios)
+
+El único cambio requerido de la vuelta 2/3 (`process_reviewer.md`, «Cambios requeridos») era del
+leader (mg8, ya registrado en `history.md`, «Notas»). No hay nada que corregir en código ni
+documentos: no toqué ningún archivo (ni el guard ni su draft). T12 (cierre) queda para tras el
+`APPROVED`.
+
+| Comprobación | Esperado | Obtenido |
+|--------------|----------|----------|
+| `./init.sh` | Código 0 | 0 (`[OK] Entorno listo`) |
+| `node scripts/draft_flow.mjs check 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes` | Código 0 | 0 (`draft … sin cambios pendientes`) |
+
 ## Vuelta 2/3 (cambio 2 del reviewer)
 
 `docs/enforcement.md`, viñeta «Escrituras que el guard no ve» (líneas 1069-1074): la frase de
