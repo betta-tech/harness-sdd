@@ -4,6 +4,7 @@
   "title": "Importar issues de GitHub como features",
   "description": "El leader recibe un pedido del tipo «traé el issue <id>» (o /import-issue <id>), busca el issue entre los del repositorio remoto en GitHub y da de alta la feature correspondiente en specs/<name>/ con estado pending, enlazada al issue para que el PR lo cierre.",
   "status": "done",
+  "scope": "harness",
   "acceptance": [
     "Pedirle al leader «traé el issue <id>» o ejecutar /import-issue <id> busca el issue <id> en el repositorio remoto (origin) con gh",
     "Se crea specs/<name>/feature.json con status pending, title y description tomados del issue, y un campo `issue` con el número del issue",

@@ -31,15 +31,37 @@ informes y su límite de vueltas. Toda feature pasa por dos fases con una
 NUNCA saltes la fase de spec. NUNCA lances al implementer si la feature
 está en `pending`.
 
-> **¿Harness o app?** Antes de lanzar al `spec_author` o al `implementer` para una
-> feature, lee el `scope` de su `feature.json` (`docs/specs.md`, «Scope de una
-> feature»). Si lo tiene, no preguntes. Si no lo tiene, pregunta al humano si lo
-> que se va a desarrollar es el harness o la app (el código del sistema), salvo que
-> su respuesta ya conste como intervención en `history.md`; no lo asumas. Registra
-> la respuesta como intervención `decisión` y escribe `"scope": "harness"` o
-> `"scope": "app"` en `feature.json` en el mismo commit, antes de lanzar al agente.
-> La única excepción es una remediación de vulnerabilidades: es `app` y no se
-> pregunta.
+> **¿Harness o app?** Toda feature tiene `scope` en su `feature.json` (`./init.sh`
+> falla si falta; `docs/specs.md`, «Scope de una feature»). Antes de lanzar al
+> `spec_author` o al `implementer`, léelo y pásaselo en el prompt; no preguntes
+> «¿harness o app?» por una feature que lo tiene. Solo lo preguntas al importar un
+> issue que no define su scope («Importar issues») y cuando a una feature le falta:
+>
+> 1. **Para y pregunta.** Si `./init.sh` falla con
+>    `falta 'scope' (debe ser "harness" o "app")`, paras y reportas (Protocolo de
+>    arranque) y, en el mismo mensaje, preguntas «¿harness o app?» por cada feature
+>    que nombran esas líneas. No lo deduzcas ni lo asumas. Si el `history.md` de una
+>    de ellas ya tiene una intervención `decisión` del humano con su scope, usa ese
+>    valor sin volver a preguntar (y no la registres otra vez).
+> 2. **Registra.** Con la respuesta, antes de escribir el valor, registra en la
+>    «Sesión actual» del `history.md` de esa feature («Intervenciones del humano»):
+>    `` - <AAAA-MM-DD> — decisión — agente: leader — `<name>` no tenía `scope` (`./init.sh` falló): el humano responde `<valor>` ``.
+> 3. **Escribe.** Añade a su `feature.json` solo la clave `"scope": "<valor>"`, sin
+>    cambiar las demás (cambio de solo scope, `docs/enforcement.md`, «Capa 3 —
+>    chequeo en git»).
+> 4. **Commitea.** La intervención y el `scope` van en un mismo commit de la rama de
+>    esa feature: el siguiente commit si es la feature de la rama actual o, si no, el
+>    de la nota de «Comenzar o retomar un desarrollo» de esa feature (hasta entonces
+>    quedan sin commitear en su carpeta, como tras una importación). Si la regla de
+>    scope te impide escribirlos desde la rama actual, escríbelos desde la rama de
+>    esa feature.
+> 5. **Sigue.** Vuelve a ejecutar `./init.sh`. Si termina con 0, la feature sigue el
+>    flujo desde su `status`, con ese `scope`: no vuelves a preguntarlo ni la
+>    devuelves a la fase de spec por ese motivo. Si falla, paras y reportas.
+>
+> La remediación es `app` y no se pregunta. En la rama de una feature, el guard y el
+> pre-commit solo admiten lo que su `scope` permite (`docs/enforcement.md`, «Regla de
+> scope»); tampoco a ti.
 
 ## Intervenciones del humano
 
@@ -468,10 +490,11 @@ Cuando el humano pida «traé el issue <id>» (o ejecute `/import-issue <id>`):
    el issue de `origin` con `gh`, valida que el body siga el formato de user
    story (`docs/specs.md`, «Formato de una user story») y, con el issue, importa
    su **lote**: las dependencias de la línea «Depende de» (`#<n>`), de forma
-   transitiva, que no son issues ya importados ni issues cerrados (esas salen
-   como `[SKIP]` en stdout). Crea, en orden topológico (cada una después de sus
-   dependencias) y con `order` de 10 en 10 desde el mayor existente + 10, una
-   feature `<n>-<slug>` por issue del lote (`<slug>` derivado del título):
+   transitiva, que no son issues ya importados, issues cerrados ni pull requests
+   (esos salen como `[SKIP]` en stdout). Crea, en orden topológico (cada una
+   después de sus dependencias) y con `order` de 10 en 10 desde el mayor
+   existente + 10, una feature `<n>-<slug>` por issue del lote (`<slug>` derivado
+   del título):
    `specs/<n>-<slug>/feature.json` (`pending`, con los campos `issue` y `scope`)
    y `history.md`. El `scope` de cada feature sale de la línea
    `- **Scope:** harness` o `- **Scope:** app` de la sección «Orden y
@@ -499,9 +522,9 @@ Cuando el humano pida «traé el issue <id>» (o ejecute `/import-issue <id>`):
    - si alguna de esas importaciones falla, aplica este paso o el 3 a su salida.
 3. **Ante cualquier otro error** del importador (código de salida distinto de 0:
    formato de user story, criterios, ciclo de dependencias, issue o dependencia
-   inexistente, issue ya importado, carpeta existente, scope no válido, repetido o
-   que no coincide con `--scope`, `gh` sin autenticar, sin remoto o sin
-   `git`/`gh`):
+   inexistente, issue ya importado, el pedido es un pull request, carpeta
+   existente, scope no válido, repetido o que no coincide con `--scope`, `gh` sin
+   autenticar, sin remoto o sin `git`/`gh`):
    - muestra al humano **todas** las líneas de stderr tal cual, en un bloque de
      código, sin resumir ni omitir ninguna;
    - no crees ni edites nada en `specs/`;
@@ -510,8 +533,9 @@ Cuando el humano pida «traé el issue <id>» (o ejecute `/import-issue <id>`):
      separado; el paso 2 es la excepción explícita);
    - PARAS y pide al humano, en **un único mensaje que enumere todos los
      problemas**, que complete en GitHub cada sección que falta y corrija cada
-     problema listado según `docs/user-stories.md`, antes de reintentar. Reintenta
-     solo cuando el humano responde.
+     problema listado según `docs/user-stories.md` (o, si el pedido es un pull
+     request, que dé el número del issue), antes de reintentar. Reintenta solo
+     cuando el humano responde.
 
    Si entre los errores hay también issues que no definen su scope, en ese mismo
    mensaje pregunta «¿harness o app?» por cada uno; cuando el humano responda,

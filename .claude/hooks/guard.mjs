@@ -1,6 +1,7 @@
 // Hook PreToolUse: impide editar rutas protegidas fuera del implementer y
 // archivos de enforcement también a él, restringe commits/push/merge al leader, limita al merger a los archivos en
-// conflicto y aplica la lista de escritura de cada agente (agent_write_paths).
+// conflicto, aplica la lista de escritura de cada agente (agent_write_paths) y, en la rama de una
+// feature, limita lo que se modifica al ámbito de su `scope` (regla de scope).
 // Ver docs/enforcement.md.
 //
 // Sale con código 2 (bloqueo) y explica el motivo por stderr.
@@ -25,8 +26,9 @@ if (!(nodeMajor >= 26)) {
 const common = await import(new URL("../../scripts/harness_common.mjs", import.meta.url).href);
 const {
   CODE_WRITERS, COMMITTERS, CONFLICT_WRITERS, ENFORCEMENT_PATHS, agentAllows, agentPatterns, bypassEnabled,
-  conflictAllows, conflictedFiles, draftPathFor, isEnforcement, isProtected, loadAgentWritePaths,
-  loadProtectedPaths, relativeToRoot, unmergedFiles,
+  branchFeature, conflictAllows, conflictedFiles, currentBranchName, draftPathFor, isEnforcement, isProtected,
+  loadAgentWritePaths, loadDevDirs, loadProtectedPaths, mergeInProgress, relativeToRoot, scopeAllows,
+  scopeContext, scopeMessage, unmergedFiles,
 } = common;
 
 const FILE_TOOLS = {
@@ -1622,6 +1624,34 @@ function leaderNeutralizeAllowed(command, root) {
   });
 }
 
+/** Lee un archivo de texto o devuelve null si no existe o no se puede leer. */
+function readTextOrNull(file) {
+  try {
+    return fs.readFileSync(file, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Contexto de la regla de scope o null si no se aplica (sin feature de la rama o merge en curso).
+ * Lee feature.json y design.md del disco.
+ */
+function scopeRule(root) {
+  if (mergeInProgress(root)) return null;
+  const name = branchFeature(currentBranchName(root));
+  if (name === null) return null;
+  const featureFile = path.join(root, "specs", name, "feature.json");
+  if (!fs.existsSync(featureFile)) return null;
+  const devDirs = loadDevDirs(root);
+  return scopeContext(
+    name,
+    readTextOrNull(featureFile),
+    readTextOrNull(path.join(root, "specs", name, "design.md")),
+    devDirs.status === "ok" ? devDirs.dirs : []
+  );
+}
+
 /** Decide si se bloquea una llamada. No tiene efectos secundarios. */
 export function decide(data, root) {
   const tool = data.tool_name || "";
@@ -1673,6 +1703,12 @@ export function decide(data, root) {
     if (map && rel !== null && !agentAllows(agent, rel, map, protectedPaths, conflicted)) {
       return { block: true, message: allowlistMessage(agent, rel, map) };
     }
+    if (rel !== null) {
+      const ctx = scopeRule(root);
+      if (ctx !== null && !scopeAllows(rel, ctx)) {
+        return { block: true, message: blockMessage(scopeMessage(ctx, [rel])) };
+      }
+    }
     return { block: false };
   }
 
@@ -1716,10 +1752,17 @@ export function decide(data, root) {
         };
       }
     }
+    const targets = tool === "Bash" ? bashWriteTargets(command, root) : powershellWriteTargets(command, root);
     if (map) {
-      const targets = tool === "Bash" ? bashWriteTargets(command, root) : powershellWriteTargets(command, root);
       const denied = targets.find((rel) => !agentAllows(agent, rel, map, protectedPaths));
       if (denied) return { block: true, message: allowlistMessage(agent, denied, map) };
+    }
+    if (targets.length) {
+      const ctx = scopeRule(root);
+      if (ctx !== null) {
+        const outside = targets.find((rel) => !scopeAllows(rel, ctx));
+        if (outside !== undefined) return { block: true, message: blockMessage(scopeMessage(ctx, [outside])) };
+      }
     }
   }
   return { block: false };

@@ -15,7 +15,7 @@ _—_
 
 ### Notas
 
-_—_
+- 2026-12-29 — leader: sync-main: merge de origin/main (648fb49) sin conflictos (auto-merge de guard.mjs, de las tres definiciones de agentes, de docs/enforcement.md y de docs/verification.md); merge-prune sin drafts desfasados; ./init.sh código 0; ronda 1 del reviewer en modo merge
 
 ### Intervenciones del humano
 
@@ -91,3 +91,10 @@ _—_
   - 2026-12-28 — decisión — agente: leader — crear los dos issues sugeridos por el reviewer unificados en una sola issue; sincronizar con main (/sync-main) al terminar todo el desarrollo
   - 2026-12-27 — aprobación — agente: leader — el humano ejecutó en su terminal la promoción del draft de .claude/hooks/guard.mjs; draft_flow check sale con 0 e ./init.sh sale con 0
 - **Próximo:** el leader commitea el cierre; sincronización de `main` con `/sync-main` (modo merge) al terminar todo el desarrollo.
+
+### 2026-12-29 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (merge de origin/main)
+- **origin/main:** 648fb49
+- **Archivos en conflicto:** ninguno
+- **Archivos de enforcement promovidos:** ninguno
+- **Drafts desfasados borrados:** ninguno
+- **Informes:** [process_reviewer_merge.md](process_reviewer_merge.md)

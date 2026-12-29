@@ -161,7 +161,7 @@ sobrescríbelo):
 ### Feature `harness` (comprobaciones reproducibles)
 | R<n> | Comprobación (comando o inspección) | Resultado esperado | Resultado obtenido | ¿Cumple? |
 |------|-------------------------------------|--------------------|--------------------|----------|
-| R3 | `grep -n "Tests verdes" docs/specs.md` | Sin salida, código 1 | Sin salida, código 1 | [x] |
+| R3 | `grep -n "[T]ests verdes" docs/specs.md` | Sin salida, código 1 | Sin salida, código 1 | [x] |
 
 ## Tasks completas
 - T1: [x]

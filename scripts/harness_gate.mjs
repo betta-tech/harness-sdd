@@ -1,6 +1,7 @@
 // Chequeo de git: todo cambio en rutas protegidas debe venir acompañado de
 // una feature del harness, todo commit de merge, de una revisión aprobada y los
-// cambios de una carpeta specs/<name>/ solo pueden ir en su rama (regla de rama).
+// cambios de una carpeta specs/<name>/ solo pueden ir en su rama (regla de rama) y, en la rama
+// de una feature, los cambios fuera del ámbito de su `scope` (regla de scope).
 // Ver docs/enforcement.md.
 //
 // Uso:
@@ -12,8 +13,9 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { branchRuleErrors } from "./branch_flow.mjs";
 import {
-  BYPASS_ENV, bypassEnabled, checkNodeVersion, conflictedFiles, draftPathFor, draftTarget, hasConflictMarker,
-  hasReportRow, isEnforcement, isProtected, loadProtectedPaths, reviewVerdict,
+  BYPASS_ENV, branchFeature, bypassEnabled, checkNodeVersion, conflictedFiles, draftPathFor, draftTarget,
+  hasConflictMarker, hasReportRow, isEnforcement, isProtected, isScopeOnlyChange, loadDevDirs,
+  loadProtectedPaths, reviewVerdict, scopeAllows, scopeContext, scopeMessage,
 } from "./harness_common.mjs";
 
 const STAGED_OK_STATUS = new Set(["in_progress", "done"]);
@@ -49,6 +51,36 @@ function featuresIn(files) {
     if (m) set.add(m[1]);
   }
   return [...set].sort();
+}
+
+const FEATURE_JSON = /^specs\/[^/]+\/feature\.json$/;
+
+/** Rutas de `files` que son cambios de solo scope entre `readOld(ruta)` y `readNew(ruta)`. */
+function scopeOnlyChanges(files, readOld, readNew) {
+  return files.filter((f) => {
+    if (!FEATURE_JSON.test(f)) return false;
+    const before = readOld(f);
+    const after = readNew(f);
+    return before !== null && after !== null && isScopeOnlyChange(before, after);
+  });
+}
+
+/** Mensajes de la regla de scope (vacío si acepta o si no hay feature de la rama). */
+function scopeRuleErrors(root, branch, files, read) {
+  const name = branchFeature(branch);
+  if (name === null) return [];
+  const featureText = read(`specs/${name}/feature.json`);
+  if (featureText === null) return [];
+  const devDirs = loadDevDirs(root);
+  const ctx = scopeContext(name, featureText, read(`specs/${name}/design.md`), devDirs.status === "ok" ? devDirs.dirs : []);
+  const bad = files.filter((f) => !scopeAllows(f, ctx));
+  return bad.length ? [scopeMessage(ctx, bad)] : [];
+}
+
+/** Archivos de `files` sin los cambios de solo scope. */
+function withoutScopeOnly(files, scopeOnly) {
+  const skip = new Set(scopeOnly);
+  return files.filter((f) => !skip.has(f));
 }
 
 function featureStatus(rev, name, cwd) {
@@ -219,12 +251,21 @@ export function checkStaged(root) {
   }
   const files = lines(runGit(["diff", "--cached", "--name-only", "--no-renames"], root));
   if (mergeHead(root)) return checkStagedMerge(root, files);
-  const branchErrors = branchRuleErrors(currentBranch(root), featuresIn(files));
+  const scopeOnly = scopeOnlyChanges(
+    files,
+    (f) => gitShow(`HEAD:${f}`, root),
+    (f) => gitShow(`:${f}`, root)
+  );
+  const counted = withoutScopeOnly(files, scopeOnly);
+  const branch = currentBranch(root);
+  const branchErrors = branchRuleErrors(branch, featuresIn(counted));
   if (branchErrors.length) return fail(branchErrors);
+  const scopeErrors = scopeRuleErrors(root, branch, counted, (f) => gitShow(`:${f}`, root));
+  if (scopeErrors.length) return fail(scopeErrors);
   const protectedPaths = loadProtectedPaths(root);
   const touched = files.filter((f) => isProtected(f, protectedPaths));
   if (!touched.length) return 0;
-  const valid = featuresIn(files).filter((n) => STAGED_OK_STATUS.has(featureStatus("", n, root)));
+  const valid = featuresIn(counted).filter((n) => STAGED_OK_STATUS.has(featureStatus("", n, root)));
   if (valid.length !== 1) {
     return fail([
       `el commit modifica rutas protegidas (${touched.slice(0, 5).join(", ")}${touched.length > 5 ? "…" : ""})`,
@@ -250,14 +291,23 @@ export function checkRange(root, base, head, branch) {
     ]);
   }
   const files = lines(runGit(["diff", "--name-only", "--no-renames", `${base}...${head}`], root));
-  const branchErrors = branchRuleErrors(branch, featuresIn(files));
+  const mergeBase = runGit(["merge-base", base, head], root).trim();
+  const scopeOnly = scopeOnlyChanges(
+    files,
+    (f) => gitShow(`${mergeBase}:${f}`, root),
+    (f) => gitShow(`${head}:${f}`, root)
+  );
+  const counted = withoutScopeOnly(files, scopeOnly);
+  const branchErrors = branchRuleErrors(branch, featuresIn(counted));
   if (branchErrors.length) return fail(branchErrors);
+  const scopeErrors = scopeRuleErrors(root, branch, counted, (f) => gitShow(`${head}:${f}`, root));
+  if (scopeErrors.length) return fail(scopeErrors);
   const protectedPaths = loadProtectedPaths(root);
   const touched = files.filter((f) => isProtected(f, protectedPaths));
   if (!touched.length) return 0;
   const problems = [];
   const approved = [];
-  for (const name of featuresIn(files)) {
+  for (const name of featuresIn(counted)) {
     if (featureStatus(head, name, root) !== "done") continue;
     const review = gitShow(`${head}:specs/${name}/process_reviewer.md`, root) || "";
     if (reviewVerdict(review) === "APPROVED") approved.push(name);

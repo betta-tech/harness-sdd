@@ -27,7 +27,7 @@ el harness, se protege todo salvo `specs/` y `progress/`.
 |------|-------|-----------|-------|
 | 1. Instrucciones | `CLAUDE.md`, `.claude/agents/*.md` | Explica al modelo qué no debe hacer | Solo intención |
 | 2. Hooks de Claude Code | `.claude/settings.json` → `.claude/hooks/guard.mjs` y `.claude/hooks/protocol.mjs` | Bloquean la llamada a la herramienta antes de ejecutarse; el de protocolo impide además terminar dejando cambios ajenos o sin commitear | Todo lo que haga Claude Code (sesión principal y subagentes) |
-| 3. Chequeo en git | `githooks/pre-commit`, `githooks/pre-merge-commit` y CI → `scripts/harness_gate.mjs` | Rechaza commits/PRs que tocan código sin feature, cambios de una carpeta de specs/ fuera de su rama y commits de merge sin revisar | Cambios hechos a mano o con cualquier otra herramienta |
+| 3. Chequeo en git | `githooks/pre-commit`, `githooks/pre-merge-commit` y CI → `scripts/harness_gate.mjs` | Rechaza commits/PRs que tocan código sin feature, cambios de una carpeta de specs/ fuera de su rama, cambios fuera del scope de la feature de la rama y commits de merge sin revisar | Cambios hechos a mano o con cualquier otra herramienta |
 
 ### Capa 2 — hook `guard.mjs`
 
@@ -368,6 +368,32 @@ inline (`node -e`, `python -c`) o un script (`./init.sh`, `node scripts/x.mjs`),
 destino real no es determinable: solo se aplica la comprobación de rutas
 protegidas y no la lista de escritura. La capa 3 (git) cubre lo que se escape.
 
+#### Regla de scope
+
+Además de los permisos de cada agente, el guard limita lo que se modifica en la rama
+de una feature según el `scope` de su `feature.json` (`docs/specs.md`, «Scope de una
+feature»). Vale para todos los agentes y se comprueba después de las demás reglas
+(que no cambian), sobre la ruta de `Edit`, `Write`, `MultiEdit` y `NotebookEdit` y
+sobre los destinos de escritura que el guard detecta en `Bash` y `PowerShell`.
+
+- **Feature de la rama.** Con la rama actual `<id>_<slug>`, la feature `<id>-<slug>`
+  si existe `specs/<id>-<slug>/feature.json`. En `main`, en otra rama, con HEAD
+  desacoplado, sin ese archivo o con un merge en curso, la regla no se aplica.
+- **Ámbito permitido** (`<d>` es una entrada de `dev_dirs`; «bajo `X/`» incluye la
+  propia `X`):
+
+  | `scope` | Admite | Bloquea |
+  |---------|--------|---------|
+  | `harness` | Todo lo que no está bajo un `<d>`; de cada `<d>`, lo que está bajo `<d>docs/`; todo `<d>` si `acceptance` tiene un criterio de remediación de `<d>` (empieza por `En <d>, resolver ` o `En <d>, subir `) | El resto de cada `<d>` |
+  | `app` | Lo que está bajo un `<d>`, bajo `specs/<name>/` o bajo `progress/human_actions/<name>/`, y los archivos de la columna `Archivo` de `## Documentación que se corrige` de `specs/<name>/design.md` | Todo lo demás, también el resto de `progress/` y las carpetas de otras features |
+  | No válido (sin `scope`, otro valor o un `feature.json` que no es un objeto JSON) | Lo que está bajo `specs/<name>/` | Todo lo demás |
+
+- `feature.json` y `design.md` se leen del disco en cada llamada.
+- El mensaje empieza por `[harness] Bloqueado: regla de scope:` y nombra la ruta, la
+  feature, su `scope` y lo que admite.
+- Una feature `app` guarda sus exploraciones en
+  `specs/<name>/process_explorer_<tema>.md`, no en `progress/explore/`.
+
 #### Sin Node, el hook bloquea (fail-closed)
 
 Un `node` ausente no puede ejecutar ningún `.mjs`, y Claude Code trata el
@@ -624,12 +650,27 @@ y macOS.
     sola feature (`docs/specs.md`). Una excepción aprobada por el humano (p. ej.
     corregir el spec de otra feature) solo pasa por la salida de emergencia, con el
     motivo en `progress/history/_bootstrap.md`.
+    Los cambios de solo scope no cuentan como carpeta (ver **Cambio de solo scope**).
 
   En la CI no cuentan las carpetas que un commit de merge trae desde la base. La rama
   del PR (`github.head_ref`) llega a `--branch` por una variable de entorno del paso,
   nunca interpolada en el `run`. En el push a `main` la CI solo ejecuta `init`, así
   que esta regla no se aplica. Con un merge en curso, el pre-commit no la aplica: la
   aplica la CI sobre el PR.
+- **Regla de scope** (pre-commit sin merge en curso y CI). Tras la regla de rama y
+  antes de la de rutas protegidas, cada archivo del cambio debe estar en el ámbito
+  permitido del `scope` de la feature de la rama (tabla de «Regla de scope», capa 2).
+  La feature de la rama sale de la rama actual (pre-commit) o de `--branch` (CI), y su
+  `feature.json` y su `design.md` se leen del índice (pre-commit) o de `HEAD` (CI).
+  Sin feature de la rama, la regla no se aplica. Rechazo:
+  `regla de scope: <rutas> …` con la feature, su `scope` y lo que admite.
+- **Cambio de solo scope.** Un cambio de `specs/<n>/feature.json` cuya versión
+  anterior (`HEAD` en el pre-commit; el merge-base de `BASE` y `HEAD` en la CI) es un
+  objeto JSON sin `scope` y cuya versión nueva es el mismo objeto más `scope`
+  `harness` o `app`. No cuenta como carpeta de `specs/` en la regla de rama, ni como
+  feature en la de rutas protegidas, ni en la regla de scope: así se migró el campo
+  `scope` desde la rama de una sola feature. Si además cambia otra clave, cuenta como
+  cualquier otro cambio.
 - **CI** (`--range BASE HEAD --branch RAMA`, ver `.github/workflows/harness.yml`):
   - la regla de rama, antes de mirar las rutas protegidas y aunque el PR no toque
     ninguna;
@@ -1014,6 +1055,12 @@ está definida.
   el merge se aborta).
 - Ningún hook de git puede detener un fast-forward; `/sync-main` lo evita con
   `--no-ff`.
+- La regla de scope lee el `scope` actual del `feature.json` de la feature de la rama
+  (disco, índice o `HEAD`): cambiarlo cambia lo que se admite. Ese cambio queda en el
+  diff de la feature y lo revisan el `reviewer` y el humano.
+- En el guard, la regla de scope usa los mismos destinos de escritura de `Bash` y
+  `PowerShell` que `agent_write_paths`: los intérpretes inline y los scripts no se
+  analizan; la capa 3 cubre lo que se escape.
 - `pre-merge-commit` y la CI rechazan también los commits de merge hechos a mano
   o con el botón "Update branch" de GitHub, salvo bypass.
 - El hook no impide al `implementer` en modo merge usar `git reset`, `git stash`,

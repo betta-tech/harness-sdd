@@ -329,3 +329,158 @@ export function agentAllows(agent, rel, map, protectedPaths = [], conflicted = [
     return matchesPattern(rel, pattern, protectedPaths);
   });
 }
+
+export const SCOPES = ["harness", "app"];
+
+const BRANCH_FEATURE = /^(\d+)_([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+/** "<id>-<slug>" si `branch` es "<id>_<slug>" (^(\d+)_([a-z0-9]+(?:-[a-z0-9]+)*)$); si no, null. */
+export function branchFeature(branch) {
+  if (typeof branch !== "string") return null;
+  const m = BRANCH_FEATURE.exec(branch);
+  return m ? `${m[1]}-${m[2]}` : null;
+}
+
+/** Rama actual (sin refs/heads/) o null con HEAD desacoplado o si git falla. No lanza. */
+export function currentBranchName(root) {
+  const out = gitResult(["symbolic-ref", "-q", "HEAD"], root);
+  if (out === null) return null;
+  const name = out.replace(/\r?\n$/, "").replace(/^refs\/heads\//, "");
+  return name === "" ? null : name;
+}
+
+/**
+ * Entradas <d> de `devDirs` con un elemento de `acceptance` que empieza por `En <d>, resolver `
+ * o `En <d>, subir `. `acceptance` no array → [].
+ */
+export function remediationDirs(acceptance, devDirs) {
+  if (!Array.isArray(acceptance) || !Array.isArray(devDirs)) return [];
+  const items = acceptance.filter((a) => typeof a === "string");
+  return devDirs.filter((d) =>
+    items.some((a) => a.startsWith(`En ${d}, resolver `) || a.startsWith(`En ${d}, subir `))
+  );
+}
+
+const CORRECTED_DOCS_HEADING = "## Documentación que se corrige";
+
+/**
+ * Rutas de la sección `## Documentación que se corrige` de un design.md: filas de tabla (línea que
+ * empieza por `|`) entre ese encabezado (línea exacta, sin espacios finales) y el siguiente
+ * encabezado `# ` o `## `, cuya primera celda, recortada, es exactamente una ruta entre comillas
+ * invertidas. Se ignoran las rutas absolutas, con `\`, con un segmento `..` o vacías. `text` null → [].
+ */
+export function correctedDocs(text) {
+  if (typeof text !== "string") return [];
+  const out = [];
+  let inside = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (!inside) {
+      if (line === CORRECTED_DOCS_HEADING) inside = true;
+      continue;
+    }
+    if (line.startsWith("# ") || line.startsWith("## ")) break;
+    if (!line.startsWith("|")) continue;
+    const cell = (line.slice(1).split("|")[0] ?? "").trim();
+    const m = /^`([^`]*)`$/.exec(cell);
+    if (!m) continue;
+    const rel = m[1];
+    if (rel === "" || rel.includes("\\") || rel.startsWith("/") || /^[A-Za-z]:/.test(rel)) continue;
+    if (rel.split("/").includes("..")) continue;
+    out.push(rel);
+  }
+  return out;
+}
+
+/**
+ * Contexto de la regla de scope de la feature `name`. `featureText` y `designText` son el contenido
+ * (o null). scope: "harness" | "app" | null (no válido).
+ */
+export function scopeContext(name, featureText, designText, devDirs) {
+  let data = null;
+  try {
+    data = JSON.parse(featureText);
+  } catch {
+    data = null;
+  }
+  const isObject = data !== null && typeof data === "object" && !Array.isArray(data);
+  const scope = isObject && SCOPES.includes(data.scope) ? data.scope : null;
+  const acceptance = isObject && Array.isArray(data.acceptance) ? data.acceptance : [];
+  const dirs = Array.isArray(devDirs) ? [...devDirs] : [];
+  return {
+    name,
+    scope,
+    devDirs: dirs,
+    remediation: remediationDirs(acceptance, dirs),
+    corrected: correctedDocs(designText),
+  };
+}
+
+/** ¿`rel` está en el ámbito permitido de `ctx`? («bajo X/» = isProtected(rel, [X/])) */
+export function scopeAllows(rel, ctx) {
+  const under = (r, p) => isProtected(r, [p]);
+  const own = `specs/${ctx.name}/`;
+  if (ctx.scope === "harness") {
+    const d = ctx.devDirs.find((entry) => under(rel, entry));
+    if (d === undefined) return true;
+    if (under(rel, `${d}docs/`)) return true;
+    return ctx.remediation.includes(d);
+  }
+  if (ctx.scope === "app") {
+    return (
+      ctx.devDirs.some((d) => under(rel, d)) ||
+      under(rel, own) ||
+      under(rel, `progress/human_actions/${ctx.name}/`) ||
+      ctx.corrected.includes(rel)
+    );
+  }
+  return under(rel, own);
+}
+
+/** Texto del rechazo de la regla de scope para las rutas `rels` (sin el prefijo del guard ni del gate). */
+export function scopeMessage(ctx, rels) {
+  const unique = [...new Set(rels)].sort();
+  const shown = unique.slice(0, 5).map((r) => `\`${r}\``).join(", ") + (unique.length > 5 ? "…" : "");
+  const name = ctx.name;
+  if (ctx.scope === "harness") {
+    return (
+      `regla de scope: ${shown} es código del sistema y la feature \`${name}\` de la rama tiene scope ` +
+      "`harness`: de cada entrada <d> de dev_dirs solo admite <d>docs/ y, con un criterio de remediación de " +
+      "<d>, todo <d> (docs/enforcement.md, «Regla de scope»)"
+    );
+  }
+  if (ctx.scope === "app") {
+    const list = ctx.devDirs.map((d) => `\`${d}\``).join(", ") || "ninguna";
+    return (
+      `regla de scope: ${shown} está fuera del scope \`app\` de la feature \`${name}\` de la rama: solo admite ` +
+      `las entradas de dev_dirs (${list}), \`specs/${name}/\`, \`progress/human_actions/${name}/\` y los archivos ` +
+      "de «Documentación que se corrige» de su design.md (docs/enforcement.md, «Regla de scope»)"
+    );
+  }
+  return (
+    `regla de scope: la feature \`${name}\` de la rama no tiene un scope válido en specs/${name}/feature.json ` +
+    `("harness" o "app") y solo admite \`specs/${name}/\`: ${shown} está fuera (docs/enforcement.md, «Regla de scope»)`
+  );
+}
+
+function parseObject(text) {
+  if (typeof text !== "string") return null;
+  try {
+    const data = JSON.parse(text);
+    return data !== null && typeof data === "object" && !Array.isArray(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** ¿`newText` es `oldText` más la clave `scope` válida? (cambio de solo scope) */
+export function isScopeOnlyChange(oldText, newText) {
+  const before = parseObject(oldText);
+  const after = parseObject(newText);
+  if (before === null || after === null) return false;
+  if (Object.hasOwn(before, "scope")) return false;
+  if (!Object.hasOwn(after, "scope") || !SCOPES.includes(after.scope)) return false;
+  const oldKeys = Object.keys(before).sort();
+  const newKeys = Object.keys(after).filter((k) => k !== "scope").sort();
+  if (oldKeys.length !== newKeys.length || oldKeys.some((k, i) => k !== newKeys[i])) return false;
+  return oldKeys.every((k) => JSON.stringify(before[k]) === JSON.stringify(after[k]));
+}

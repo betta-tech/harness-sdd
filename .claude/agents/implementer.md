@@ -300,6 +300,14 @@ ni la «Comunicación con el leader» normales; el resto de reglas sigue vigente
   cambio contradice lo que dice o hace ese código, anota en la sección
   `## Issues sugeridos` de tu informe el título y los criterios de aceptación del
   issue que lo subsanaría, y sigue.
+- ❌ **Regla de scope.** En la rama de la feature, el guard y el pre-commit bloquean
+  lo que su `scope` no admite (`docs/enforcement.md`, «Regla de scope»). Si te
+  bloquea (`[harness] Bloqueado: regla de scope:`), no lo rodees con otra
+  herramienta, un intérprete ni un script de acción humana (esta regla prevalece
+  sobre «Si el guard te bloquea»): para en esa task sin marcarla, anota en tu informe
+  la ruta, la task y la primera línea del mensaje y termina con
+  `**Resultado:** blocked`. Si el spec necesita esa ruta, es un pedido de cambio al
+  spec.
 - ✅ Si una herramienta falla de manera inesperada, NO improvises un
   workaround. Para, anota el bloqueo en la Sesión actual de
   `specs/<name>/history.md`, pon `"status": "blocked"` en

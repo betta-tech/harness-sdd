@@ -363,6 +363,25 @@ feature `harness` es una de esas comprobaciones, no un test:
    corrige el cambio, o la feature actualiza esa fila del catálogo y lo declara en su
    spec.
 
+   **Casos obligatorios del guard: scope de la feature.** En un repositorio git
+   temporal (copia de la raíz que se prueba) con `dev_dirs` `frontend/` y
+   `backend/` y dos features: `specs/1-app/` (`scope` `app`, con
+   `` `docs/architecture.md` `` en la tabla de `## Documentación que se corrige` de
+   su `design.md`) y `specs/2-harness/` (`scope` `harness`). La rama es la de la
+   columna:
+
+   | Caso | Rama | Agente | Herramienta | Entrada | Esperado |
+   |------|------|--------|-------------|---------|----------|
+   | `app` admite `dev_dirs` | `1_app` | `implementer` | `Write` | `frontend/src/a.js` | 0 |
+   | `app` admite su documentación corregida | `1_app` | `implementer` | `Write` | `docs/architecture.md` | 0 |
+   | `app` bloquea el harness | `1_app` | `implementer` | `Write` | `docs/specs.md` | 2, `regla de scope` |
+   | `app` bloquea `progress/` | `1_app` | `leader` | `Bash` | `touch progress/nota.md` | 2, `regla de scope` |
+   | `harness` admite `<d>docs/` | `2_harness` | `implementer` | `Write` | `backend/docs/architecture.md` | 0 |
+   | `harness` admite el harness | `2_harness` | `implementer` | `Write` | `docs/specs.md` | 0 |
+   | `harness` bloquea el código | `2_harness` | `implementer` | `Write` | `backend/src/a.js` | 2, `regla de scope` |
+   | `harness` bloquea el código (shell) | `2_harness` | `implementer` | `Bash` | `rm backend/src/a.js` | 2, `regla de scope` |
+   | Sin feature de la rama | `main` | `implementer` | `Write` | `backend/src/a.js` | 0 |
+
    **Cómo ejecutarlo sin armar rutas por partes.**
 
    1. El arnés vive fuera del repositorio: un script Node (`<dir>/humo.mjs`, con
@@ -484,6 +503,24 @@ feature `harness` es una de esas comprobaciones, no un test:
 7. **Smoke manual en Claude Code** (recomendado para cambios de enforcement):
    abrir Claude Code en la raíz y pedirle al leader que edite una ruta protegida;
    debe ver el mensaje `[harness] Bloqueado: ...`.
+8. **Regla de scope en git** (se exige cuando una feature cambia la regla de scope o
+   el cambio de solo scope de `scripts/harness_gate.mjs` o de
+   `scripts/harness_common.mjs`). En un repositorio temporal como el del punto 3, con
+   `core.hooksPath githooks`, las features en `in_progress` y una tercera,
+   `specs/3-vieja/`, sin `scope` (preparación con `HARNESS_BYPASS=1`), se commitea en
+   cada rama con el `githooks/pre-commit` real:
+
+   | Caso | Rama | Cambio en el índice | Esperado |
+   |------|------|---------------------|----------|
+   | `app` aceptado | `1_app` | `frontend/src/a.js` y `specs/1-app/history.md` | 0 |
+   | `app` rechazado | `1_app` | `docs/specs.md` y `specs/1-app/history.md` | 1, `regla de scope:` |
+   | `harness` aceptado | `2_harness` | `docs/x.md` y `specs/2-harness/history.md` | 0 |
+   | `harness` rechazado | `2_harness` | `backend/src/a.js` y `specs/2-harness/history.md` | 1, `regla de scope:` |
+   | Cambio de solo scope | `2_harness` | `specs/2-harness/history.md` y `specs/3-vieja/feature.json` con solo `scope` añadido | 0 |
+   | Solo scope y otra clave | `2_harness` | Ídem, con `status` cambiado también | 1, `varias carpetas de specs/` |
+
+   La CI (`--range`) aplica la misma regla sobre `BASE...HEAD`
+   (`docs/enforcement.md`, «Capa 3 — chequeo en git»).
 
 **Features con draft de enforcement** (`docs/enforcement.md`, «Draft de
 enforcement»). La evidencia previa a la promoción (`./init.sh`, humo del hook y

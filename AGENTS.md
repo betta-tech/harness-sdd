@@ -73,8 +73,14 @@
 - **Toca solo la carpeta de tu feature.** Todo el estado vive en
   `specs/<name>/`; no edites carpetas de otras features (evita conflictos de merge).
   Excepción: lo que trae un commit de merge de `origin/main`, las resoluciones
-  registradas en `process_merger.md` y las correcciones registradas en
-  `process_implementer_merge.md`.
+  registradas en `process_merger.md`, las correcciones registradas en
+  `process_implementer_merge.md` y los cambios de solo scope de un `feature.json`
+  (`docs/enforcement.md`, «Capa 3 — chequeo en git»).
+- **Respeta el `scope` de la feature.** En su rama solo se modifica lo que admite su
+  `scope`: una feature `harness` no toca el código de las entradas de `dev_dirs`
+  (salvo sus `docs/` y la remediación) y una `app` solo toca esas entradas, su
+  carpeta, sus acciones humanas y su documentación corregida. El guard, el pre-commit
+  y la CI lo imponen (`docs/enforcement.md`, «Regla de scope»).
 - **Documenta lo que haces** en la Sesión actual de `specs/<name>/history.md`
   mientras trabajas, no al final.
 - **Deja el repositorio limpio** antes de cerrar la sesión (ver §5).

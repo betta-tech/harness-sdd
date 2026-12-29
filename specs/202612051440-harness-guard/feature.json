@@ -4,6 +4,7 @@
   "title": "Bloqueo del vibe coding",
   "description": "Impedir que se modifique código por fuera del flujo SDD con tres capas (instrucciones, hook de Claude Code y chequeo en git/CI), restringir commits al leader y exigir confirmación humana para el push.",
   "status": "done",
+  "scope": "harness",
   "acceptance": [
     "Las rutas protegidas se configuran en harness.json",
     "Solo el subagente implementer puede modificar rutas protegidas desde Claude Code (Edit/Write/MultiEdit/NotebookEdit/Bash)",
