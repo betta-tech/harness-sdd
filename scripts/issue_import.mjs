@@ -19,6 +19,7 @@ export const NAME_RE = /^(\d+)-([a-z0-9]+(?:-[a-z0-9]+)*)$/; // R20
 export const NO_CRITERIA_MSG = "no tiene criterios de aceptación en formato checklist"; // R13
 export const SCOPES = ["harness", "app"]; // R21, R22, R27
 const SCOPE_LINE_RE = /^[ \t]*(?:[-*][ \t]+)?\*\*scope(?::\*\*|\*\*:)[ \t]*(.*?)[ \t]*$/i; // R28: línea de scope
+const PR_URL_RE = /\/pull\/[1-9]\d*$/; // url de un pull request
 export const REQUIRED_SECTIONS = ["Historia", "Contexto", "Criterios de aceptación", "Orden y dependencias"]; // R19, R44
 export const FORMAT_MSG = "no sigue el formato de user story (ver docs/user-stories.md):"; // R44
 
@@ -123,7 +124,7 @@ export function fetchIssue(number, root = ".") {
   checkOrigin(root);
   const gh = which("gh");
   if (gh === null) throw new IssueEnvError("gh no está instalado");
-  const res = run(gh, ["issue", "view", String(number), "--json", "number,title,body,state"], root); // R67, R78
+  const res = run(gh, ["issue", "view", String(number), "--json", "number,title,body,state,url"], root); // R67, R78
   if (res.error) {
     throw new IssueEnvError(`gh no está instalado o no se puede ejecutar (${res.error.message})`);
   }
@@ -144,18 +145,20 @@ export function fetchIssue(number, root = ".") {
   let title;
   let body;
   let state;
+  let url;
   try {
     const data = JSON.parse(res.stdout);
     title = data.title;
     body = data.body ?? "";
     state = data.state ?? "OPEN";
+    url = data.url; // sin valor por defecto: sin url no se sabe si es un PR
   } catch {
     throw new IssueImportError("respuesta de gh no válida");
   }
-  if (typeof title !== "string" || typeof body !== "string" || typeof state !== "string") {
+  if (typeof title !== "string" || typeof body !== "string" || typeof state !== "string" || typeof url !== "string") {
     throw new IssueImportError("respuesta de gh no válida");
   }
-  return { number, title, body, state };
+  return { number, title, body, state, isPullRequest: PR_URL_RE.test(url) };
 }
 
 /** Nivel de encabezado de una línea (1-6 ATX, 7 negrita) y su texto, o null. R3, R5 */
@@ -551,6 +554,9 @@ export function createFeature(root, issue, slug = null, scope = null) {
   return name;
 }
 
+// Línea de una dependencia omitida tras consultarla.
+const skipLine = (d, reason, from) => `[SKIP]  #${d} ${reason}: no se importa (dependencia de #${from})`;
+
 /**
  * Importa `<id>` y su lote (R67-R78). Consulta con `fetch(n)` (por defecto fetchIssue), valida todo
  * antes de escribir y devuelve { created: [{ name, number, order }], skipped: [línea] }.
@@ -561,9 +567,12 @@ export function importIssue(root, id, { slug = null, scope = null, fetch = (n) =
   const dupId = findDuplicate(specsDir, id);
   if (dupId) throw new IssueImportError(`el issue #${id} ya fue importado: lo tiene la feature '${dupId}'`);
   const first = fetch(id); // un error del issue pedido o del entorno se informa solo (R81)
+  if (first.isPullRequest) {
+    throw new IssueImportError(`#${id} es un pull request, no un issue: solo se importan issues`);
+  }
   const issues = new Map([[id, first]]); // issues consultados del lote
   const consultErrors = new Map(); // dependencias que no se pudieron consultar
-  const closed = new Set();
+  const omitted = new Map(); // dependencias omitidas tras consultarlas: número → motivo
   const skipped = [];
   const queue = [first];
   while (queue.length > 0) {
@@ -574,8 +583,8 @@ export function importIssue(root, id, { slug = null, scope = null, fetch = (n) =
         skipped.push(`[SKIP]  #${d} ya importado en specs/${imported}/ (dependencia de #${current.number})`); // R68
         continue;
       }
-      if (closed.has(d)) {
-        skipped.push(`[SKIP]  #${d} está cerrado: no se importa (dependencia de #${current.number})`);
+      if (omitted.has(d)) {
+        skipped.push(skipLine(d, omitted.get(d), current.number));
         continue;
       }
       if (issues.has(d) || consultErrors.has(d)) continue;
@@ -587,9 +596,11 @@ export function importIssue(root, id, { slug = null, scope = null, fetch = (n) =
         consultErrors.set(d, err.message.includes(`#${d}`) ? err.message : `issue #${d}: ${err.message}`);
         continue;
       }
-      if (dep.state === "CLOSED") {
-        closed.add(d);
-        skipped.push(`[SKIP]  #${d} está cerrado: no se importa (dependencia de #${current.number})`); // R69
+      // El PR se comprueba antes que el cierre.
+      const reason = dep.isPullRequest ? "es un pull request" : dep.state === "CLOSED" ? "está cerrado" : null;
+      if (reason !== null) {
+        omitted.set(d, reason);
+        skipped.push(skipLine(d, reason, current.number)); // R69
         continue;
       }
       issues.set(d, dep);

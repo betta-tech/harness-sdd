@@ -9,13 +9,13 @@ Importa el issue `$ARGUMENTS` del repositorio remoto `origin`.
    El importador valida que el body siga el formato de user story
    (`docs/specs.md`, «Formato de una user story») e importa el issue con su
    **lote**: las dependencias de la línea «Depende de» (`#<n>`), de forma
-   transitiva, que no son issues ya importados ni issues cerrados. Crea una
-   feature `<n>-<slug>` por issue del lote (`<slug>` derivado del título), en
-   orden topológico (cada una después de sus dependencias) y con `order` de 10 en
-   10 desde el mayor existente + 10. Las dependencias ya importadas o cerradas
-   salen como `[SKIP]`. La importación es atómica: si algún issue del lote falla,
-   no se crea nada. `--name` y `--scope`, si se dan, se aplican solo al issue
-   pedido.
+   transitiva, que no son issues ya importados, issues cerrados ni pull requests.
+   Crea una feature `<n>-<slug>` por issue del lote (`<slug>` derivado del
+   título), en orden topológico (cada una después de sus dependencias) y con
+   `order` de 10 en 10 desde el mayor existente + 10. Las dependencias ya
+   importadas o cerradas y los pull requests salen como `[SKIP]`. La importación
+   es atómica: si algún issue del lote falla, no se crea nada. `--name` y
+   `--scope`, si se dan, se aplican solo al issue pedido.
 2. **El `scope` de cada feature** sale de la línea `- **Scope:** harness` o
    `- **Scope:** app` de la sección «Orden y dependencias» del body de **su**
    issue (`docs/specs.md`, «Scope de un issue importado»); `--scope` se aplica
@@ -30,8 +30,9 @@ Importa el issue `$ARGUMENTS` del repositorio remoto `origin`.
    creado para ese issue (`.claude/agents/leader.md`, «Importar issues»).
 3. **Ante cualquier otro error** (código de salida distinto de 0: formato de user
    story, criterios, ciclo de dependencias, issue o dependencia inexistente, issue
-   ya importado, carpeta existente, scope no válido, repetido o que no coincide,
-   `gh` sin autenticar, sin remoto o sin `git`/`gh`):
+   ya importado, el pedido es un pull request, carpeta existente, scope no
+   válido, repetido o que no coincide, `gh` sin autenticar, sin remoto o sin
+   `git`/`gh`):
    - muestra al humano **todas** las líneas de stderr tal cual, en un bloque de
      código, sin resumir ni omitir ninguna;
    - no crees ni edites nada en `specs/`;
@@ -40,9 +41,9 @@ Importa el issue `$ARGUMENTS` del repositorio remoto `origin`.
    - pide al humano, en **un único mensaje que enumere todos los problemas**, que
      complete en GitHub cada sección que falta y corrija cada problema listado
      según `docs/user-stories.md` (o, si es una carpeta existente, que elija otro
-     slug) antes de reintentar. Si hay también issues sin scope, en ese mismo
-     mensaje pregunta «¿harness o app?» por cada uno. Reintenta solo cuando el
-     humano responde.
+     slug; si el pedido es un pull request, que dé el número del issue) antes de
+     reintentar. Si hay también issues sin scope, en ese mismo mensaje pregunta
+     «¿harness o app?» por cada uno. Reintenta solo cuando el humano responde.
 4. Si el error es que ya existe `specs/<name>`: si es la del issue pedido,
    reintenta con la respuesta del humano usando `--name <slug>` (solo el slug; el
    importador antepone `<n>-` y lo aplica solo al issue pedido). Si es la de una

@@ -25,8 +25,10 @@ su encabezado (`## Historia`, `## Contexto`, `## Criterios de aceptación`,
    desarrollo: `harness` (el propio harness: documentos, agentes, hooks, scripts,
    CI) o `app` (el código del sistema); ver `docs/specs.md`, «Scope de una feature».
    **Depende de** cita cada dependencia como `#<n>` o dice «ninguna»; el texto que
-   la acompaña es libre. **Orden de carga** y **Bloquea a** son informativos: el
-   importador no los lee.
+   la acompaña es libre. Puedes citar también un pull request
+   (`#26 integrado en main (PR #36)`): el importador lo reconoce y no lo trata como
+   dependencia. **Orden de carga** y **Bloquea a** son informativos: el importador no
+   los lee.
 
 Se admiten secciones opcionales con cualquier otro título (p. ej. «Notas para el
 spec»): quedan solo como texto en `description`. Las reglas de reconocimiento de
@@ -80,8 +82,8 @@ Para cargar varias user stories que dependen unas de otras:
    `order` de 10 en 10 desde el mayor `order` existente + 10. Cada issue del lote
    necesita su propia línea **Scope**.
 3. Las dependencias que ya son features importadas (cualquier estado) o issues
-   cerrados no se importan: salen como `[SKIP]`. **Bloquea a** y **Orden de carga**
-   no se siguen: importar un issue no trae los que dependen de él.
+   cerrados y los pull requests no se importan: salen como `[SKIP]`. **Bloquea a** y
+   **Orden de carga** no se siguen: importar un issue no trae los que dependen de él.
 
 Ejemplo con tres issues A ← B ← C (B depende de A y C de B), con el mayor `order`
 existente en 130: al ejecutar `/import-issue` con el id de C se crean, en este orden,
@@ -106,6 +108,10 @@ Con el issue creado, en Claude Code: `/import-issue <id>` (opcionalmente
 `--name <slug>` y `--scope harness|app`, ambos solo para el issue pedido). El leader ejecuta
 `node scripts/issue_import.mjs import <id>` y crea `specs/<n>-<slug>/` en estado
 `pending`.
+
+`<id>` tiene que ser el número de un issue: si es el de un pull request, el
+importador lo rechaza con
+`#<id> es un pull request, no un issue: solo se importan issues`.
 
 Si el importador rechaza el issue, el leader te muestra **todos los errores a la
 vez**, tal cual los escribe el importador, y no toca `specs/`. Corrige en GitHub

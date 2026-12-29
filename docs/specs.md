@@ -250,7 +250,12 @@ dependencia como `#<n>` (un issue del mismo repositorio) o dice «ninguna». El 
 que acompaña a las referencias es libre y no se interpreta
 (`**Depende de:** #13 integrado en main`). Solo las referencias de esa línea se
 siguen al importar: ni **Bloquea a**, ni **Orden de carga**, ni el resto del body.
-`owner/repo#12`, `abc#12`, `#012` y las URL no cuentan como referencias.
+`owner/repo#12`, `abc#12`, `#012` y las URL no cuentan como referencias. Una
+referencia que es un **pull request** (en GitHub, issues y PRs comparten
+numeración) no es una dependencia: el importador lo detecta con `gh`, por la `url` de
+ese número y no por el texto que lo acompaña, y lo omite con `[SKIP]`. Así,
+`**Depende de:** #26 integrado en main (PR #36)` solo tiene la dependencia #26. Una
+línea que solo cita PRs es válida y no trae dependencias.
 
 **Línea «Scope».** Obligatoria: `- **Scope:** harness` o `- **Scope:** app` (dónde se
 genera el desarrollo, «Scope de una feature»). Su formato, sus errores y qué hace el
@@ -287,6 +292,8 @@ Errores, cada uno en una línea que empieza por `[harness] `:
   con `--scope`; y, si hay dependencias sin scope y no hay ciclo, la línea final
   `[harness] dependencias sin scope, en el orden en que se importan: #<a>, #<b>`.
 - Una carpeta `specs/<n>-<slug>/` ya existente: el leader pide otro slug al humano.
+- `[harness] #<n> es un pull request, no un issue: solo se importan issues` cuando el
+  número pedido en `import <id>` es un PR.
 
 Con cualquiera de ellos en cualquier issue del lote, no se crea nada. El importador
 informa **todos los errores del lote en una sola ejecución**, agrupados por issue en
@@ -294,18 +301,20 @@ orden creciente de número (dentro de cada issue, los de scope van tras el de cr
 vacíos y antes del de carpeta existente), y al final la línea de dependencias sin
 scope o el del ciclo; solo un error del entorno (`git` o `gh` ausentes o sin
 autenticar, sin remoto `origin`) o un error del issue pedido que impide formar el
-lote (ya importado, no se puede consultar) corta la ejecución y se informa solo. Se
-corrigen todos en GitHub y se vuelve a importar, salvo que los únicos errores sean de
-issues que no definen su scope: entonces el leader pregunta el scope al humano y
-reimporta («Scope de un issue importado»).
+lote (ya importado, es un pull request, no se puede consultar) corta la ejecución y
+se informa solo. Se corrigen todos en GitHub y se vuelve a importar, salvo que los
+únicos errores sean de issues que no definen su scope: entonces el leader pregunta el
+scope al humano y reimporta («Scope de un issue importado»).
 
 #### Orden y dependencias
 
 Decisión: **Orden de carga**, **Depende de** y **Bloquea a** quedan como texto en
 `description`, sin campo nuevo en `feature.json`. `/import-issue <id>` importa el
 issue y su **lote**: las dependencias de **Depende de**, de forma transitiva, que no
-son issues ya importados (cualquier `status`) ni issues cerrados. Las importadas y
-las cerradas se omiten con `[SKIP]`; **Bloquea a** y **Orden de carga** no se leen.
+son issues ya importados (cualquier `status`), issues cerrados ni pull requests. Las
+importadas, las cerradas y los pull requests se omiten con `[SKIP]` (un PR, con
+`[SKIP]  #<d> es un pull request: no se importa (dependencia de #<m>)`);
+**Bloquea a** y **Orden de carga** no se leen.
 Las features del lote se crean en orden topológico (cada una después de sus
 dependencias; entre las posibles, primero el menor número de issue), todas en una
 sola ejecución y sin crear nada si algún issue del lote falla (atomicidad). Cada
