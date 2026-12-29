@@ -55,3 +55,10 @@ _—_
   - 2026-12-29 — decisión — agente: leader — pide hacer push de la rama de la feature («hace el push»)
   - 2026-12-29 — aprobación — agente: leader — confirma la creación del PR hacia `main` («crea el pr»)
 - **Próximo:** el humano revisa y fusiona el PR.
+
+### 2026-12-29 — 55-documentar-como-editar-y-commitear-sin-chocar-con-el-guard (segundo push)
+- **Agente:** leader.
+- **Cambios:** segundo push de la rama, para que el cierre de sesión entre en el PR #58.
+- **Intervenciones del humano:**
+  - 2026-12-29 — decisión — agente: leader — pide un segundo push para que el cierre de sesión entre en el PR #58 («hace el push»)
+- **Próximo:** el humano revisa y fusiona el PR.
