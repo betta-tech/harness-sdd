@@ -263,6 +263,17 @@ ni la «Comunicación con el leader» normales; el resto de reglas sigue vigente
   — pide cambios al spec primero.
 - ✅ Ante una duda, consulta `docs/knowledge/index.md` (índice único) y los
   archivos de módulo que liste para ese asunto antes de inventar o de bloquearte.
+- ✅ Para copiar una ruta protegida o un archivo de enforcement a una carpeta fuera
+  del repositorio (p. ej. para probarlo), usa una forma permitida del
+  «Catálogo de copias hacia fuera del repositorio» de `docs/enforcement.md`; el
+  draft de un archivo de enforcement se sigue creando con
+  `node scripts/draft_flow.mjs add`. Si el guard bloquea la copia, usa la
+  alternativa que el catálogo da para esa forma o reescríbela con una forma
+  permitida, con los mismos orígenes y un destino fuera del repositorio. No cambies
+  el destino a una ruta del repositorio ni armes rutas por partes para que el guard
+  no las vea. Si el guard bloquea una forma que el catálogo da como permitida, no
+  la rodees: anótalo en tu informe. Con el destino dentro del repositorio rige
+  «Si el guard te bloquea».
 - ✅ Eres el único agente que puede modificar las rutas protegidas de
   `harness.json` (salvo los archivos de enforcement); limítate a lo que pide
   `tasks.md`.

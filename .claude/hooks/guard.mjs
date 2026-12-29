@@ -1020,6 +1020,9 @@ function cpDestinations(toksRaw) {
       afterDashes = true;
       continue;
     }
+    // R39: una opción después de un posicional no es analizable: sin permutación de opciones
+    // (`POSIXLY_CORRECT`, `cp` BSD) el destino sería otro.
+    if (positional.length) return null;
     if (a === "-t" || a === "-S" || a === "--target-directory" || a === "--suffix") {
       if (i + 1 >= args.length) return null;
       const value = args[++i];
@@ -1221,6 +1224,8 @@ function braceBlocks(text) {
 // Parámetros de `Copy-Item` que reconoce `psCopyDestination` (nombre completo, en minúsculas).
 const PS_COPY_SOURCE_PARAMS = new Set(["path", "literalpath", "pspath", "lp"]);
 const PS_COPY_SWITCHES = new Set(["recurse", "force", "container", "passthru", "verbose", "whatif"]);
+// Nombres que fuera de Windows pueden ser el `cp` nativo (R40, R41).
+const NATIVE_CP_NAMES = new Set(["cp", "copy"]);
 // Nombres con los que una copia de PowerShell es analizable (sin `ci`, sin ruta, sin `.exe`).
 const PS_COPY_ANALYZABLE = /^(?:copy-item|cp|copy|cpi)(?=\s)/i;
 // Caracteres que PowerShell expande o con los que cambia qué parámetro recibe cada valor.
@@ -1259,6 +1264,9 @@ function psCopyDestination(segment) {
     }
     const isSource = PS_COPY_SOURCE_PARAMS.has(key);
     if (!isSource && key !== "destination") return null;
+    // R40: con `cp` o `copy` (fuera de Windows, el `cp` nativo) el grupo origen no es analizable:
+    // `-LP` son las opciones `-L -P` y copia al último operando.
+    if (isSource && NATIVE_CP_NAMES.has(toks[0].toLowerCase())) return null;
     let value = m[2];
     if (value === undefined) {
       if (i + 1 >= args.length || args[i + 1].startsWith("-")) return null;
@@ -1495,6 +1503,12 @@ function psCommandTargets(name, rawArgs, quoted = []) {
   if (PS_REMOVE_LIKE.has(name)) return [...named, ...split(positional)];
   if (PS_MOVE.has(name)) return [...named, ...split(positional)];
   if (PS_COPY.has(name)) {
+    // R41: con `cp` o `copy` y `-Path`/`-LiteralPath`/`-PSPath`/`-LP` por nombre, lo del guard de
+    // partida (fuera de Windows el `cp` nativo copia al último operando).
+    if (sourceNamed && NATIVE_CP_NAMES.has(name)) {
+      const hasDestination = args.some((a) => /^-destination\b/i.test(a));
+      return hasDestination ? named : [...named, ...split(positional.slice(1, 2))];
+    }
     // R31: de una copia con destino solo cuenta el destino; `-Path`/`-LiteralPath` es un origen.
     if (destinations.length) return destinations;
     if (args.some((a) => /^-destination\b/i.test(a))) return named;
