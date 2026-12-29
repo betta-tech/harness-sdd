@@ -6,12 +6,14 @@
 
 ## Sesión actual
 
-- **Agente:** leader
+- **Agente:** leader; implementer (vuelta 1/3, desde 2026-12-29 11:39)
 - **Inicio:** 2026-12-29
 
 ### Plan
 
 Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobación humana.
+
+Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/tasks.md
 
 ### Notas
 
@@ -21,6 +23,9 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 - 2026-12-29 — leader: terminó spec_author (revisión por Q4) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
 - 2026-12-29 — leader: terminó spec_author (análisis de costo) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
 - 2026-12-29 — leader: inicio de la implementación (`in_progress`); rama — resume — origin/main 3727228
+
+- 2026-12-29 — implementer (vuelta 1/3): T1-T10 hechas; draft verificado en una raíz de `stage`. `./init.sh` da el `[FAIL]` esperado (enlace a la skill) hasta la promoción. Detalle en `process_implementer.md`
+- 2026-12-29 — leader: terminó implementer — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_implementer.md
 
 ### Intervenciones del humano
 

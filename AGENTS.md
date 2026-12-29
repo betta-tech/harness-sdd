@@ -43,6 +43,7 @@
 | `CHECKPOINTS.md`             | Criterios objetivos de "estado final correcto"                              | Para auto-evaluarte |
 | `.claude/agents/`            | Definiciones de subagentes (`leader`, `spec_author`, `implementer`, `reviewer`, `merger`) | Si orquestas trabajo |
 | `.claude/commands/`          | Skills del leader: `/import-issue` y `/sync-main` (merge revisado de `origin/main`) | Al importar un issue o sincronizar la rama |
+| `.claude/skills/`            | Skill `/handoff <name>`: resumen del estado, fuera del repo, para retomar en una sesión nueva (la invoca el humano; el leader, solo en el caso de «Handoff automático») | Al pasar el trabajo a otra sesión |
 | `harness.json`               | Rutas protegidas: solo el `implementer` puede modificarlas (las de enforcement, solo por el draft) | Antes de tocar cualquier archivo |
 | `docs/enforcement.md`        | Bloqueo del vibe coding: hook, pre-commit, CI, commits y push               | Si un cambio es bloqueado |
 | `.claude/hooks/`, `scripts/`, `githooks/` | Scripts que imponen el harness                                 | Para implementar features del harness |
