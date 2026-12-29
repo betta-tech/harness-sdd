@@ -1,0 +1,14 @@
+{
+  "name": "55-documentar-como-editar-y-commitear-sin-chocar-con-el-guard",
+  "order": 190,
+  "title": "Documentar cómo editar y commitear sin chocar con el guard",
+  "description": "## Historia\n\n**Como** usuario del harness,\n**quiero** que la documentación del harness diga a los agentes cómo editar archivos y cómo commitear sin chocar con el guard,\n**para** que no repitan bloqueos conocidos ni dependan de la memoria local de una sesión.\n\n## Contexto\n\nDurante la feature del issue #46 el guard bloqueó dos comandos del leader. La lección quedó solo en la memoria local de Claude Code, que no ven los subagentes, otras máquinas ni los proyectos que adoptan el harness.\n\n1. Edición con un script: el leader intentó modificar un history.md con un script de node en un heredoc de Bash. El guard analiza como comandos el cuerpo que recibe un intérprete (es un comportamiento documentado en docs/enforcement.md), así que leyó la función flecha de JavaScript como una redirección. Con la herramienta Edit no hubo bloqueo.\n2. Commit encadenado: un git commit con mensaje multilínea y la línea Co-Authored-By con un correo entre signos de menor y mayor se bloqueó al encadenar otra comprobación en el mismo comando. El mismo commit, solo, pasó.\n\nLa corrección de los falsos positivos en el código del guard ya está pedida en los issues #41 y #43. Este issue trata solo de la documentación.\n\n## Criterios de aceptación\n\n- [ ] La documentación del harness dice que los agentes modifican archivos con las herramientas Edit o Write y no con scripts, heredocs hacia un intérprete ni redirecciones de Bash\n- [ ] La documentación del harness dice que un git commit con mensaje multilínea se ejecuta sin encadenar otras comprobaciones en el mismo comando, mientras el guard no corrija ese falso positivo\n- [ ] Las dos reglas están en un documento que leen todos los agentes del flujo y que se copia a los proyectos que adoptan el harness\n\n## Orden y dependencias\n\n- **Scope:** harness\n- **Orden de carga:** 1\n- **Depende de:** ninguna.\n- **Bloquea a:** ninguna.",
+  "status": "pending",
+  "scope": "harness",
+  "issue": 55,
+  "acceptance": [
+    "La documentación del harness dice que los agentes modifican archivos con las herramientas Edit o Write y no con scripts, heredocs hacia un intérprete ni redirecciones de Bash",
+    "La documentación del harness dice que un git commit con mensaje multilínea se ejecuta sin encadenar otras comprobaciones en el mismo comando, mientras el guard no corrija ese falso positivo",
+    "Las dos reglas están en un documento que leen todos los agentes del flujo y que se copia a los proyectos que adoptan el harness"
+  ]
+}
