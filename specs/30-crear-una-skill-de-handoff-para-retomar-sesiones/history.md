@@ -45,10 +45,11 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 - 2026-12-29 — aprobación — agente: leader — «apruebo»: aprueba el spec revisado, con el hook que escribe el handoff al final de cada turno (Q7)
 - 2026-12-29 — decisión — agente: leader — informa que ejecutó la promoción del draft («Ya está promovido»)
 - 2026-12-29 — aclaración — agente: leader — probó `/handoff`: no pidió permisos. El resumen es para que el leader retome, no para el humano; pregunta si le serviría en una sesión limpia
+- 2026-12-29 — decisión — agente: leader — «Vamos a probar el cierre desde una sesión nueva»
 
 ### Próximo paso
 
-El humano prueba `/handoff 30-crear-una-skill-de-handoff-para-retomar-sesiones`; después, cierre (`implementer`, T11).
+En una sesión nueva: lanzar al `implementer` para el cierre (T11; marca `done` y cierra la sesión), sin abrir otra vuelta. `/handoff` ya probada (sin pedir permisos); el cierre desde la sesión nueva es además la prueba de que el handoff sirve para retomar. Después, preguntar por push y PR.
 
 ## Bitácora
 
