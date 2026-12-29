@@ -1,0 +1,14 @@
+{
+  "name": "46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas",
+  "order": 180,
+  "title": "Forzar llamados del frontend siempre al backend y apis del backend securizadas",
+  "description": "## Historia\n\n**Como** usuario del harness,\n**quiero** que se modifiquen los archivos architecture.md que correspondan,\n**para** que al momento de desarrollar la app el frontend esté obligado siempre a llamar al backend para todo lo que necesite (es decir que no pueda obtener datos desde otro origen) y que se fuerce que toda api del backend esté securizada (con la excepción del login para la generación del token).\n\n## Contexto\n\na día de hoy tenemos definidos los documentos `architecture.md`, `backend/docs/architecture.md` y `frontend/docs/architecture.md` como tbd. A fin de comenzar a completarlos quiero que se agregen las reglas descritas en la historia para reforzar la seguridad del sitio.\n\n## Criterios de aceptación\n\n- [ ] algún `architecture.md` habla sobre la securización del backend\n- [ ] algún `architecture.md` habla sobre la excepción para el login inicial al entrar al sistema en el backend\n- [ ] algun `architecture.md` habla sobre que el frontend siempre DEBE llamar al backend y que en todo caso si se necesitan datos del exterior el encargado de obtenerlos es el backend.\n\n## Orden y dependencias\n\n- **Scope:** harness\n- **Orden de carga:** 1\n- **Depende de:** ninguna.\n- **Bloquea a:** ninguna.",
+  "status": "pending",
+  "scope": "harness",
+  "issue": 46,
+  "acceptance": [
+    "algún `architecture.md` habla sobre la securización del backend",
+    "algún `architecture.md` habla sobre la excepción para el login inicial al entrar al sistema en el backend",
+    "algun `architecture.md` habla sobre que el frontend siempre DEBE llamar al backend y que en todo caso si se necesitan datos del exterior el encargado de obtenerlos es el backend."
+  ]
+}
