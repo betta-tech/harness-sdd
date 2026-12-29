@@ -11,7 +11,7 @@
 
 ### Plan
 
-Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobación humana.
+Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobación humana. Hecho: spec aprobado, implementado y con `APPROVED` (vuelta 2/3); queda el cierre.
 
 Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/tasks.md
 
@@ -44,6 +44,7 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 - 2026-12-29 — aclaración — agente: leader — pregunta si el archivo que escribe el hook sirve cuando se corta todo y no queda contexto
 - 2026-12-29 — aprobación — agente: leader — «apruebo»: aprueba el spec revisado, con el hook que escribe el handoff al final de cada turno (Q7)
 - 2026-12-29 — decisión — agente: leader — informa que ejecutó la promoción del draft («Ya está promovido»)
+- 2026-12-29 — aclaración — agente: leader — probó `/handoff`: no pidió permisos. El resumen es para que el leader retome, no para el humano; pregunta si le serviría en una sesión limpia
 
 ### Próximo paso
 
