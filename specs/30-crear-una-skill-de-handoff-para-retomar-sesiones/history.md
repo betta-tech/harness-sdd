@@ -6,12 +6,12 @@
 
 ## Sesión actual
 
-- **Agente:** _—_
-- **Inicio:** _—_
+- **Agente:** leader
+- **Inicio:** 2026-12-29
 
 ### Plan
 
-_—_
+Push de la rama y, si el humano lo confirma, PR.
 
 ### Notas
 
@@ -19,11 +19,11 @@ _—_
 
 ### Intervenciones del humano
 
-_—_
+- 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push de la rama, sin pedir sincronizar antes con `main`
 
 ### Próximo paso
 
-_—_
+Preguntar al humano si se crea el PR.
 
 ## Bitácora
 
