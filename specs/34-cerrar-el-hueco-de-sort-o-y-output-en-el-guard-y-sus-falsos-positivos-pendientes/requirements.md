@@ -3,14 +3,20 @@
 > **Ámbito: harness.** La evidencia de cada `R<n>` es una comprobación reproducible
 > (`docs/verification.md`, «Verificación del harness»), no un test.
 >
-> **Estado de partida.** Medido el 2026-12-27 con el `command` real de `PreToolUse`
-> sobre el guard de `HEAD` (`113adb5`, el mismo `.claude/hooks/guard.mjs` que
-> `origin/main` `14245ba`), sin ejecutar ningún comando del corpus. Resultados en la
-> columna «Hoy» de `design.md` §6:
+> **Estado de partida.** Medido de nuevo el 2026-12-29 con el `command` real de
+> `PreToolUse` sobre el guard de `HEAD` (`4580bff`, el mismo `.claude/hooks/guard.mjs`
+> que `origin/main` `3727228`, que ya integra las features 33 —copias con `cp` y
+> `Copy-Item`, análisis `degraded`— y 29 —regla de scope—), en el repositorio y en la
+> rama de esta feature (la regla de scope se aplica con `scope` `harness`), sin
+> ejecutar ningún comando del corpus. Los 77 casos medidos el 2026-12-27 sobre
+> `14245ba` dan el mismo código; se añaden K100-K107 por lo que trajo el merge.
+> Resultados en la columna «Hoy» de `design.md` §6:
 >
 > - `sort -o`, `sort --output`, `git … --output`, `git archive -o` y
 >   `git format-patch -o` hacia `README.md`, `.claude/hooks/guard.mjs` o un archivo de
->   otro agente se **permiten** (27 casos, Bash y PowerShell).
+>   otro agente se **permiten** (27 casos, Bash y PowerShell). Tampoco los ve la regla
+>   de scope: `sort -o backend/src/a.js` del `implementer` en esta rama se permite
+>   (K100, K101), porque la regla usa los mismos destinos que `agent_write_paths`.
 > - Con un segmento de solo asignaciones (`d=x && git commit -m "…<correo>⏎…"`), el
 >   commit multilínea se bloquea.
 > - La regla de commits, push, merge y pull bloquea a un agente que no es el leader
@@ -20,6 +26,9 @@
 >   `$(git pull)`: cuatro huecos que esta feature también cierra (R13).
 > - En PowerShell, `git commit -m "…cmd…<correo>"` se bloquea.
 > - `git commit -F - <<'EOF'` con un correo seguido de una ruta protegida se bloquea.
+> - Los cambios de la feature 33 (`cpDestinations`, `psCopyDestination`, `allowCp`,
+>   `degraded`) y la regla de scope de la 29 no tocan ninguno de los cinco hallazgos
+>   del guard (`design.md` §1).
 
 ## Cobertura de los criterios de aceptación
 
@@ -30,7 +39,7 @@
 | C3 | Un texto que menciona `git commit`, `push`, `merge` o `pull` dentro de un heredoc o un literal que no se ejecuta no bloquea a un agente que no es el leader | R12-R17 |
 | C4 | En PowerShell, `cmd`, `powershell`, `pwsh` o `iex` dentro del mensaje de commit no provocan el bloqueo | R18-R20 |
 | C5 | `git commit -F - <<'EOF'` con un correo entre `<>` se permite | R21, R22 |
-| C6 | Una redirección o una escritura real hacia una ruta protegida se sigue bloqueando, sin regresiones | R11, R14, R17, R20, R23, R24 |
+| C6 | Una redirección o una escritura real hacia una ruta protegida se sigue bloqueando, sin regresiones | R11, R14, R17, R20, R23, R24, R41 |
 | C7 | Lo que se decida no corregir queda en «Limitaciones conocidas» de `docs/enforcement.md` | R28, R29, R38 |
 | C8 | El `reviewer` puede ejecutar el corpus completo del guard con el método de `docs/verification.md` | R30-R32 |
 | C9 | `docs/protocol.md` o `docs/verification.md` indican cómo comprobar el autor de un commit y la comprobación devuelve el valor | R33, R34 |
@@ -39,7 +48,8 @@
 ## Glosario
 
 - **Guard anterior:** `.claude/hooks/guard.mjs` del commit
-  `git merge-base origin/main HEAD` de la rama (hoy `14245ba`).
+  `git merge-base origin/main HEAD` de la rama (hoy `3727228`, con los cambios de las
+  features 29 y 33).
 - **Comando inerte (Bash):** el de la «Regla por comando» de `docs/enforcement.md`,
   con el cambio de R8 y R9.
 - **Comando inerte (PowerShell):** el de la «Regla por comando en PowerShell» de
@@ -49,9 +59,18 @@
 - **Destino de salida:** la ruta que escribe una opción de salida de `sort` o de `git`
   (R1-R4).
 - **Bloquea / permite:** el guard sale con código 2 / 0 para esa llamada.
-- **Corpus:** las tablas de casos de `design.md` §6 de esta feature (K01-K99) y de
+- **Corpus:** las tablas de casos de `design.md` §6 de esta feature (K01-K107, con su
+  columna «Esp.»), de
   `specs/24-corregir-el-guard-con-la-redaccion-de-r55-y-el-readme/design.md` §6
-  (G01-G22 y G30-G71). No se versiona como datos ni como test.
+  (G01-G22 y G30-G71, columna «Esperado» de su guard nuevo) y de
+  `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/design.md`
+  §6.1 y §6.2 (sus K y B, columna «Nuevo», que incluyen las filas E1-E44 del
+  «Catálogo de copias hacia fuera del repositorio»). Fuera de esta feature, un caso se
+  cita con el número de su feature delante (`24:G30`, `33:B36`). No se versiona como
+  datos ni como test.
+- **Rama de la feature:** `34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes`.
+  Con ella activa, el guard aplica la regla de scope de esta feature (`scope`
+  `harness`; `docs/enforcement.md`, «Regla de scope»).
 - **`<tmp>`:** un directorio fuera del repositorio, con su ruta absoluta.
 
 ## A — Opciones de salida de `sort` y `git` (C1)
@@ -85,8 +104,9 @@ CUANDO un segmento de un comando `Bash` o `PowerShell` es un `git archive` o un
 CUANDO un destino de salida de R1-R4 está dentro del repositorio, el guard DEBE
 decidir sobre él igual que sobre el destino de una redirección `>` a la misma ruta:
 bloquear si es una ruta protegida y el agente no es el `implementer`, si es un
-archivo de enforcement y el agente es el `implementer`, o si no está en la lista
-`agent_write_paths` del agente.
+archivo de enforcement y el agente es el `implementer`, si no está en la lista
+`agent_write_paths` del agente o si, en la rama de una feature, la regla de scope no
+lo admite (`docs/enforcement.md`, «Regla de scope»).
 
 ### R6
 SI un destino de salida de R1-R4 está fuera del repositorio ENTONCES el guard NO DEBE
@@ -140,9 +160,10 @@ de heredoc que se analiza como comandos) o del texto que ejecutan `bash -c`, `sh
 `eval`, el guard DEBE bloquearlo.
 
 ### R14
-SI un comando `Bash` no es inerte o no se puede delimitar ENTONCES el guard DEBE
-buscar además los subcomandos de control en el comando completo partido en segmentos,
-sin enmascarar nada, como el guard anterior.
+SI un comando `Bash` no es inerte, no se puede delimitar o tiene el análisis degradado
+(`docs/enforcement.md`, «Limitaciones conocidas», análisis degradado) ENTONCES el
+guard DEBE buscar además los subcomandos de control en el comando completo partido en
+segmentos, sin enmascarar nada, como el guard anterior.
 
 ### R15
 CUANDO un agente que no es el leader ejecuta con `PowerShell` un comando inerte en el
@@ -157,9 +178,9 @@ subcomando de control es el comando de un segmento, también del texto que eval�
 guard DEBE bloquearlo.
 
 ### R17
-SI un comando `PowerShell` no es inerte ENTONCES el guard DEBE buscar además los
-subcomandos de control en el comando completo partido en segmentos, sin enmascarar
-nada, como el guard anterior.
+SI un comando `PowerShell` no es inerte o tiene el análisis degradado ENTONCES el
+guard DEBE buscar además los subcomandos de control en el comando completo partido en
+segmentos, sin enmascarar nada, como el guard anterior.
 
 ## D — Palabras de evaluación en PowerShell (C4)
 
@@ -201,9 +222,14 @@ CUANDO el guard nuevo evalúa un caso del corpus, DEBE dar el resultado de su co
 ### R24
 CUANDO el reviewer emite su veredicto, `process_reviewer.md` DEBE registrar una
 comparación diferencial del guard anterior frente al promovido, con el método de
-`design.md` §8.2: caso de control G30 bloqueado por el guard anterior, total de casos,
-lista de diferencias y ninguna regresión (anterior 2, nuevo 0) fuera de los casos del
-corpus con esperado 0.
+`design.md` §8.2: casos de control `24:G30` (`Bash`) y `33:B36` (`PowerShell`)
+bloqueados por el guard anterior, total de casos, lista de diferencias y ninguna
+regresión (anterior 2, nuevo 0) fuera de los casos del corpus con esperado 0.
+
+### R41
+CUANDO el guard nuevo evalúa cada fila E1-E44 del «Catálogo de copias hacia fuera del
+repositorio» de `docs/enforcement.md`, DEBE dar el código de su columna «Resultado», y
+esta feature NO DEBE modificar las tablas de ese catálogo.
 
 ## G — Documentación y comprobaciones (C7-C9)
 
@@ -232,15 +258,18 @@ mantiene.
 
 ### R30
 `docs/verification.md`, en el punto 3 («Humo del hook») de «Verificación del harness»,
-DEBE incluir en «Casos obligatorios del guard» las filas de `design.md` §5.2, además
-de las que ya tiene.
+DEBE incluir en las tablas de casos obligatorios del guard las filas de `design.md`
+§5.2 («texto citado, redirección real, copias y opciones de salida» y «scope de la
+feature»), además de las que ya tiene.
 
 ### R31
 `docs/verification.md`, en «Cómo ejecutarlo sin armar rutas por partes», DEBE
 describir el método de `design.md` §7: el arnés partido en un script de humo y uno o
 más archivos de casos de como máximo 6 KB cada uno, cada archivo escrito en su propia
 llamada con `Write` o con un `cat` y un heredoc de delimitador entrecomillado como
-único comando, y casos que pueden contener subcomandos de control.
+único comando, y casos que pueden contener subcomandos de control; y DEBE conservar
+que `<dir>` se escribe como su ruta absoluta literal y que el arnés solo lanza el
+hook, sin ejecutar el comando.
 
 ### R32
 CUANDO el reviewer emite su veredicto, `process_reviewer.md` DEBE registrar el corpus
@@ -266,10 +295,12 @@ su sitio, y `node scripts/draft_flow.mjs check 34-cerrar-el-hueco-de-sort-o-y-ou
 DEBE salir con código 0 tras la promoción.
 
 ### R36
-CUANDO el implementer verifica el draft (en una raíz de `stage`) y el reviewer emite su
-veredicto (en el repositorio, tras la promoción), cada uno DEBE registrar el humo del
-hook con todos los casos obligatorios del guard de `docs/verification.md` (los de R30
-incluidos), ejecutado con el método de R31.
+CUANDO el implementer verifica el draft (en una raíz de `stage` con la rama de la
+feature activa) y el reviewer emite su veredicto (en el repositorio, tras la
+promoción), cada uno DEBE registrar el humo del hook con todos los casos obligatorios
+del guard de `docs/verification.md` («texto citado, redirección real y copias», con
+los de R30, y «scope de la feature», en su repositorio temporal) y las filas E1-E44
+del «Catálogo de copias» (R41), ejecutado con el método de R31.
 
 ### R37
 CUANDO el reviewer emite su veredicto, `process_reviewer.md` DEBE registrar la prueba
@@ -284,7 +315,7 @@ del guard nuevo para cada ejemplo de las limitaciones nuevas de `design.md` §5.
 ### R39
 `process_implementer.md` y `process_reviewer.md` DEBEN incluir una comprobación
 reproducible (comando o inspección, resultado esperado y obtenido) por cada `R<n>` de
-este documento.
+este documento (R1-R41).
 
 ### R40
 CUANDO la feature se cierra, `./init.sh` DEBE terminar con código 0 y

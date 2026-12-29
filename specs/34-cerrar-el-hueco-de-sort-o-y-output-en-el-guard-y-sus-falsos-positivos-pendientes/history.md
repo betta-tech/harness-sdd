@@ -52,3 +52,14 @@ Relanzar al spec_author para reanalizar el spec contra el origin/main integrado;
 - **Archivos de enforcement promovidos:** ninguno
 - **Drafts desfasados borrados:** ninguno
 - **Informes:** [process_reviewer_merge.md](process_reviewer_merge.md)
+
+### 2026-12-29 — 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes (spec revisado tras el merge)
+- **Agente:** spec_author (pedido de cambio del humano: reanalizar el spec contra lo integrado de `origin/main` `3727228`).
+- **Cambios:**
+  - Estado de partida medido de nuevo sobre `4580bff`, en la rama de la feature (regla de scope activa): los 77 casos dan el mismo código que sobre `14245ba`; se añaden K100-K107 (31 de 85 coinciden con el esperado).
+  - `requirements.md`: R5 (también la regla de scope), R14 y R17 (también con el análisis `degraded` de la feature 33), R24 (controles `24:G30` y `33:B36`), R30 (título y fila de «scope de la feature»), R31 (conserva las frases de 33 R15), R36 (casos de scope y catálogo E1-E44), R39 (R1-R41) y R41 nuevo (el catálogo de copias no cambia). Corpus ampliado con el de la feature 33. Requisitos reemplazados sin cambios.
+  - `design.md`: §1.1 (qué trajo el merge), §3.1, §3.3, §3.6 y §3.7, anclas de §5.1 sobre el texto actual, ejemplos renumerados L1-L18, §5.2, §6 (K100-K107), §7, §8 (rama de la feature en `stage`, controles, V20), A9-A10 y riesgos.
+  - `tasks.md`: T2, T4, T7, T8, T9 y T11 ajustadas (ninguna estaba marcada).
+  - `status` sigue en `spec_ready`.
+- **Preguntas abiertas:** Q1-Q10 en `process_spec_author.md` (Q8-Q10 nuevas).
+- **Próximo:** puerta de aprobación humana.
