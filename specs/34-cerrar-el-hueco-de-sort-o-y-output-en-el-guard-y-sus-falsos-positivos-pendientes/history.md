@@ -17,6 +17,7 @@ _—_
 
 - 2026-12-27 — leader: rama create 34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes; origin/main 14245ba
 - 2026-12-29 — leader: rama resume 34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes; origin/main 3727228
+- 2026-12-29 — leader: creado el issue #57 «Modelar más escrituras y ejecuciones de los comandos inertes del guard» (Q1 de esta feature) — https://github.com/Emanuel5325/harness-sdd/issues/57
 
 ### Intervenciones del humano
 
@@ -24,10 +25,12 @@ _—_
 - 2026-12-27 — pedido de cambio — agente: leader — el humano pide esperar otro desarrollo y detener al spec_author (no se pudo detener; terminó solo en spec_ready). No se avanza a la aprobación hasta nuevo aviso
 - 2026-12-29 — pedido de cambio — agente: leader — el humano pide sincronizar la rama con origin/main (/sync-main), que ya integra el issue 33 (origin/main 3727228)
 - 2026-12-29 — pedido de cambio — agente: leader — el humano pide cambios al spec: que el spec_author reanalice lo que escribió contra lo nuevo de origin/main (issue 33 y demás cambios integrados en el merge 238709e)
+- 2026-12-29 — aprobación — agente: leader — el humano aprueba el spec revisado (R1-R41, T1-T12) con las propuestas por defecto de Q1-Q10 y los requisitos reemplazados (24 R4, R5, R9 y R23; 3 R96)
+- 2026-12-29 — decisión — agente: leader — Q1: no corregir en esta feature las otras escrituras y ejecuciones que el guard no ve; el humano pide crear y subir a GitHub un issue aparte con ellas (`gh issue create`, scope harness)
 
 ### Próximo paso
 
-Relanzar al spec_author para reanalizar el spec contra el origin/main integrado; después, puerta de aprobación humana.
+Pasar a in_progress (commit con trailer de reinicio) y lanzar al implementer en la vuelta 1/3.
 
 ## Bitácora
 
