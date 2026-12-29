@@ -65,3 +65,10 @@ _—_
   - 2026-12-29 — decisión — agente: leader — pide el push de la rama de la feature («hace el push»)
   - 2026-12-29 — aprobación — agente: leader — confirma la creación del PR contra `main` («sí, creá el PR»)
 - **Próximo:** el humano revisa y mergea el PR.
+
+### 2026-12-29 — 46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas (push del cierre)
+- **Agente:** leader.
+- **Cambios:** push de los commits de cierre a la rama del PR #54.
+- **Intervenciones del humano:**
+  - 2026-12-29 — decisión — agente: leader — pide el push de los commits de cierre («hace el push»)
+- **Próximo:** el humano revisa y mergea el PR.
