@@ -493,6 +493,20 @@ function levelText(view, substitutions, level) {
 const R51_TEXT_CONSUMERS = new Set(["cat", "tee", "echo", "printf", "grep", "wc", "head", "tail"]);
 
 /**
+ * Consumidor de solo texto de un heredoc: uno de R51 o un `git commit` que lee el mensaje de la
+ * entrada estándar (`-F -`, `-F-`, `--file=-`, `--file -`, R21). `raw` es el texto del segmento.
+ */
+function isTextConsumer(raw) {
+  const toks = stripPrefix(tokenize(raw));
+  if (!toks.length) return false;
+  if (R51_TEXT_CONSUMERS.has(baseName(toks[0]))) return true;
+  if (gitSubcommand(toks) !== "commit") return false;
+  return toks.some(
+    (tok, i) => tok === "-F-" || tok === "--file=-" || ((tok === "-F" || tok === "--file") && toks[i + 1] === "-")
+  );
+}
+
+/**
  * Vistas del comando Bash: `text` (estructural: literales y cuerpos de heredoc enmascarados,
  * con el terminador), `source` (mismos índices, literales intactos), `cb`/`cbl` (entrada de
  * `legacyProtectedTargets`: solo cuerpos de R51 enmascarados, sin y con literales enmascarados),
@@ -542,7 +556,7 @@ function neutralizeBash(s, context = {}) {
     const level = hd.substitution;
     const at = hd.opIndex - (level < 0 ? 0 : substitutions[level].start);
     const segment = segmentsOf(bare, bareSource, level).find((seg) => at >= seg.a && at <= seg.b);
-    const textOnly = segment !== undefined && R51_TEXT_CONSUMERS.has(commandName(segment.raw));
+    const textOnly = segment !== undefined && isTextConsumer(segment.raw);
     // Dentro de una sustitución el cuerpo solo es texto si lo consume un comando de solo texto.
     return { ...hd, body, textKeep: analyze || (level >= 0 && !textOnly), legacyKeep: analyze || !textOnly };
   });
@@ -694,11 +708,12 @@ function scanPowerShell(s) {
 
 /**
  * Regla por comando de PowerShell. `masked` es el comando con todos los literales tapados y
- * `source` el mismo con ellos intactos (mismos índices); `original`, el comando sin tocar.
+ * `source` el mismo con ellos intactos (mismos índices); `textView`, el comando con los
+ * here-strings ya tratados y el interior de los literales sin subexpresión tapado (R18).
  */
-function isInertPowerShell(original, masked, source) {
+function isInertPowerShell(textView, masked, source) {
   // Paréntesis y llaves ejecutan comandos que la regla por segmento no ve; `&` suelto, también.
-  if (PS_NEVER_INERT.test(original) || /[({]|(?<![>&])&(?!&)/.test(masked)) return false;
+  if (PS_NEVER_INERT.test(textView) || /[({]|(?<![>&])&(?!&)/.test(masked)) return false;
   return segmentRanges(masked).every(([a, b]) => {
     const segment = masked.slice(a, b).trim();
     if (!segment) return true;
@@ -725,7 +740,7 @@ function neutralizePowerShell(s, maskLiterals = true) {
       closeAt = bodyStart;
     } else {
       const idx = s.indexOf("\n" + q + "@", bodyStart);
-      if (idx === -1) return { text: s, source: s, degraded: true, execBodies: [] };
+      if (idx === -1) return { text: s, source: s, degraded: true, execBodies: [], inert: false };
       closeAt = idx + 1;
     }
     out += s.slice(last, bodyStart);
@@ -736,15 +751,19 @@ function neutralizePowerShell(s, maskLiterals = true) {
   }
   out += s.slice(last);
   let text = out;
+  let inert = false;
   const scan = maskLiterals ? scanPowerShell(out) : null;
   if (scan) {
     const inner = (literal) => [literal.start + 1, literal.end - 1];
     const masked = paint(out, [...scan.literals.map(inner), ...scan.hereStrings]);
-    if (isInertPowerShell(s, masked, out)) {
-      text = paint(out, scan.literals.filter((literal) => !literal.hasSubexpression).map(inner));
+    // R18: `PS_NEVER_INERT` solo cuenta fuera de los literales simples y de los dobles sin `$(`.
+    const textView = paint(out, scan.literals.filter((literal) => !literal.hasSubexpression).map(inner));
+    if (isInertPowerShell(textView, masked, out)) {
+      text = textView;
+      inert = true;
     }
   }
-  return { text, source: out, degraded: false, execBodies: [] };
+  return { text, source: out, degraded: false, execBodies: [], inert };
 }
 
 /**
@@ -918,13 +937,20 @@ function isInertLevel(segments) {
     if (!raw || /^_+$/.test(raw)) continue; // vacío, cuerpo de heredoc o terminador
     const pre = tokenize(raw);
     let i = 0;
+    let prefixed = false; // `sudo`, `env`, `command` o `&`
     while (i < pre.length && (ENV_ASSIGN.test(pre[i]) || ["sudo", "env", "command", "&"].includes(pre[i]))) {
       // `VAR='a b' cmd`, `VAR='a>b' cmd` o `VAR="$(…)" cmd`: el programa puede ejecutar el valor.
       if (ENV_ASSIGN.test(pre[i]) && /[\s<>;&|`]|\$\(/.test(pre[i].slice(pre[i].indexOf("=") + 1))) return false;
+      if (!ENV_ASSIGN.test(pre[i])) prefixed = true;
       i++;
     }
     const toks = pre.slice(i);
-    if (!toks.length) return false; // segmento formado solo por asignaciones
+    if (!toks.length) {
+      // Segmento formado solo por asignaciones (R8): inerte si ningún valor lo impide (arriba);
+      // `sudo`, `env`, `command` o `&` sin comando, no.
+      if (prefixed || !pre.length) return false;
+      continue;
+    }
     if (!isInertSegment(toks)) return false;
   }
   return true;
@@ -933,9 +959,10 @@ function isInertLevel(segments) {
 /**
  * Regla estructural (i): un literal entre comillas solo es inerte (R52) si TODO el comando
  * lo es: cada segmento, también los de cada sustitución, empieza por un comando de
- * `INERT_COMMANDS`, sin segmentos de solo asignaciones ni prefijos `VAR=` con literales con
- * espacios, `<>;&|` o sustituciones, `git` sin `-c` ni subcomandos que ejecuten texto, y el
- * `&` de segundo plano separa segmentos.
+ * `INERT_COMMANDS` (un segmento de solo asignaciones también cumple si ningún valor tiene
+ * espacios, `<>;&|`, acentos graves ni `$(`), sin prefijos `VAR=` con literales con espacios,
+ * `<>;&|` o sustituciones, `git` sin `-c` ni subcomandos que ejecuten texto, y el `&` de
+ * segundo plano separa segmentos.
  */
 export function isInertCommand(command) {
   return neutralizeBash(String(command)).inert;
@@ -1097,6 +1124,16 @@ export function legacyProtectedTargets(text, source, protectedPaths, root, allow
   return hits;
 }
 
+/** Rutas protegidas entre los destinos de salida de `sort` y de `git` de un segmento (R5). */
+function outputOptionHits(toks, protectedPaths, root, powershell) {
+  const hits = [];
+  for (const cand of outputOptionTargets(dropRedirections(toks), powershell)) {
+    const rel = protectedRel(cand, protectedPaths, root);
+    if (rel) hits.push(rel);
+  }
+  return hits;
+}
+
 export function bashProtectedTargets(command, protectedPaths, root) {
   const analysis = bashAnalysis(String(command));
   const hits = [];
@@ -1114,6 +1151,8 @@ export function bashProtectedTargets(command, protectedPaths, root) {
     if (rel) hits.push(rel);
   }
   for (const toks of analysis.segments) {
+    // R1-R4: las rutas de salida de `sort` y de `git`, aparte de `allowCp` y de la rama de copias.
+    hits.push(...outputOptionHits(toks, protectedPaths, root, false));
     const name = baseName(toks[0]);
     const args = toks.slice(1);
     const writes =
@@ -1171,7 +1210,9 @@ function psArgCandidates(arg) {
 function powershellAnalysis(command, depth = 0, maskLiterals = true) {
   // En `depth >= 4` se degrada (R57, R58): se analiza sin enmascarar y sin recursión adicional.
   const neutral =
-    depth >= 4 ? { text: command, source: command, degraded: true } : neutralizePowerShell(command, maskLiterals);
+    depth >= 4
+      ? { text: command, source: command, degraded: true, inert: false }
+      : neutralizePowerShell(command, maskLiterals);
   const { text, source } = neutral;
   const segments = [];
   for (const [a, b] of segmentRanges(text)) {
@@ -1186,6 +1227,7 @@ function powershellAnalysis(command, depth = 0, maskLiterals = true) {
     redirects: redirectTargets(text, source, "`"),
     segments,
     degraded: Boolean(neutral.degraded) || scanPowerShell(source) === null,
+    inert: Boolean(neutral.inert),
   };
   if (depth < 4) {
     // Texto evaluado (`iex`, `Invoke-Expression`, `powershell -c`, `pwsh -Command`) y
@@ -1301,6 +1343,8 @@ export function powershellProtectedTargets(command, protectedPaths, root, evalua
       }
     }
     if (!toks.length) continue;
+    // R1-R4: las rutas de salida de `sort` y de `git`.
+    hits.push(...outputOptionHits(toks, protectedPaths, root, true));
     const name = baseName(toks[0]).toLowerCase().replace(/\.exe$/, "");
     const args = toks.slice(1);
     const writes =
@@ -1403,10 +1447,82 @@ function splitOptions(name, args) {
   return { positional, options, targetDir, afterDashes };
 }
 
+/** Valor de una opción larga abreviada de `output` (`--ou` ... `--output`): `{ value }` o null. */
+function longOutputOption(arg) {
+  const m = /^--([a-z]+)(?:=([\s\S]*))?$/.exec(arg);
+  if (!m || m[1].length < 2 || !"output".startsWith(m[1])) return null;
+  return { value: m[2] };
+}
+
+/**
+ * Rutas que escriben las opciones de salida de `sort` y de `git` (R1-R4); [] si no hay. `toks`
+ * es un segmento ya tokenizado, sin prefijos ni redirecciones. `powershell` añade `/o` y
+ * `/output` del `sort.exe` de Windows.
+ */
+function outputOptionTargets(toks, powershell = false) {
+  if (!toks.length) return [];
+  const out = [];
+  const name = normalizedName(toks[0]);
+  if (name === "sort") {
+    for (let i = 1; i < toks.length; i++) {
+      const a = toks[i];
+      if (a === "--") break;
+      const long = longOutputOption(a);
+      if (long) {
+        if (long.value !== undefined) out.push(long.value);
+        else if (i + 1 < toks.length) out.push(toks[++i]);
+        continue;
+      }
+      // Agrupación de opciones cortas con `o`: lo que sigue a la primera `o` o, si no sigue
+      // nada, el token siguiente (fail-closed).
+      if (/^-[^-]/.test(a) && a.includes("o")) {
+        const rest = a.slice(a.indexOf("o") + 1);
+        if (rest) out.push(rest);
+        else if (i + 1 < toks.length) out.push(toks[++i]);
+        continue;
+      }
+      if (powershell && /^\/(?:o|ou|out|outp|outpu|output)$/i.test(a) && i + 1 < toks.length) out.push(toks[++i]);
+    }
+    return out;
+  }
+  if (!["git", "git.exe"].includes(baseName(toks[0]).toLowerCase())) return [];
+  const sub = gitSubcommand(toks);
+  const firstOfSub = sub ? toks.indexOf(sub, 1) + 1 : toks.length;
+  for (let i = 1; i < toks.length; i++) {
+    const a = toks[i];
+    if (a === "--") break;
+    const long = longOutputOption(a);
+    if (long) {
+      if (long.value !== undefined) out.push(long.value);
+      else if (i + 1 < toks.length) out.push(toks[++i]);
+      continue;
+    }
+    if (i < firstOfSub) continue;
+    if ((sub === "archive" || sub === "format-patch") && /^-o/.test(a) && !a.startsWith("--")) {
+      if (a.length > 2) out.push(a.slice(2));
+      else if (i + 1 < toks.length) out.push(toks[++i]);
+      continue;
+    }
+    if (sub === "format-patch" && a.startsWith("--output-directory")) {
+      if (a === "--output-directory") {
+        if (i + 1 < toks.length) out.push(toks[++i]);
+      } else if (a.startsWith("--output-directory=")) {
+        out.push(a.slice("--output-directory=".length));
+      }
+    }
+  }
+  return out;
+}
+
 /** Rutas que escribe un comando estilo Unix (o git), tras `stripPrefix`. */
-function unixCommandTargets(toksRaw) {
+function unixCommandTargets(toksRaw, powershell = false) {
   const toks = dropRedirections(toksRaw);
   if (!toks.length) return [];
+  return [...outputOptionTargets(toks, powershell), ...commandWriteTargets(toks)];
+}
+
+/** Rutas que escriben `WRITE_COMMANDS`, `sed -i` y `git rm|mv|checkout|restore`. */
+function commandWriteTargets(toks) {
   const sub = gitSubcommand(toks);
   if (sub) {
     const rest = toks.slice(toks.indexOf(sub, 1) + 1);
@@ -1537,7 +1653,7 @@ export function powershellWriteTargets(command, root, evaluated = false) {
     if (PS_WRITE_COMMANDS.has(name)) {
       raw.push(...psCommandTargets(name, toks.slice(1), (toks.opQuoted || []).slice(1)));
     } else {
-      raw.push(...unixCommandTargets(toks));
+      raw.push(...unixCommandTargets(toks, true));
     }
   }
   return relativeTargets(raw, root);
@@ -1652,6 +1768,31 @@ function scopeRule(root) {
   );
 }
 
+/**
+ * Segmentos (tokens sin prefijos) en los que se buscan los subcomandos de control (`git commit`,
+ * `push`, `merge` y `pull`, R12-R17): los del análisis (nivel superior, sustituciones y texto que
+ * ejecutan `bash -c`, `eval`, `iex`...) y, si el comando no es inerte, no se puede delimitar o su
+ * análisis está degradado, también los del comando completo partido sin enmascarar (fail-closed).
+ */
+function controlSegments(command, tool) {
+  const text = String(command);
+  if (tool === "Bash") {
+    const analysis = bashAnalysis(text);
+    const segments = [...analysis.segments];
+    const neutral = neutralizeBash(text);
+    if (neutral.degraded || !neutral.inert || analysis.degraded) {
+      segments.push(...splitSegments(text, true).map((segment) => stripPrefix(tokenize(segment.trim()))));
+    }
+    return segments;
+  }
+  const analysis = powershellAnalysis(text);
+  const segments = analysis.segments.map((segment) => segment.toks);
+  if (!analysis.inert || analysis.degraded) {
+    segments.push(...splitSegments(text).map((segment) => stripPrefix(tokenize(segment.trim(), "`"))));
+  }
+  return segments;
+}
+
 /** Decide si se bloquea una llamada. No tiene efectos secundarios. */
 export function decide(data, root) {
   const tool = data.tool_name || "";
@@ -1714,9 +1855,8 @@ export function decide(data, root) {
 
   if (isShell) {
     const command = toolInput.command || "";
-    const gitTokens = (segment) => gitSubcommand(stripPrefix(tokenize(segment.trim(), tool === "PowerShell" ? "`" : "\\")));
-    for (const segment of splitSegments(command, tool === "Bash")) {
-      const sub = gitTokens(segment);
+    for (const segmentToks of controlSegments(command, tool)) {
+      const sub = gitSubcommand(segmentToks);
       if ((sub === "merge" || sub === "pull") && !COMMITTERS.has(agent)) {
         return {
           block: true,

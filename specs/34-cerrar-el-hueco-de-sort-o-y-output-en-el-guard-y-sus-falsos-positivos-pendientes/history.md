@@ -31,6 +31,7 @@ Las tasks T1..T12 de specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-s
 - 2026-12-29 — aprobación — agente: leader — el humano aprueba el spec revisado (R1-R41, T1-T12) con las propuestas por defecto de Q1-Q10 y los requisitos reemplazados (24 R4, R5, R9 y R23; 3 R96)
 - 2026-12-29 — decisión — agente: leader — Q1: no corregir en esta feature las otras escrituras y ejecuciones que el guard no ve; el humano pide crear y subir a GitHub un issue aparte con ellas (`gh issue create`, scope harness)
 - 2026-12-29 — decisión — agente: leader — el humano confirma crear, a partir del «Issues sugeridos» del implementer, un issue aparte (no acumulado al #57) sobre envoltorios, subshells y grupos en el guard
+- 2026-12-29 — aprobación — agente: leader — el humano informa que ejecutó la promoción del draft `.claude/hooks/guard.mjs` (hash 871a730; `check` y `./init.sh` salen con 0) y pide proceder con el commit y el reviewer
 
 ### Próximo paso
 
