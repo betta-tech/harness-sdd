@@ -16,6 +16,7 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 ### Notas
 
 - 2026-12-29 — leader: rama `30_crear-una-skill-de-handoff-para-retomar-sesiones` — create — origin/main e69d6e8
+- 2026-12-29 — leader: terminó spec_author — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
 
 ### Intervenciones del humano
 
@@ -23,7 +24,7 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 
 ### Próximo paso
 
-Lanzar al `spec_author`.
+Esperar la aprobación humana del spec (`spec_ready`).
 
 ## Bitácora
 
@@ -31,3 +32,8 @@ Lanzar al `spec_author`.
 - **Agente:** leader (import-issue).
 - **Cambios:** alta de la feature en `pending` importada del issue #30.
 - **Próximo:** el leader lanza el `spec_author`.
+
+### 2026-12-29 — 30-crear-una-skill-de-handoff-para-retomar-sesiones (spec redactado)
+- **Agente:** spec_author.
+- **Cambios:** `requirements.md` (R1-R21), `design.md`, `tasks.md` (T1-T8) y `process_spec_author.md`; la feature pasa a `spec_ready`. No reemplaza requisitos de otras features.
+- **Próximo:** el humano responde Q1-Q5 y aprueba el spec o pide cambios.
