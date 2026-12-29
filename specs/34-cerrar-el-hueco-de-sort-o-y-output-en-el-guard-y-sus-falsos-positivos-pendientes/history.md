@@ -45,6 +45,7 @@ Las tasks T1..T12 de specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-s
   - mg6 Bash `git status --porcelain` (dentro) → permitido.
   - mg7 Bash `git log --oneline -1` (dentro) → permitido.
 - 2026-12-29 — leader: terminó implementer — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; draft pendiente de promoción (`check` sale con 1)
+- 2026-12-29 — leader: terminó implementer (vuelta 2/3) — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; `check` sale con 0
 
 ### Intervenciones del humano
 

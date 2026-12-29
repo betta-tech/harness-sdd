@@ -6,6 +6,19 @@ Vuelta 1/3. Tasks T1-T11 hechas y marcadas; T12 (cierre) queda para tras la prom
 humano y el `APPROVED`. El guard nuevo vive solo en el draft: el humano debe promoverlo
 (ver «Draft de enforcement»).
 
+## Vuelta 2/3 (cambio 2 del reviewer)
+
+`docs/enforcement.md`, viñeta «Escrituras que el guard no ve» (líneas 1069-1074): la frase de
+envoltorios (`timeout`, `nice`, `xargs`) y de subcomandos de control dentro de `( … )` o
+`{ …; }` ahora remite al issue #59; la parte anterior de la viñeta sigue en el #57. No toqué
+el guard ni otros archivos de enforcement. Cambio 1 (R37) y observación 4: del leader.
+
+| Comprobación | Esperado | Obtenido |
+|--------------|----------|----------|
+| `./init.sh` | 0 | 0 (`[OK] Entorno listo`) |
+| `md5sum` del bloque del catálogo (de «#### Catálogo de copias…» a «#### Qué escribe cada agente») en el árbol de trabajo y en `3727228` (R41) | Iguales | `b07f5731cd089f54f1ec552c615ed5c0` en los dos |
+| Lectura de `docs/enforcement.md:1062-1075` | #57 para las escrituras; #59 para envoltorios y subshells | Así |
+
 ## Archivos tocados
 
 | Archivo | Cambio | Task | R |
@@ -145,7 +158,8 @@ se trata abajo.
   `find … -exec sort -o …` se permiten (el guard mira solo el primer comando del segmento), y
   `(git commit -m x)` o `{ git commit -m x; }` de un agente que no es el leader también (el
   token es `(git`). Ya pasaba antes. Se añadió una frase a la viñeta «Escrituras que el guard no
-  ve» de `docs/enforcement.md` y la remito al issue #57 (ver «Issues sugeridos»).
+  ve» de `docs/enforcement.md` y la remito al issue #59 (ver «Issues sugeridos»; corregido en la
+  vuelta 2: antes decía #57).
 - Con R8 un segmento de solo asignaciones deja de impedir la inercia (`PATH=. ; ls …`, `IFS=…`):
   es lo que pide el spec (A5) y solo cambia qué literales se enmascaran; queda dentro de «el guard
   es heurístico» (la capa 3 cubre lo que llegue a un commit).
@@ -181,7 +195,7 @@ se trata abajo.
 | R25 | Inspección de `docs/enforcement.md`: «Permisos por agente» (viñetas de `Bash` y `PowerShell`), «Destino real de escritura vs. texto citado» («Siguen leyéndose como destino real») y «Qué escribe cada agente»; `git diff docs/enforcement.md` | Textos de `design.md` §5.1.1 | Presentes en las cuatro anclas (`sort -o\|--output`, `/o\|/output`, `git … --output`, `git archive -o`, `git format-patch -o\|--output-directory`, «`--output-indicator-new`») |
 | R26 | Inspección de `docs/enforcement.md`: lista de texto inerte (consumidores), «Regla por comando» y «Regla por comando en PowerShell» | Textos de §5.1.2 | Presentes: `git commit` con `-F -`, `-F-`, `--file=-`, `--file -`; asignaciones sin espacios, `<>;&\|`, acentos graves ni `$(`; palabras de PowerShell fuera de los literales simples y de los dobles sin `$(` |
 | R27 | Inspección de `docs/enforcement.md`, «Permisos por agente», viñeta «Cómo se detectan `git commit`, `git push`, `git merge` y `git pull`» (tras la de `git merge`) | Texto de §5.1.3 | Presente, línea 52 |
-| R28 | Inspección de `docs/enforcement.md`, «Limitaciones conocidas»: viñetas «Escrituras que el guard no ve», «Programas que ejecutan texto en un comando inerte», «Opciones de salida de `sort`», «Subcomandos de control en un comando no inerte…» y «Asignaciones con espacios o `<>;&\|`»; tabla L1-L18 | Texto de §5.1.4 | Presentes (L1-L18 sin ningún ejemplo quitado); la primera y la segunda citan el issue #57 |
+| R28 | Inspección de `docs/enforcement.md`, «Limitaciones conocidas»: viñetas «Escrituras que el guard no ve», «Programas que ejecutan texto en un comando inerte», «Opciones de salida de `sort`», «Subcomandos de control en un comando no inerte…» y «Asignaciones con espacios o `<>;&\|`»; tabla L1-L18 | Texto de §5.1.4 | Presentes (L1-L18 sin ningún ejemplo quitado); la primera y la segunda citan el issue #57; los envoltorios y subshells, el #59 (vuelta 2) |
 | R29 | `grep -n "git commit -F -" docs/enforcement.md` | Solo en la regla de consumidores y en el ejemplo de `git tag -F -` | Una línea (1021): «`git commit -F -` cuenta como consumidor de solo texto», dentro del ejemplo de `git tag -F -`; la regla de consumidores usa «`git commit` cuando lee el mensaje… (`-F -`, …)» |
 | R30 | Inspección de `docs/verification.md`, punto 3 | Título «texto citado, redirección real, copias y opciones de salida», las 9 filas de §5.2 y la fila de scope, filas de las features 24, 29 y 33 intactas | Presentes (líneas 332, 356-364, 392); `git diff` solo añade filas y cambia el título |
 | R31 | Inspección de `docs/verification.md`, «Cómo ejecutarlo sin armar rutas por partes» | Pasos de §7 con las frases de `<dir>` literal y de que el arnés no ejecuta el comando; 6 KB, `cat` con heredoc entrecomillado | Presentes en los pasos 1 y 2 (líneas 397-416) y el párrafo del `reviewer` tras el paso 5 |
@@ -216,8 +230,8 @@ con agentes reales sobre el guard ya promovido.
 
 ## Issues sugeridos
 
-1. **Cubrir envoltorios, subshells y grupos en el guard** (se puede acumular al issue #57, que
-   ya recoge las escrituras y ejecuciones que el guard no ve).
+1. **Cubrir envoltorios, subshells y grupos en el guard** (es el issue #59, creado por decisión
+   del humano; el #57 recoge las demás escrituras y ejecuciones que el guard no ve).
    - Criterios de aceptación:
      - [ ] Un comando precedido por un envoltorio (`timeout`, `nice`, `nohup`, `time`, `xargs`,
        `find -exec`) se analiza como el comando que envuelve: `timeout 5 rm README.md` y

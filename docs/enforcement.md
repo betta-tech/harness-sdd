@@ -1066,11 +1066,11 @@ está definida.
   `git stash`, `git reset --hard`, `git switch` y `git checkout <rama>` sin rutas
   tras `--`, los archivos que nombra un parche de `git apply` o `git am`,
   `--pathspec-from-file` y las variables `GIT_TRACE…=<ruta absoluta>` como prefijo.
-  Tampoco pasan por la lista de escritura ni por la regla de scope. Con un
-  envoltorio delante (`timeout 5 rm x`, `nice sort -o x`, `xargs`) el guard no ve el
-  destino de ningún comando, ni el subcomando de control dentro de `( … )` o
-  `{ …; }`. La capa 3 cubre lo que llegue a un commit. Modelarlo queda para el
-  issue #57.
+  Tampoco pasan por la lista de escritura ni por la regla de scope. La capa 3
+  cubre lo que llegue a un commit. Modelarlo queda para el issue #57.
+  Con un envoltorio delante (`timeout 5 rm x`, `nice sort -o x`, `xargs`) el guard
+  no ve el destino de ningún comando, ni el subcomando de control dentro de
+  `( … )` o `{ …; }`. Eso queda para el issue #59.
 - **Programas que ejecutan texto en un comando inerte:** `git grep -O<programa>`
   (`--open-files-in-pager`) y `rg --pre <programa>`. También en el issue #57.
 - **Opciones de salida de `sort`:** en PowerShell `sort` es el alias de
