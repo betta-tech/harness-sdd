@@ -6,12 +6,12 @@
 
 ## Sesión actual
 
-- **Agente:** _—_
-- **Inicio:** _—_
+- **Agente:** leader
+- **Inicio:** 2026-12-29
 
 ### Plan
 
-_—_
+Push y PR de la feature `done`.
 
 ### Notas
 
@@ -19,7 +19,7 @@ _—_
 
 ### Intervenciones del humano
 
-_—_
+- 2026-12-29 — decisión — agente: leader — pide hacer push de la rama de la feature («hace el push»)
 
 ### Próximo paso
 
