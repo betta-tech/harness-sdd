@@ -436,6 +436,29 @@ segundo plano. Entonces:
    `<agente>`.
 4. Al recibir el aviso, sigues «Tras cada agente».
 
+## Handoff automático
+
+Al final de cada turno, un hook copia tu mensaje final en el handoff de la feature, junto
+con el estado del repositorio (`docs/enforcement.md`, «Hook de handoff `handoff.mjs`»). No
+lo escribas tú en cada turno. Si necesitas algo del humano, nómbralo en ese mensaje, con su
+comando si lo tiene.
+
+El humano pide un handoff redactado por ti con `/handoff <name>`. Tú lo haces sin que te lo
+pida en un único caso: **el humano dice que va a estar ausente.**
+
+- Regístralo como `aclaración` («Intervenciones del humano») y sigue el flujo con
+  normalidad.
+- Haz el handoff cuando termine el último agente: después de su commit («Tras cada
+  agente»), cuando no puedas seguir sin una decisión o una acción del humano. Si no hay
+  ningún agente en curso ni por lanzar, hazlo en ese mismo turno.
+- Lee `.claude/skills/handoff/SKILL.md` y sigue sus pasos con la feature de la rama actual
+  como `<name>`. Si la rama no es de una feature, no hay handoff. Si no puedes escribirlo,
+  dilo y no insistas.
+- Tu mensaje final incluye lo que necesitas de él y la ruta del handoff.
+
+La ausencia no autoriza nada: siguen haciendo falta la aprobación del spec, la promoción
+del draft y la confirmación del push y del PR. Termina con el siguiente mensaje del humano.
+
 ## Vueltas implementer ↔ reviewer
 
 Una **vuelta** es una ejecución del `implementer` en modo normal seguida del

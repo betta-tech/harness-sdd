@@ -37,6 +37,7 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 - 2026-12-29 — aclaración — agente: leader — sobre Q7: «me gusta»; entiende que hay un handoff sin costo y otro más completo al avisar que se ausenta, y pregunta por qué el hook no cuesta. Todavía sin «aprobado» explícito
 - 2026-12-29 — aclaración — agente: leader — pregunta si el archivo que escribe el hook sirve cuando se corta todo y no queda contexto
 - 2026-12-29 — aprobación — agente: leader — «apruebo»: aprueba el spec revisado, con el hook que escribe el handoff al final de cada turno (Q7)
+- 2026-12-29 — decisión — agente: leader — informa que ejecutó la promoción del draft («Ya está promovido»)
 
 ### Próximo paso
 
