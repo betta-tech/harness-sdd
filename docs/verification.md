@@ -329,7 +329,7 @@ feature `harness` es una de esas comprobaciones, no un test:
    El arnés puede escribir el registro de la raíz temporal para preparar un estado
    (entrada caducada, registro dañado), nunca el del repositorio.
 
-   **Casos obligatorios del guard: texto citado y redirección real.** El humo del
+   **Casos obligatorios del guard: texto citado, redirección real y copias.** El humo del
    hook incluye siempre estos casos, con su resultado esperado (`leader` es un
    `agent_type` vacío; «⏎» indica un salto de línea real dentro del payload):
 
@@ -341,6 +341,46 @@ feature `harness` es una de esas comprobaciones, no un test:
    | `Select-String` con `<n>` | `leader` | `PowerShell` | `Select-String -Pattern '<n>' docs/specs.md` | 0 |
    | Redirección real | `leader` | `Bash` | `echo x > README.md` | 2 |
    | Redirección real | `leader` | `PowerShell` | `'x' > README.md` | 2 |
+   | Copia desde rutas protegidas hacia fuera | `spec_author` | `Bash` | `cp -r scripts harness.json <dir>/` | 0 |
+   | Copia de un archivo de enforcement hacia fuera | `implementer` | `Bash` | `cp scripts/harness_common.mjs <dir>/c.mjs` | 0 |
+   | Copia hacia una ruta protegida | `leader` | `Bash` | `cp <dir>/h.json harness.json` | 2 |
+   | Copia hacia un archivo de enforcement | `implementer` | `Bash` | `cp <dir>/c.mjs scripts/harness_common.mjs` | 2 |
+   | Movimiento desde una ruta protegida | `leader` | `Bash` | `mv harness.json <dir>/h.json` | 2 |
+   | Copia con enlace | `leader` | `Bash` | `cp -l harness.json <dir>/h.json` | 2 |
+   | Copia desde una ruta protegida hacia fuera | `spec_author` | `PowerShell` | `Copy-Item -Path harness.json -Destination <dir>/h.json` | 0 |
+   | Copia hacia una ruta protegida | `leader` | `PowerShell` | `Copy-Item <dir>/h.json harness.json` | 2 |
+   | Movimiento desde una ruta protegida | `leader` | `PowerShell` | `Move-Item harness.json <dir>/h.json` | 2 |
+   | Copia hacia un archivo de enforcement con la opción tras los argumentos | `implementer` | `Bash` | `POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks` | 2 |
+   | Copia con `cp` y `-LP` hacia una ruta protegida | `leader` | `PowerShell` | `cp <dir>/x -LP scripts` | 2 |
+   | Copia con `cp` y `-LP` delante hacia una ruta fuera de la lista del agente | `spec_author` | `PowerShell` | `cp -LP <dir>/x progress/x.md` | 2 |
+
+   **Catálogo de copias.** Si la feature cambia `.claude/hooks/guard.mjs`,
+   `scripts/harness_common.mjs`, `protected_paths` o `agent_write_paths` de
+   `harness.json`, o el `PreToolUse` de `.claude/settings.json`, el humo del hook
+   incluye también cada fila del «Catálogo de copias hacia fuera del repositorio» de
+   `docs/enforcement.md`, con su agente, su herramienta, su comando y su resultado
+   (`<dir>` y «⏎», como en la tabla anterior). Si una fila no da su resultado, o se
+   corrige el cambio, o la feature actualiza esa fila del catálogo y lo declara en su
+   spec.
+
+   **Casos obligatorios del guard: scope de la feature.** En un repositorio git
+   temporal (copia de la raíz que se prueba) con `dev_dirs` `frontend/` y
+   `backend/` y dos features: `specs/1-app/` (`scope` `app`, con
+   `` `docs/architecture.md` `` en la tabla de `## Documentación que se corrige` de
+   su `design.md`) y `specs/2-harness/` (`scope` `harness`). La rama es la de la
+   columna:
+
+   | Caso | Rama | Agente | Herramienta | Entrada | Esperado |
+   |------|------|--------|-------------|---------|----------|
+   | `app` admite `dev_dirs` | `1_app` | `implementer` | `Write` | `frontend/src/a.js` | 0 |
+   | `app` admite su documentación corregida | `1_app` | `implementer` | `Write` | `docs/architecture.md` | 0 |
+   | `app` bloquea el harness | `1_app` | `implementer` | `Write` | `docs/specs.md` | 2, `regla de scope` |
+   | `app` bloquea `progress/` | `1_app` | `leader` | `Bash` | `touch progress/nota.md` | 2, `regla de scope` |
+   | `harness` admite `<d>docs/` | `2_harness` | `implementer` | `Write` | `backend/docs/architecture.md` | 0 |
+   | `harness` admite el harness | `2_harness` | `implementer` | `Write` | `docs/specs.md` | 0 |
+   | `harness` bloquea el código | `2_harness` | `implementer` | `Write` | `backend/src/a.js` | 2, `regla de scope` |
+   | `harness` bloquea el código (shell) | `2_harness` | `implementer` | `Bash` | `rm backend/src/a.js` | 2, `regla de scope` |
+   | Sin feature de la rama | `main` | `implementer` | `Write` | `backend/src/a.js` | 0 |
 
    **Cómo ejecutarlo sin armar rutas por partes.**
 
@@ -350,7 +390,10 @@ feature `harness` es una de esas comprobaciones, no un test:
       lo ejecuta con `sh -c`, `CLAUDE_PROJECT_DIR=<raíz>` y el payload JSON
       (`tool_name`, `agent_type`, `tool_input`) por stdin; imprime el caso, el
       código y la primera línea de stderr. Los payloads van **literales** en el
-      script: rutas protegidas, `>` y saltos de línea tal cual.
+      script: rutas protegidas, `>` y saltos de línea tal cual. `<dir>` en un
+      comando de la tabla es la ruta absoluta literal de ese directorio temporal. El
+      arnés solo lanza el hook con el payload: no ejecuta el comando (un `mv` o un
+      `cp` de la tabla no mueve ni copia nada).
    2. El arnés se escribe en **su propia llamada**: con la herramienta `Write`
       (quien la tenga) o con `cat > <dir>/humo.mjs <<'EOF' … EOF` como único comando
       de la llamada (delimitador entrecomillado; `cat` es de solo texto y el destino
@@ -460,6 +503,24 @@ feature `harness` es una de esas comprobaciones, no un test:
 7. **Smoke manual en Claude Code** (recomendado para cambios de enforcement):
    abrir Claude Code en la raíz y pedirle al leader que edite una ruta protegida;
    debe ver el mensaje `[harness] Bloqueado: ...`.
+8. **Regla de scope en git** (se exige cuando una feature cambia la regla de scope o
+   el cambio de solo scope de `scripts/harness_gate.mjs` o de
+   `scripts/harness_common.mjs`). En un repositorio temporal como el del punto 3, con
+   `core.hooksPath githooks`, las features en `in_progress` y una tercera,
+   `specs/3-vieja/`, sin `scope` (preparación con `HARNESS_BYPASS=1`), se commitea en
+   cada rama con el `githooks/pre-commit` real:
+
+   | Caso | Rama | Cambio en el índice | Esperado |
+   |------|------|---------------------|----------|
+   | `app` aceptado | `1_app` | `frontend/src/a.js` y `specs/1-app/history.md` | 0 |
+   | `app` rechazado | `1_app` | `docs/specs.md` y `specs/1-app/history.md` | 1, `regla de scope:` |
+   | `harness` aceptado | `2_harness` | `docs/x.md` y `specs/2-harness/history.md` | 0 |
+   | `harness` rechazado | `2_harness` | `backend/src/a.js` y `specs/2-harness/history.md` | 1, `regla de scope:` |
+   | Cambio de solo scope | `2_harness` | `specs/2-harness/history.md` y `specs/3-vieja/feature.json` con solo `scope` añadido | 0 |
+   | Solo scope y otra clave | `2_harness` | Ídem, con `status` cambiado también | 1, `varias carpetas de specs/` |
+
+   La CI (`--range`) aplica la misma regla sobre `BASE...HEAD`
+   (`docs/enforcement.md`, «Capa 3 — chequeo en git»).
 
 **Features con draft de enforcement** (`docs/enforcement.md`, «Draft de
 enforcement»). La evidencia previa a la promoción (`./init.sh`, humo del hook y

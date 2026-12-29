@@ -263,6 +263,17 @@ ni la «Comunicación con el leader» normales; el resto de reglas sigue vigente
   — pide cambios al spec primero.
 - ✅ Ante una duda, consulta `docs/knowledge/index.md` (índice único) y los
   archivos de módulo que liste para ese asunto antes de inventar o de bloquearte.
+- ✅ Para copiar una ruta protegida o un archivo de enforcement a una carpeta fuera
+  del repositorio (p. ej. para probarlo), usa una forma permitida del
+  «Catálogo de copias hacia fuera del repositorio» de `docs/enforcement.md`; el
+  draft de un archivo de enforcement se sigue creando con
+  `node scripts/draft_flow.mjs add`. Si el guard bloquea la copia, usa la
+  alternativa que el catálogo da para esa forma o reescríbela con una forma
+  permitida, con los mismos orígenes y un destino fuera del repositorio. No cambies
+  el destino a una ruta del repositorio ni armes rutas por partes para que el guard
+  no las vea. Si el guard bloquea una forma que el catálogo da como permitida, no
+  la rodees: anótalo en tu informe. Con el destino dentro del repositorio rige
+  «Si el guard te bloquea».
 - ✅ Eres el único agente que puede modificar las rutas protegidas de
   `harness.json` (salvo los archivos de enforcement); limítate a lo que pide
   `tasks.md`.
@@ -289,6 +300,14 @@ ni la «Comunicación con el leader» normales; el resto de reglas sigue vigente
   cambio contradice lo que dice o hace ese código, anota en la sección
   `## Issues sugeridos` de tu informe el título y los criterios de aceptación del
   issue que lo subsanaría, y sigue.
+- ❌ **Regla de scope.** En la rama de la feature, el guard y el pre-commit bloquean
+  lo que su `scope` no admite (`docs/enforcement.md`, «Regla de scope»). Si te
+  bloquea (`[harness] Bloqueado: regla de scope:`), no lo rodees con otra
+  herramienta, un intérprete ni un script de acción humana (esta regla prevalece
+  sobre «Si el guard te bloquea»): para en esa task sin marcarla, anota en tu informe
+  la ruta, la task y la primera línea del mensaje y termina con
+  `**Resultado:** blocked`. Si el spec necesita esa ruta, es un pedido de cambio al
+  spec.
 - ✅ Si una herramienta falla de manera inesperada, NO improvises un
   workaround. Para, anota el bloqueo en la Sesión actual de
   `specs/<name>/history.md`, pon `"status": "blocked"` en

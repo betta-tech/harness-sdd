@@ -43,3 +43,10 @@ Feature en spec_ready, en pausa por pedido del humano. No presentar el spec ni l
   - `status` → `spec_ready`.
 - **Preguntas abiertas:** Q1-Q7 en `process_spec_author.md`. El spec sigue la propuesta por defecto de cada una.
 - **Próximo:** puerta de aprobación humana.
+
+### 2026-12-29 — 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes (merge de origin/main)
+- **origin/main:** 3727228
+- **Archivos en conflicto:** ninguno
+- **Archivos de enforcement promovidos:** ninguno
+- **Drafts desfasados borrados:** ninguno
+- **Informes:** [process_reviewer_merge.md](process_reviewer_merge.md)

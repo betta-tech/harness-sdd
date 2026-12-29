@@ -161,7 +161,7 @@ sobrescríbelo):
 ### Feature `harness` (comprobaciones reproducibles)
 | R<n> | Comprobación (comando o inspección) | Resultado esperado | Resultado obtenido | ¿Cumple? |
 |------|-------------------------------------|--------------------|--------------------|----------|
-| R3 | `grep -n "Tests verdes" docs/specs.md` | Sin salida, código 1 | Sin salida, código 1 | [x] |
+| R3 | `grep -n "[T]ests verdes" docs/specs.md` | Sin salida, código 1 | Sin salida, código 1 | [x] |
 
 ## Tasks completas
 - T1: [x]
@@ -394,4 +394,12 @@ specs/<name>/process_reviewer_merge.md
   falla, no arreglarlo.
 - ✅ Ante una duda, consulta `docs/knowledge/index.md` (índice único) y los
   archivos de módulo que liste para ese asunto antes de inventar o de bloquearte.
+- ✅ Para copiar una ruta protegida a una carpeta fuera del repositorio (p. ej. para
+  probarla en la carpeta temporal de la sesión), usa una forma permitida del
+  «Catálogo de copias hacia fuera del repositorio» de `docs/enforcement.md`. Si el
+  guard bloquea la copia, usa la alternativa que el catálogo da para esa forma o
+  reescríbela con una forma permitida, con los mismos orígenes y un destino fuera
+  del repositorio. No cambies el destino a una ruta del repositorio ni armes rutas
+  por partes para que el guard no las vea. Si el guard bloquea una forma que el
+  catálogo da como permitida, no la rodees: anótalo en tu informe.
 - ✅ Sé concreto: cita líneas y archivos. Nada de feedback genérico.

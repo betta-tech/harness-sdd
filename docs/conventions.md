@@ -38,9 +38,8 @@ falla si alguno está roto.
 ## feature.json
 
 Campos vigentes: `name`, `order`, `title`, `description`, `status`,
-`acceptance`, `scope` (obligatorio en las features nuevas; las anteriores pueden no
-tenerlo) e `issue` (opcional). Sus tipos y su significado están en `docs/specs.md`,
-sección `feature.json`.
+`acceptance`, `scope` (obligatorio) e `issue` (opcional). Sus tipos y su significado
+están en `docs/specs.md`, sección `feature.json`.
 
 ## Tests
 
