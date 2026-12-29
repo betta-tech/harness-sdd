@@ -20,6 +20,7 @@ _—_
 ### Intervenciones del humano
 
 - 2026-12-29 — decisión — agente: leader — pide el push de la rama de la feature («hace el push»)
+- 2026-12-29 — aprobación — agente: leader — confirma la creación del PR contra `main` («sí, creá el PR»)
 
 ### Próximo paso
 
