@@ -6,8 +6,8 @@
 
 ## Sesión actual
 
-- **Agente:** leader
-- **Inicio:** 2026-12-29
+- **Agente:** _—_
+- **Inicio:** _—_
 
 ### Plan
 
@@ -15,15 +15,15 @@ _—_
 
 ### Notas
 
-- 2026-12-29 — leader: creados el issue #61 «Analizar como comando en un comando no inerte solo los literales que se ejecutan» (https://github.com/Emanuel5325/harness-sdd/issues/61) y el #62 «No tomar como destino de rm las palabras de un literal de echo tras punto y coma» (https://github.com/Emanuel5325/harness-sdd/issues/62), ambos scope harness y dependientes del #34
+_—_
 
 ### Intervenciones del humano
 
-- 2026-12-29 — decisión — agente: leader — el humano confirma crear los dos issues sugeridos por el reviewer (A: analizar como comando solo los literales que se ejecutan en un comando no inerte; B: no tomar como destino de `rm` las palabras de un literal de `echo` tras `;`) y autoriza el push de la rama `34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes`
+_—_
 
 ### Próximo paso
 
-Crear los issues A y B con `gh issue create`, hacer el push y preguntar por el PR.
+_—_
 
 ## Bitácora
 
@@ -115,3 +115,11 @@ Crear los issues A y B con `gh issue create`, hacer el push y preguntar por el P
   - 2026-12-29 — aprobación — agente: leader — el humano informa que ejecutó la promoción del draft `.claude/hooks/guard.mjs` (hash 871a730; `check` y `./init.sh` salen con 0) y pide proceder con el commit y el reviewer
 - **Scripts de acción humana borrados:** ninguno (no existía `progress/human_actions/34-…/`).
 - **Próximo:** integración de la rama (push y PR a petición del humano).
+
+### 2026-12-29 — 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes (push y PR)
+- **Agente:** leader.
+- **Cambios:** creados los issues #61 (analizar como comando solo los literales que se ejecutan en un comando no inerte) y #62 (no tomar como destino de `rm` las palabras de un literal de `echo` tras `;`), ambos scope harness y dependientes del #34. Push de la rama `34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes` y PR #63 contra main (https://github.com/Emanuel5325/harness-sdd/pull/63).
+- **Intervenciones del humano:**
+  - 2026-12-29 — decisión — agente: leader — el humano confirma crear los dos issues sugeridos por el reviewer (A: analizar como comando solo los literales que se ejecutan en un comando no inerte; B: no tomar como destino de `rm` las palabras de un literal de `echo` tras `;`) y autoriza el push de la rama `34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes`
+  - 2026-12-29 — decisión — agente: leader — el humano confirma crear el PR de la rama contra main
+- **Próximo:** revisión e integración del PR #63 por el humano.
