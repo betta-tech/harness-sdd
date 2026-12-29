@@ -24,6 +24,7 @@ Fase de spec (Caso A) y puerta de aprobación humana.
 
 - 2026-12-28 — decisión — agente: leader — comenzar el desarrollo del issue #46 con scope `harness`
 - 2026-12-29 — pedido de cambio — agente: leader — no aprueba el spec y pide cambios: Q1 ok (propuesta por defecto); Q2: toda operación exige token válido y roles correctos, y todo va obligatoriamente por HTTPS; Q3: excepciones al token: login, registro, recuperación de contraseña y health check; la renovación del token se hace con el token sin vencer y, si venció, hay que hacer un nuevo login; Q4: no crear ningún issue, sino guardar su contenido como pendiente en la documentación del harness, para desarrollarlo al principio del desarrollo de la app
+- 2026-12-29 — pedido de cambio — agente: leader — Q6: además puede haber tokens que no posean roles; Q7: HTTPS obligatorio también en las llamadas a aplicaciones externas; Q5 y Q8 quedan con la propuesta por defecto (no respondidas)
 
 ### Próximo paso
 
