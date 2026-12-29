@@ -6,33 +6,20 @@
 
 ## Sesión actual
 
-- **Agente:** implementer
-- **Inicio:** 2026-12-29
+- **Agente:** _—_
+- **Inicio:** _—_
 
 ### Plan
 
-Plan: las tasks T1..T4 de specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/tasks.md
+_—_
 
 ### Notas
 
-- 2026-12-28 — leader: rama create `46_forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas` (origin/main 648fb49)
-- 2026-12-28 — leader: terminó spec_author — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_spec_author.md
-
-- 2026-12-29 — leader: terminó spec_author — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_spec_author.md
-
-- 2026-12-29 — leader: terminó spec_author — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_spec_author.md
-
-- 2026-12-29 — leader: rama resume `46_forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas` (origin/main 648fb49); inicio de la implementación
-- 2026-12-29 — leader: terminó implementer — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_implementer.md
-- 2026-12-29 — leader: vuelta 1/3 — APPROVED — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_reviewer.md
+_—_
 
 ### Intervenciones del humano
 
-- 2026-12-28 — decisión — agente: leader — comenzar el desarrollo del issue #46 con scope `harness`
-- 2026-12-29 — pedido de cambio — agente: leader — no aprueba el spec y pide cambios: Q1 ok (propuesta por defecto); Q2: toda operación exige token válido y roles correctos, y todo va obligatoriamente por HTTPS; Q3: excepciones al token: login, registro, recuperación de contraseña y health check; la renovación del token se hace con el token sin vencer y, si venció, hay que hacer un nuevo login; Q4: no crear ningún issue, sino guardar su contenido como pendiente en la documentación del harness, para desarrollarlo al principio del desarrollo de la app
-- 2026-12-29 — pedido de cambio — agente: leader — Q6: además puede haber tokens que no posean roles; Q7: HTTPS obligatorio también en las llamadas a aplicaciones externas; Q5 y Q8 quedan con la propuesta por defecto (no respondidas)
-- 2026-12-29 — aclaración — agente: leader — aprobación condicionada del spec: «si no hay más preguntas, dejo mi aprobación»; el informe del spec_author trae Q9-Q11, así que la feature sigue en `spec_ready` hasta que las responda
-- 2026-12-29 — aprobación — agente: leader — acepta las propuestas por defecto de Q9, Q10 y Q11 («acepto las tres propuestas»): se cumple la condición y el spec queda aprobado
+_—_
 
 ### Próximo paso
 
@@ -59,3 +46,14 @@ _—_
 - **Agente:** spec_author.
 - **Cambios:** se aplica el segundo pedido de cambio del 2026-12-29: tokens válidos sin roles, acceso declarado por cada operación y HTTPS en las llamadas a servicios externos; el pendiente de `docs/architecture.md` se alinea con ambos. `requirements.md` (cambian R7, R16, R17, R18 y R20, se añaden R22 y R23), `design.md` y `tasks.md` (T1-T4); `status` sigue en `spec_ready`. Informe con las preguntas Q9-Q11 en `process_spec_author.md`.
 - **Próximo:** el humano aprueba el spec o pide cambios.
+
+### 2026-12-29 — 46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas (implementación y cierre)
+- **Agente:** implementer.
+- **Cambios:** T1-T4: `## Acceso a datos` en `frontend/docs/architecture.md`, `## Seguridad de la API` y `## Datos del exterior` en `backend/docs/architecture.md`, y `## Pendientes para el inicio de la app` en `docs/architecture.md`. Review `APPROVED` en la vuelta 1/3; `status` pasa a `done`.
+- **Intervenciones del humano:**
+  - 2026-12-28 — decisión — agente: leader — comenzar el desarrollo del issue #46 con scope `harness`
+  - 2026-12-29 — pedido de cambio — agente: leader — no aprueba el spec y pide cambios: Q1 ok (propuesta por defecto); Q2: toda operación exige token válido y roles correctos, y todo va obligatoriamente por HTTPS; Q3: excepciones al token: login, registro, recuperación de contraseña y health check; la renovación del token se hace con el token sin vencer y, si venció, hay que hacer un nuevo login; Q4: no crear ningún issue, sino guardar su contenido como pendiente en la documentación del harness, para desarrollarlo al principio del desarrollo de la app
+  - 2026-12-29 — pedido de cambio — agente: leader — Q6: además puede haber tokens que no posean roles; Q7: HTTPS obligatorio también en las llamadas a aplicaciones externas; Q5 y Q8 quedan con la propuesta por defecto (no respondidas)
+  - 2026-12-29 — aclaración — agente: leader — aprobación condicionada del spec: «si no hay más preguntas, dejo mi aprobación»; el informe del spec_author trae Q9-Q11, así que la feature sigue en `spec_ready` hasta que las responda
+  - 2026-12-29 — aprobación — agente: leader — acepta las propuestas por defecto de Q9, Q10 y Q11 («acepto las tres propuestas»): se cumple la condición y el spec queda aprobado
+- **Próximo:** el leader commitea el cierre. Queda sin resolver la observación 1 de `process_reviewer.md` (`README.md`, «Adoptarlo en un proyecto», paso 3: quien adopte el harness copiará también `## Acceso a datos`).

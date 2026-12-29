@@ -2,8 +2,8 @@
 
 **Resultado:** done
 
-Vuelta 1/3. `scope`: `harness`. T1-T4 marcadas en `tasks.md`. Sin commits. `status` sigue
-en `in_progress`.
+Vuelta 1/3. `scope`: `harness`. T1-T4 marcadas en `tasks.md`. Sin commits. Review
+`APPROVED`; `status` en `done` (ver «Cierre»).
 
 ## Archivos
 
@@ -75,3 +75,15 @@ V6: código 0
 [WARN]  backend/: comando de auditoría por definir (tbd): no se ejecuta
 [OK]    Entorno listo. Puedes empezar a trabajar.
 ```
+
+## Cierre
+
+Segunda invocación, tras `APPROVED` en la vuelta 1/3 (`process_reviewer.md`).
+
+- `feature.json`: `status` `done`.
+- `history.md`: entrada de cierre en la Bitácora, con las cinco intervenciones del humano
+  copiadas literalmente; la Sesión actual vuelve a la plantilla.
+- Sin `draft/` ni `progress/human_actions/`: no hay nada que borrar.
+- `./init.sh` tras el cierre: código 0, `Entorno listo`; los seis `[WARN]` de comandos en
+  `tbd` son los de «Salida de las comprobaciones».
+- Sin commits.
