@@ -16,16 +16,18 @@ _—_
 ### Notas
 
 - 2026-12-27 — leader: rama create 34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes; origin/main 14245ba
+- 2026-12-29 — leader: rama resume 34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes; origin/main 3727228
 
 ### Intervenciones del humano
 
 - 2026-12-27 — decisión — agente: leader — el humano pide desarrollar el issue 34 con scope harness
 - 2026-12-27 — pedido de cambio — agente: leader — el humano pide esperar otro desarrollo y detener al spec_author (no se pudo detener; terminó solo en spec_ready). No se avanza a la aprobación hasta nuevo aviso
 - 2026-12-29 — pedido de cambio — agente: leader — el humano pide sincronizar la rama con origin/main (/sync-main), que ya integra el issue 33 (origin/main 3727228)
+- 2026-12-29 — pedido de cambio — agente: leader — el humano pide cambios al spec: que el spec_author reanalice lo que escribió contra lo nuevo de origin/main (issue 33 y demás cambios integrados en el merge 238709e)
 
 ### Próximo paso
 
-Feature en spec_ready, en pausa por pedido del humano. No presentar el spec ni lanzar agentes hasta su aviso.
+Relanzar al spec_author para reanalizar el spec contra el origin/main integrado; después, puerta de aprobación humana.
 
 ## Bitácora
 
