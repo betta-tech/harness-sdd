@@ -56,6 +56,23 @@
 - **Solo el leader hace commits.** Los commits de una feature van en su rama
   `<id>_<slug>`. Push únicamente si el humano lo pide o lo confirma, y el PR
   solo se crea con la confirmación del humano.
+- **Edita solo con `Edit` o `Write`.** Los archivos del repositorio se crean y modifican
+  con esas herramientas, no con scripts escritos para la ocasión (`node -e`,
+  `python -c`), heredocs hacia un intérprete (`node <<'EOF'`) ni redirecciones de `Bash`
+  (`>`, `>>`): el guard analiza ese texto como comandos y puede bloquearlo
+  (`docs/enforcement.md`, «Limitaciones conocidas»). Excepción: un agente sin `Edit` ni
+  `Write` (el `reviewer`) escribe su informe con `cat > <ruta absoluta> <<'EOF'` en una
+  llamada propia, sin encadenar nada.
+- **Un `git commit` con mensaje multilínea va solo en su llamada.** No le encadenes otra
+  comprobación ni ningún otro comando (`&& ./init.sh`, `; gh pr list`): el guard puede
+  leer el mensaje como comandos y bloquearlo, p. ej. por un correo entre `<` y `>`. Regla
+  temporal, hasta que el guard corrija ese falso positivo (issue #41 del repositorio del
+  harness).
+- **Para escribir o borrar con `Bash`, rutas absolutas.** Al borrar, mover o copiar
+  archivos, o al escribir fuera del repositorio, usa la ruta absoluta (en Windows,
+  `C:/...`), no `cd` seguido de una ruta relativa: el guard la resuelve contra la raíz del
+  repositorio y bloquea aunque el destino esté fuera de él. Regla temporal, hasta que el
+  guard lo corrija (issue #41 del repositorio del harness).
 - **El flujo sigue el diagrama de `docs/protocol.md`.** El leader commitea tras
   cada agente y no se lanza ningún agente con el worktree sucio (lo impone un
   hook). Los agentes se comunican solo por sus informes.
