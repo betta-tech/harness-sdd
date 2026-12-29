@@ -29,6 +29,7 @@ Implementación (vuelta 1/3): las tasks T1..T6 de specs/55-documentar-como-edita
 - 2026-12-29 — pedido de cambio — agente: leader — el issue #55 se actualizó (por un error en otra sesión): actualizar la feature y avisar al `spec_author`. La actualización es un comentario del issue (2026-12-29T14:06:05Z; el body no cambió): mientras #41 siga abierto, para escribir o borrar con Bash se usan rutas absolutas (`C:/...`), no `cd` seguido de rutas relativas
 - 2026-12-29 — aprobación — agente: leader — aprueba el spec (sin cambios; Q1-Q3 quedan con las propuestas por defecto)
 - 2026-12-29 — decisión — agente: leader — sumar a los issues del guard los bloqueos vistos hoy (comentario en #41 para el `grep` con `git commit`; en #43 para el script de solo lectura con función flecha)
+- 2026-12-29 — aclaración — agente: leader — informa que ejecutó la promoción del draft de `.claude/agents/reviewer.md` («listo»)
 
 ### Próximo paso
 
