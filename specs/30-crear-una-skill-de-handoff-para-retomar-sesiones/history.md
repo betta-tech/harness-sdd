@@ -19,6 +19,7 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 - 2026-12-29 — leader: terminó spec_author — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
 
 - 2026-12-29 — leader: terminó spec_author (revisión por Q4) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
+- 2026-12-29 — leader: terminó spec_author (análisis de costo) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
 
 ### Intervenciones del humano
 
@@ -48,3 +49,8 @@ Esperar la aprobación humana del spec (`spec_ready`).
 - **Agente:** spec_author.
 - **Cambios:** handoff automático (R22-R34; cambian R2 y R5): por ausencia del humano y por caché a punto de vencer, con un hook nuevo. `design.md`, `tasks.md` (T1-T11) y `process_spec_author.md` actualizados. No reemplaza requisitos de otras features. La feature sigue en `spec_ready`.
 - **Próximo:** el humano responde Q6; con preguntas abiertas, su aprobación condicional no se aplica.
+
+### 2026-12-29 — 30-crear-una-skill-de-handoff-para-retomar-sesiones (costo del handoff en cada turno)
+- **Agente:** spec_author.
+- **Cambios:** análisis de costo en `design.md` §7, medido sobre los transcripts de 43 sesiones. El spec pasa a un hook que escribe el handoff al final de cada turno sin usar el modelo (R35-R42; cambian R2, R14, R22 y R32-R34). Reemplaza al aviso de los 55 minutos: se retiran R26-R31. `tasks.md` y `process_spec_author.md` actualizados. No reemplaza requisitos de otras features. La feature sigue en `spec_ready`.
+- **Próximo:** el humano responde Q7 y aprueba el spec o pide cambios.

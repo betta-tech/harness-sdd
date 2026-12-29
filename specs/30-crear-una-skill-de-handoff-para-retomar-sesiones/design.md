@@ -16,40 +16,35 @@
 - El handoff de la feature 13 que cita el issue ya no está en la carpeta madre. La
   plantilla se basa en los dos que hay, de las features 26 y 44.
 
-**La caché, según la documentación de Claude Code** (`code.claude.com/docs`, páginas
-`prompt-caching`, `hooks`, `scheduled-tasks` y `statusline`, consultadas el 2026-12-29;
-versión instalada: 2.1.358):
+**La caché y el fin de turno, según la documentación de Claude Code**
+(`code.claude.com/docs`, páginas `prompt-caching`, `hooks` y `settings`, consultadas el
+2026-12-29):
 
-- **Cuánto dura.** Una hora desde la última respuesta con una suscripción de Claude dentro
-  del uso incluido; cinco minutos con clave de API, con un proveedor de nube o al pasar a
-  créditos de uso. Cada respuesta reinicia el plazo. En la transcripción de la sesión en
-  que se redactó este spec, las respuestas usan la de una hora.
-- **El leader no se entera.** Ningún evento de hook avisa de que la caché está por vencer,
-  y entre turnos el leader no se ejecuta.
-- **Sí se lo puede despertar.** Un hook con `asyncRewake: true` corre en segundo plano y,
-  si termina con código 2, despierta de inmediato una sesión inactiva y le pasa su stderr.
-  Registrado en `Stop`, puede esperar 55 minutos y avisar. No gasta tokens mientras espera.
-- **Límites.** Solo funciona con la sesión abierta y la PC encendida. La duración de la
-  caché no llega en los datos de `Stop`: hay que leerla de la transcripción
-  (`message.usage.cache_creation`), cuyo formato puede cambiar. Si no se reconoce, no se
-  avisa (R28).
+- La caché de la conversación principal dura una hora desde la última respuesta con una
+  suscripción de Claude dentro del uso incluido, y cinco minutos con clave de API, con un
+  proveedor de nube o al pasar a créditos de uso.
+- El hook `Stop` corre cada vez que el leader termina un turno. Recibe el texto de su
+  último mensaje (`last_assistant_message`) y las tareas en segundo plano
+  (`background_tasks`). Los hooks de un mismo evento corren en paralelo.
 
-`asyncRewake` está documentado, pero no se probó en este repositorio: lo comprueba la
-prueba real de §6.
+**Decisión.** Un hook `Stop` escribe el handoff al final de cada turno, sin usar el modelo
+(§4.6). Así el archivo ya existe cuando la caché vence, y no hace falta despertar al leader
+a los 55 minutos, como pedía la versión anterior de este spec. El análisis de costo está
+en §7.
 
 ## 2. Archivos
 
 | Archivo | Cambio | Enforcement | R<n> |
 |---------|--------|-------------|------|
 | `.claude/skills/handoff/SKILL.md` | nuevo (§3) | **sí**: draft `draft/_claude/skills/handoff/SKILL.md.draft` | R1-R14 |
-| `.claude/hooks/handoff_cache.mjs` | nuevo (§4.6) | **sí**: draft `draft/_claude/hooks/handoff_cache.mjs.draft` | R26, R28-R31 |
-| `.claude/agents/leader.md` | sección «Handoff automático» (§4.5) | **sí**: draft `draft/_claude/agents/leader.md.draft` | R22-R25, R27 |
+| `.claude/hooks/handoff.mjs` | nuevo (§4.6) | **sí**: draft `draft/_claude/hooks/handoff.mjs.draft` | R14, R35-R41 |
+| `.claude/agents/leader.md` | sección «Handoff automático» (§4.5) | **sí**: draft `draft/_claude/agents/leader.md.draft` | R22-R25, R42 |
 | `.claude/settings.json` | hook y permisos (§4.7) | **sí**: draft `draft/_claude/settings.json.draft` | R32 |
 | `scripts/init.mjs` | dos líneas en `BASE_FILES` (§4.1) | **sí**: draft `draft/scripts/init.mjs.draft` | R20, R33 |
 | `README.md` | sección nueva y árbol (§4.2) | no | R15-R18, R34 |
 | `AGENTS.md` | fila en el mapa (§4.3) | no | R18 |
-| `docs/index.md` | entradas `/handoff` y `handoff_cache.mjs` (§4.4) | no | R19, R34 |
-| `docs/enforcement.md` | sección del hook de caché (§4.8) | no | R34 |
+| `docs/index.md` | entradas `/handoff` y `handoff.mjs` (§4.4) | no | R19, R34 |
+| `docs/enforcement.md` | sección del hook de handoff (§4.8) | no | R34 |
 
 No cambian los demás agentes, `guard.mjs`, `protocol.mjs` ni `harness.json`.
 
@@ -73,7 +68,7 @@ disable-model-invocation: true
 
 Escribe el handoff de la feature `$ARGUMENTS` (en adelante, `<name>`; en un handoff
 automático, la feature de la rama actual). Lo ejecuta el leader en la sesión principal:
-cuando el humano invoca `/handoff` o en los casos de `.claude/agents/leader.md`, «Handoff
+cuando el humano invoca `/handoff` o en el caso de `.claude/agents/leader.md`, «Handoff
 automático».
 
 **No modifiques nada dentro del repositorio ni de sus worktrees:** no edites
@@ -104,7 +99,7 @@ escribes es el handoff.
    | Worktree y rama | `git rev-parse --show-toplevel` y `git branch --show-current`. Si la rama no es la de `node scripts/branch_flow.mjs name <name>`, dilo |
    | Estado | `status` de `specs/<name>/feature.json` |
    | Vuelta | La última nota `vuelta <k>/3 — <veredicto>` de la «Sesión actual» de `specs/<name>/history.md`; si hay un implementer posterior a esa nota, su vuelta. Sin vueltas, `sin vueltas` |
-   | Último paso y su commit | Notas de la «Sesión actual» y `git log -5 --format='%h %s'` |
+   | Último paso y su commit | Notas de la «Sesión actual» y `git log -5 --format='%h %s'`. Cita siempre el hash del último commit de la rama: por él sabe el hook que este handoff sigue al día y no lo reemplaza |
    | Cambios sin commitear | `git status --porcelain` |
    | Próximo paso | «Próximo paso» de la «Sesión actual» y el flujo de `docs/protocol.md` para ese `status` |
    | Draft por promover | `node scripts/draft_flow.mjs check <name>`; si sale con 1, la línea que imprime `node scripts/draft_flow.mjs command <name>` (con un merge en curso, `merge-command <name>`) |
@@ -160,8 +155,8 @@ Notas:
   trabajo. Con el humano ausente, esa confirmación dejaría el handoff sin escribir: por eso
   §4.7 lo permite de antemano, solo para archivos con ese nombre.
 - **Limitación.** Si hay cambios sin commitear, el hook `Stop` puede pedir al leader que
-  los commitee al terminar el turno, y el commit citado deja de ser el último. La línea
-  «Sin commitear» lo advierte; volver a invocar la skill lo actualiza.
+  los commitee al terminar el turno, y el commit citado deja de ser el último. Entonces el
+  hook de handoff reemplaza el archivo por el suyo (R38), que cita el commit nuevo.
 
 ## 4. Otros textos
 
@@ -176,7 +171,7 @@ Tras `".claude/commands/sync-main.md",`:
 Tras `".claude/hooks/protocol.mjs",`:
 
 ```js
-  ".claude/hooks/handoff_cache.mjs",
+  ".claude/hooks/handoff.mjs",
 ```
 
 ### 4.2 `README.md`
@@ -200,15 +195,18 @@ El handoff es un resumen: si difiere del repositorio, vale el repositorio
 (`specs/<name>/`). No sustituye ninguna aprobación tuya: el leader te la sigue pidiendo.
 Puedes borrarlo cuando ya no lo necesites.
 
-El leader también lo genera sin que se lo pidas, en dos casos:
+**Si no lo pediste, también tienes uno.** Al final de cada turno en la rama de una
+feature, un hook escribe ese mismo archivo, sin gastar tokens: el estado del repositorio y
+el último mensaje del leader. Sirve si cerraste la sesión sin avisar o si la caché venció.
+El de `/handoff` lo redacta el leader: es más corto y reúne las decisiones pendientes. El
+hook no lo reemplaza hasta que haya un commit nuevo.
 
-- **Le dices que vas a estar ausente.** Sigue trabajando y escribe el handoff cuando
+- **Vas a estar ausente:** díselo al leader. Sigue trabajando y redacta el handoff cuando
   termina el último agente y ya no puede avanzar sin ti. Tu ausencia no autoriza nada.
-- **La caché de la sesión está por vencer.** Si pasan 55 minutos sin que escribas, un hook
-  despierta al leader para que lo escriba antes de que retomar la sesión salga más caro.
-  Avisa una sola vez hasta que vuelvas a escribir. Necesita la sesión abierta, la PC
-  encendida y una caché de una hora (la de las suscripciones de Claude; con la de cinco
-  minutos no avisa). Para desactivarlo, abre `claude` con `HARNESS_HANDOFF_CACHE_MIN=0`.
+- **Límites del hook:** si interrumpes un turno o termina por un error de la API, queda el
+  handoff del turno anterior. Con dos sesiones en la misma feature, queda el de la última
+  que terminó un turno.
+- **Para desactivar el hook,** abre `claude` con `HARNESS_HANDOFF_AUTO=0`.
 ```
 
 En el árbol de «Estructura», tras la línea de `commands/` y tras la de
@@ -216,7 +214,7 @@ En el árbol de «Estructura», tras la línea de `commands/` y tras la de
 
 ```text
 │   ├── skills/              # /handoff
-│   ├── hooks/handoff_cache.mjs # Hook de caché: despierta al leader para el handoff
+│   ├── hooks/handoff.mjs    # Hook de handoff: lo escribe al final de cada turno, sin usar el modelo
 ```
 
 ### 4.3 `AGENTS.md`, «Mapa del repositorio»
@@ -224,7 +222,7 @@ En el árbol de «Estructura», tras la línea de `commands/` y tras la de
 Fila nueva tras la de `.claude/commands/`:
 
 ```markdown
-| `.claude/skills/`            | Skill `/handoff <name>`: resumen del estado, fuera del repo, para retomar en una sesión nueva (la invoca el humano; el leader, en los casos de «Handoff automático») | Al pasar el trabajo a otra sesión |
+| `.claude/skills/`            | Skill `/handoff <name>`: resumen del estado, fuera del repo, para retomar en una sesión nueva (la invoca el humano; el leader, solo en el caso de «Handoff automático») | Al pasar el trabajo a otra sesión |
 ```
 
 ### 4.4 `docs/index.md`, «Comandos y skills del leader»
@@ -232,13 +230,13 @@ Fila nueva tras la de `.claude/commands/`:
 Entre `draft_flow.mjs` y `/import-issue`:
 
 ```markdown
-| `/handoff` | Skill que escribe, fuera del repositorio, un resumen corto del estado de una feature con el que retomarla en una sesión nueva. La invoca el humano; el leader la ejecuta solo en los casos de «Handoff automático». | [.claude/skills/handoff/SKILL.md](../.claude/skills/handoff/SKILL.md); [README.md](../README.md), «Retomar en una sesión nueva»; [.claude/agents/leader.md](../.claude/agents/leader.md), «Handoff automático» |
+| `/handoff` | Skill que escribe, fuera del repositorio, un resumen corto del estado de una feature con el que retomarla en una sesión nueva. La invoca el humano; el leader la ejecuta por su cuenta solo en el caso de «Handoff automático». | [.claude/skills/handoff/SKILL.md](../.claude/skills/handoff/SKILL.md); [README.md](../README.md), «Retomar en una sesión nueva»; [.claude/agents/leader.md](../.claude/agents/leader.md), «Handoff automático» |
 ```
 
 En la tabla que contiene `protocol.mjs`, entre `guard.mjs` y `Harness-Bypass`:
 
 ```markdown
-| `handoff_cache.mjs` | Hook que despierta al leader para que escriba el handoff cuando la caché de la sesión está por vencer. No bloquea nada. | [docs/enforcement.md](enforcement.md), «Hook de caché `handoff_cache.mjs`» |
+| `handoff.mjs` | Hook que escribe el handoff de la feature al final de cada turno del leader, sin usar el modelo. No bloquea nada. | [docs/enforcement.md](enforcement.md), «Hook de handoff `handoff.mjs`» |
 ```
 
 ### 4.5 `.claude/agents/leader.md`
@@ -248,106 +246,105 @@ Sección nueva entre «Lanzar agentes e informes» y «Vueltas implementer ↔ r
 ```markdown
 ## Handoff automático
 
-El humano genera el handoff con `/handoff <name>`. Tú lo haces sin que te lo pida solo en
-los dos casos de esta sección: lee `.claude/skills/handoff/SKILL.md` y sigue sus pasos con
-la feature de la rama actual como `<name>`. Si la rama no es de una feature, no hay
-handoff. Si no puedes escribirlo, dilo y no insistas.
+Al final de cada turno, un hook copia tu mensaje final en el handoff de la feature, junto
+con el estado del repositorio (`docs/enforcement.md`, «Hook de handoff `handoff.mjs`»). No
+lo escribas tú en cada turno. Si necesitas algo del humano, nómbralo en ese mensaje, con su
+comando si lo tiene.
 
-- **La caché está por vencer.** Recibes un aviso que empieza por `[harness] Handoff:`. Haz
-  el handoff y termina el turno: no lances agentes ni sigas con el flujo. Si ya hiciste
-  uno en esta sesión y nada cambió desde entonces, no lo reescribas: indica su ruta. Si
-  el aviso te llega en medio de otro trabajo, ignóralo.
-- **El humano va a estar ausente.** Cuando lo diga, regístralo como `aclaración`
-  («Intervenciones del humano») y sigue el flujo con normalidad. Haz el handoff cuando
-  termine el último agente: después de su commit («Tras cada agente»), cuando no puedas
-  seguir sin una decisión o una acción del humano. Si no hay ningún agente en curso ni por
-  lanzar, hazlo en ese mismo turno. Tu mensaje final incluye lo que necesitas de él y la
-  ruta del handoff.
+El humano pide un handoff redactado por ti con `/handoff <name>`. Tú lo haces sin que te lo
+pida en un único caso: **el humano dice que va a estar ausente.**
+
+- Regístralo como `aclaración` («Intervenciones del humano») y sigue el flujo con
+  normalidad.
+- Haz el handoff cuando termine el último agente: después de su commit («Tras cada
+  agente»), cuando no puedas seguir sin una decisión o una acción del humano. Si no hay
+  ningún agente en curso ni por lanzar, hazlo en ese mismo turno.
+- Lee `.claude/skills/handoff/SKILL.md` y sigue sus pasos con la feature de la rama actual
+  como `<name>`. Si la rama no es de una feature, no hay handoff. Si no puedes escribirlo,
+  dilo y no insistas.
+- Tu mensaje final incluye lo que necesitas de él y la ruta del handoff.
 
 La ausencia no autoriza nada: siguen haciendo falta la aprobación del spec, la promoción
 del draft y la confirmación del push y del PR. Termina con el siguiente mensaje del humano.
 ```
 
-### 4.6 `.claude/hooks/handoff_cache.mjs`
+### 4.6 `.claude/hooks/handoff.mjs`
 
 Mismo arranque que `protocol.mjs` (módulos `node:*` estáticos, import dinámico después de
-comprobar Node.js >= 26), pero ante un fallo sale con 1. Elige por `hook_event_name`;
-cualquier otro evento sale con 0. No escribe nada en stdout, que en `UserPromptSubmit`
-pasaría al contexto.
+comprobar Node.js >= 26), pero ante cualquier fallo escribe una línea
+`[harness] Handoff: …` en stderr y sale con 1. Nunca escribe en stdout ni sale con 2. Lee
+git con `--no-optional-locks`, para no tocar el índice.
 
-**Estado:** `<git dir>/harness/handoff_cache.json`, con `<git dir>` =
-`git rev-parse --absolute-git-dir`, junto al registro de agentes en curso (`git status` no
-lo lista): `{ "version": 1, "session_id", "turno", "avisado" }`. Se escribe en un temporal
-y se renombra.
+En `Stop`, en este orden (cualquier otro evento sale con 0):
 
-**`UserPromptSubmit`:** guarda `turno: null` y `avisado: false` y sale con 0. Si `prompt`
-contiene `[harness] Handoff:`, no toca el estado: así el propio aviso no cuenta como un
-mensaje del humano.
+1. Con `HARNESS_HANDOFF_AUTO=0`, sale con 0.
+2. Si la rama no es de una feature (`onFeatureBranch` de `protocol.mjs`), sale con 0.
+3. Calcula la ruta como el paso 2 de la skill. Si la salida de git no sirve, sale con 1.
+4. Si el archivo existe, no tiene la marca `Lo escribió el hook` y cita
+   ``commit `<hash>` `` con el hash de `HEAD`, lo deja como está y sale con 0 (R38).
+5. Escribe el archivo entero con la plantilla y sale con 0.
 
-**`Stop`,** en este orden:
+```markdown
+# Handoff — <name>
 
-1. Calcula la espera: `HARNESS_HANDOFF_CACHE_MIN` si es un entero de 1 a 59; 55 si falta o
-   no es válida; con `0`, sale con 0.
-2. Sale con 0 si la rama no es de una feature (`onFeatureBranch` de `protocol.mjs`), si
-   `background_tasks` tiene una entrada con `type: "subagent"`, si el estado es de esta
-   sesión y tiene `avisado: true`, o si `cacheTtl(transcript_path)` no es `"1h"`.
-3. Guarda un `turno` nuevo (`crypto.randomUUID()`) con `avisado: false`.
-4. Relee el estado cada 15 segundos. Si `turno` ya no es el suyo, sale con 0 (R29).
-5. Al cumplirse la espera, si pasaron 60 minutos o más desde el inicio, sale con 0: la PC
-   estuvo suspendida y la caché ya venció. Si no, guarda `avisado: true`, escribe el aviso
-   en stderr y sale con 2.
+> Lo escribió el hook al final de un turno, el <AAAA-MM-DD HH:mm>. Es un resumen: si
+> difiere del repositorio, vale el repositorio. No sustituye ninguna aprobación del humano.
 
-Aviso, en una línea:
+- **Rama:** `<rama>`, en el worktree `<ruta absoluta>`
+- **Feature:** `<name>` — `<status>` — <vuelta <k>/3, veredicto | sin vueltas>
+- **Último commit:** `<hash>` <asunto>
+- **Sin commitear:** <rutas; se omite si no hay cambios>
+- **En curso:** <agent_type y description de cada subagente; se omite si no hay>
+- **Próximo paso:** <texto de «Próximo paso» de la «Sesión actual»>
 
-```text
-[harness] Handoff: la caché de la sesión está por vencer y el humano no respondió. Haz el handoff de <name> (.claude/agents/leader.md, «Handoff automático») y termina el turno.
+## Promoción pendiente
+
+<línea de promoción en un bloque `bash`; la sección se omite si no hay>
+
+## Leer primero
+
+1. `specs/<name>/history.md`, «Sesión actual»
+2. <cada `specs/<name>/process_*.md` que existe>
+
+## Último mensaje del leader
+
+<last_assistant_message>
 ```
 
-| Función exportada | Resultado |
-|-------------------|-----------|
-| `waitMinutes(env)` | Minutos de espera, o `0` si está desactivado |
-| `cacheTtl(file)` | `"1h"`, `"5m"` o `null`. Lee el último MiB de la transcripción y busca, desde el final, la última línea `type: "assistant"` con `isSidechain` distinto de `true` y `message.usage.cache_creation` con `ephemeral_1h_input_tokens` (`"1h"`) o `ephemeral_5m_input_tokens` (`"5m"`) mayor que 0. Sin ninguna, o si no se puede leer, `null` |
-| `readState(file)` / `writeState(file, state)` | El estado; `null` si no existe o no es válido |
+| Dato | Fuente |
+|------|--------|
+| Vuelta | Última nota `vuelta <k>/3 — <veredicto>` de la «Sesión actual» |
+| Subagentes en curso | Entradas de `background_tasks` con `type: "subagent"` |
+| Línea de promoción | `node scripts/draft_flow.mjs command <name>` o, con un merge en curso, `merge-command <name>`. Solo si sale con 0 y su salida no empieza por `[OK]` |
+| Último mensaje | Entero hasta 5000 caracteres; si es más largo, `[…]` y los últimos 5000, porque la pregunta al humano suele ir al final. El más largo medido tiene 4035 |
+
+Un dato que falta (p. ej. `history.md` sin «Próximo paso») se escribe como `sin dato`: no
+impide escribir los demás.
+
+**Prototipo.** Una versión mínima, ejecutada fuera del repositorio con los dos últimos
+mensajes reales de la sesión de esta feature, tardó entre 0,5 y 0,9 segundos y dio archivos
+de 149 y 335 palabras. No probó el hook dentro de Claude Code: lo hace V27.
 
 **Limitaciones.**
 
-- Hay un solo estado por worktree: con dos sesiones en el mismo, solo avisa la última que
-  terminó un turno o recibió un mensaje.
-- Si se cierra la sesión, el proceso puede seguir hasta 55 minutos; termina sin efecto.
-- El aviso genera un turno: relee la conversación desde la caché y la renueva una hora. No
-  se repite hasta que el humano escriba.
+- El último mensaje del leader puede superar el límite orientativo de la skill (R12).
+- Si el turno se interrumpe o termina por un error de la API, `Stop` no corre y queda el
+  handoff del turno anterior.
+- Con dos sesiones en la misma feature, queda el de la última que terminó un turno.
+- Queda un archivo por feature en la carpeta madre. El humano los borra cuando quiera.
 
 ### 4.7 `.claude/settings.json`
-
-Clave nueva en `hooks`:
-
-```json
-"UserPromptSubmit": [
-  {
-    "hooks": [
-      {
-        "type": "command",
-        "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/handoff_cache.mjs\" || exit 1",
-        "description": "Handoff: anota que el humano escribió y cancela la espera del aviso de caché por vencer."
-      }
-    ]
-  }
-]
-```
 
 Tercera entrada en la lista `hooks` de `Stop`, tras la de `protocol.mjs`:
 
 ```json
 {
   "type": "command",
-  "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/handoff_cache.mjs\"",
-  "asyncRewake": true,
-  "timeout": 3600,
-  "description": "Handoff: espera en segundo plano y despierta al leader si la caché de la sesión está por vencer."
+  "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/handoff.mjs\"",
+  "timeout": 30,
+  "description": "Handoff: escribe fuera del repositorio el estado de la feature y el último mensaje del leader, sin usar el modelo."
 }
 ```
-
-`|| exit 1` evita que un código 2 inesperado bloquee el mensaje del humano (R30).
 
 Al final de `permissions.allow`:
 
@@ -361,29 +358,28 @@ Al final de `permissions.allow`:
 ```
 
 `Edit(...)` cubre también `Write`, y `//**/` vale para cualquier unidad y carpeta madre: la
-ruta cambia en cada máquina. El guard sigue aplicándose. Los cuatro comandos solo leen.
+ruta cambia en cada máquina. El guard sigue aplicándose. Los cuatro comandos solo leen. Los
+permisos son para la skill (con el humano ausente, una confirmación dejaría el handoff sin
+escribir); el hook no los necesita.
 
 ### 4.8 `docs/enforcement.md`
 
-Sección `### Hook de caché `handoff_cache.mjs`` antes de «Capa 3 — chequeo en git»: para qué
-sirve (no impone nada ni es una capa del bloqueo), los dos eventos, el estado, los casos en
-que no avisa (R28), `HARNESS_HANDOFF_CACHE_MIN`, las limitaciones de §4.6 y que
-`UserPromptSubmit` es un evento nuevo: tras la promoción hace falta abrir otra sesión.
+Sección `### Hook de handoff `handoff.mjs`` antes de «Capa 3 — chequeo en git»: para qué
+sirve (no impone nada ni es una capa del bloqueo), cuándo escribe y cuándo no (R38, R39,
+R41), qué contiene, sus códigos de salida y las limitaciones de §4.6.
 
 ## 5. Alternativas descartadas
+
+Las formas de hacer el handoff sin que el humano lo pida se comparan en §7.
 
 | Alternativa | Por qué no |
 |-------------|------------|
 | Archivo en `.claude/commands/handoff.md`, como las otras dos skills | El criterio 1 pide `.claude/skills/`, que es además el formato que Claude Code recomienda para skills nuevas |
-| Script `scripts/handoff.mjs` que calcule la ruta y arme el archivo | La ruta sale de un solo comando de git y el contenido (próximo paso, decisiones) lo tiene que redactar el leader. Sería otro archivo que mantener sin quitarle trabajo |
+| Que la skill solo complete el archivo del hook | El que hay en disco es del final del turno anterior: el leader tendría que comprobar el estado de todos modos |
+| Dos archivos, uno del hook y otro de la skill | El criterio 2 fija un solo nombre, y al retomar habría que elegir |
 | Ruta con `..` | Desde un worktree apunta a otra carpeta según dónde esté |
 | Guardar el handoff en el repo, ignorado por git | El issue pide que quede fuera, sin configurar `.gitignore` |
 | Quitar `disable-model-invocation` y dar al leader la herramienta `Skill` | Le abriría todas las skills, no solo esta, y cualquier explorer podría cargarla. Leer `SKILL.md` da el mismo resultado |
-| Que el leader programe un recordatorio al final de cada turno (`CronCreate`, `ScheduleWakeup`) | No tiene esas herramientas, gastaría tokens en cada turno y dependería de que se acuerde |
-| Hook `Notification` (`idle_prompt`) | Se dispara a los 60 segundos de inactividad, no cerca del vencimiento |
-| Leer el vencimiento exacto (`prompt_cache.expires_at`) desde una línea de estado | Es el único dato exacto, pero la línea de estado solo muestra texto, no despierta al leader, y reemplazaría la del humano |
-| Avisar también con la caché de cinco minutos | Habría un turno extra en cada pausa de cuatro minutos del humano |
-| Fijar `promptCacheTtl: "1h"` en `settings.json` | Cambia el costo de quien usa clave de API: no lo decide el harness |
 
 ## 6. Verificación
 
@@ -399,22 +395,20 @@ variables). Preparación:
 al pie de la letra, una vez desde `<S>` y otra desde `<T>/otra/wt`, con esta feature como
 `<name>`. El `reviewer` la repite con sus propias carpetas.
 
-**Prueba real.** Un subagente no puede invocar una skill reservada al humano. Tras la
-promoción, el leader pide al humano que escriba
+**Prueba real de la skill.** Un subagente no puede invocar una skill reservada al humano.
+Tras la promoción, el leader pide al humano que escriba
 `/handoff 30-crear-una-skill-de-handoff-para-retomar-sesiones` (si no aparece, primero
 `/reload-skills`) y anota el resultado en `history.md`. El `reviewer` inspecciona el
 archivo generado. Si el humano prefiere no hacerla, la evidencia es la simulación.
 
-**Prueba real del aviso.** También tras la promoción y necesaria para aprobar R26: solo una
-sesión real muestra que `asyncRewake` despierta al leader. El leader pide al humano que, en
-Git Bash y desde la raíz del worktree, abra otra sesión con
-`HARNESS_HANDOFF_CACHE_MIN=1 claude`, escriba «Responde solo: listo» y no toque nada durante
-tres minutos. Debe aparecer un solo handoff y ningún segundo aviso. El leader anota el
-resultado en `history.md`. Si no despierta, la feature no se cierra: se consulta al humano.
+**Prueba real del hook.** No necesita al humano. Tras la promoción, y antes de la prueba de
+la skill, el leader termina un turno; en el siguiente comprueba que existe el handoff con la
+hora de ese final de turno y lo anota en `history.md`. Claude Code recarga los hooks de
+`settings.json` sin reiniciar; si aun así no aparece, se repite en otra sesión.
 
 **Humo del hook.** En `<S>`, tras `git -C <S> switch -c <rama>` con la rama de esta feature,
-se ejecuta el hook con un payload JSON por stdin, `CLAUDE_PROJECT_DIR=<S>`,
-`HARNESS_HANDOFF_CACHE_MIN=1` y una transcripción de prueba en `<T>`.
+se ejecuta el hook con `CLAUDE_PROJECT_DIR=<S>` y, por stdin, un JSON con
+`hook_event_name: "Stop"`, `last_assistant_message` y `background_tasks`.
 
 | V | Comprobación | Resultado esperado | R<n> |
 |---|--------------|--------------------|------|
@@ -428,20 +422,126 @@ se ejecuta el hook con un payload JSON por stdin, `CLAUDE_PROJECT_DIR=<S>`,
 | V8 | En `<S>`, con un archivo sin trackear, la simulación | La línea «Sin commitear» lo nombra | R11 |
 | V9 | `wc -l -w` sobre el handoff de V4; lectura del paso 4 | Dentro del límite orientativo (≤ 40 líneas y ≤ 300 palabras sin comandos) y la skill lo declara | R12 |
 | V10 | Lectura del handoff de V4 | Cita `specs/<name>/history.md` y los informes por su ruta; ningún párrafo copiado de ellos | R13 |
-| V11 | `git -C <S> status --porcelain` y `git -C <S> rev-parse HEAD` antes y después de V4; igual en `<T>/otra/wt` y, en la prueba real, en el repositorio | Sin diferencias | R14 |
+| V11 | `git -C <S> status --porcelain` y `git -C <S> rev-parse HEAD` antes y después de V4 y de V18; igual en `<T>/otra/wt` y, en las pruebas reales, en el repositorio | Sin diferencias | R14 |
 | V12 | Lectura de `README.md`, «Retomar en una sesión nueva» | Texto de §4.2 | R15, R16, R17 |
 | V13 | `grep -n "skills/" README.md AGENTS.md` | La línea del árbol y la fila del mapa | R18 |
 | V14 | `grep -n "/handoff" docs/index.md` | La entrada de §4.4, en «Comandos y skills del leader» | R19 |
 | V15 | En `<S>`, renombrar `SKILL.md` y ejecutar `node scripts/init.mjs`; después restaurarlo | `[FAIL]` que nombra `.claude/skills/handoff/SKILL.md`, código 1 | R20 |
 | V16 | `node scripts/init.mjs` en `<S>`; tras la promoción, `./init.sh` en el repositorio | Código 0 en ambos | R21 |
-| V17 | Lectura de «Handoff automático» en `<S>/.claude/agents/leader.md` | Texto de §4.5: los dos casos y ninguno más, el registro de la ausencia, el momento del handoff y que la ausencia no autoriza nada | R22, R23, R24, R25, R27 |
-| V18 | Humo: `Stop` con una transcripción de caché de una hora y sin tocar nada durante un minuto | Código 2 y stderr igual al aviso de §4.6, con el nombre de la feature | R26, R31 |
-| V19 | Humo: `Stop` en cada caso de R28: caché de cinco minutos, transcripción ilegible, `background_tasks` con un `subagent`, rama `otra`, y un segundo `Stop` tras V18 sin mensaje del humano | Código 0 sin esperar y stderr vacío en todos. Tras un `UserPromptSubmit`, `Stop` vuelve a esperar | R28 |
-| V20 | Lectura del paso 5 del hook | A los 60 minutos o más, sale con 0 | R28 |
-| V21 | Humo: `Stop` en espera y, a los 5 segundos, otro `Stop`; repetido con un `UserPromptSubmit` | El primer proceso sale con 0 en 20 segundos o menos | R29 |
-| V22 | Humo: stdin que no es JSON, estado dañado y `CLAUDE_PROJECT_DIR` fuera de un repositorio, con los dos `command` de §4.7 | Ningún código 2 y stdout vacío | R30 |
-| V23 | Humo: `Stop` con `HARNESS_HANDOFF_CACHE_MIN=0`; `waitMinutes` con `abc`, `60` y sin la variable | Código 0 sin esperar; 55 en los tres | R31 |
+| V17 | Lectura de «Handoff automático» en `<S>/.claude/agents/leader.md` | Texto de §4.5: la ausencia como único caso, su registro, el momento del handoff, que no autoriza nada y que el mensaje final queda en el handoff | R22, R23, R24, R25, R42 |
+| V18 | Humo: `Stop` sin handoff previo, con un subagente en `background_tasks`, un archivo sin trackear y el draft de V7 | Código 0 y stdout vacío; en la ruta de V4, un archivo con la marca del hook y todos los datos de R36, con la línea de promoción idéntica a la de `command` | R35, R36, R37 |
+| V19 | Humo: V18 con un mensaje de 6000 caracteres y con otro de 4000 | `[…]` y los últimos 5000; el segundo, entero | R36 |
+| V20 | Humo: `Stop` tras la simulación de V4 (`git hash-object` del handoff antes y después); repetido tras un commit nuevo en `<S>` | Igual la primera vez; la segunda, reemplazado por el del hook | R38 |
+| V21 | Humo: `Stop` en la rama `otra`; con `CLAUDE_PROJECT_DIR=<T>`; lectura del paso 3 del hook | Ningún archivo nuevo en `<T>`; con una ruta que no sirve, el hook sale con 1 antes de escribir | R39 |
+| V22 | Humo: stdin que no es JSON; `Stop` con un directorio en la ruta del handoff | Código 1, stdout vacío y la causa en stderr | R40 |
+| V23 | Humo: `Stop` con `HARNESS_HANDOFF_AUTO=0` | Código 0 y ningún archivo | R41 |
 | V24 | `git diff --no-index -- .claude/settings.json <ruta de draft>` | Solo se añade lo de §4.7 | R32 |
-| V25 | V15 con `.claude/hooks/handoff_cache.mjs` | `[FAIL]` que lo nombra, código 1 | R33 |
+| V25 | V15 con `.claude/hooks/handoff.mjs` | `[FAIL]` que lo nombra, código 1 | R33 |
 | V26 | Lectura de `README.md`, `docs/enforcement.md` y `docs/index.md` | Textos de §4.2, §4.4 y §4.8 | R34 |
-| V27 | Prueba real del aviso | Un handoff nuevo sin pedir confirmación y un solo aviso | R26, R27, R28, R32 |
+| V27 | Prueba real del hook | Un handoff con la hora del final del turno y el último mensaje del leader | R32, R35 |
+
+## 7. ¿Es caro generar un handoff en cada devolución del control?
+
+**Si lo redacta el leader, sí en proporción a su propio gasto y sobre todo en contexto; si
+lo escribe un hook, no gasta tokens.** Por eso el spec usa el hook en cada turno y deja al
+leader solo `/handoff` y la ausencia.
+
+### 7.1 Lo medido
+
+**Fuente.** Los transcripts de Claude Code de este proyecto en la PC del humano, del 5 al
+29 de diciembre de 2026: 43 sesiones del leader, 41 con turnos registrados. Cada respuesta
+se cuenta una vez aunque aparezca en varias sesiones. Los precios son los de lista de la API
+para Sonnet 5.5 y 5.6, los modelos de casi todas las respuestas del leader
+(`platform.claude.com/docs/en/about-claude/pricing`, 2026-12-29), en dólares por millón de
+tokens: lectura de caché 0,10; escritura de caché de una hora 4; salida 10.
+
+| Medida | Mediana | Percentil 90 | Máximo |
+|--------|---------|--------------|--------|
+| Turnos por sesión | 11 | 28 | 66 |
+| Turnos por sesión que esperan al humano (los demás esperan a un subagente) | 6 | 16 | 35 |
+| Contexto al terminar un turno que espera al humano (tokens) | 82 000 | 158 000 | 229 000 |
+| Costo del leader por sesión (USD) | 0,89 | 2,69 | 7,10 |
+| Duración de un turno (segundos) | 27 | 711 | 13 486 |
+
+- **Total de las 43 sesiones:** 57 USD el leader y 353 USD los subagentes.
+- **Pausas.** De 279 pausas hasta un mensaje del humano, 25 (9 %) duraron 55 minutos o más.
+- **Handoffs reales.** El leader escribió 9 a mano. La llamada que lo escribe gastó entre
+  520 y 1884 tokens de salida, con una mediana de 1061 (en tres casos incluye otras
+  ediciones).
+- **Un turno dedicado solo al handoff** (feature 26): 2 llamadas al modelo, 136 595 tokens
+  leídos de la caché, 1150 escritos en ella, 1195 de salida, 10,5 segundos y 0,03 USD. Lo
+  redactó de memoria, sin comprobar el repositorio como pide la skill.
+
+### 7.2 Lo estimado: un handoff redactado por el leader
+
+Al final de un turno, con el contexto mediano de 82 000 tokens:
+
+| | Primero de la sesión | Los siguientes |
+|---|---|---|
+| Llamadas al modelo | 3 (leer la skill, reunir el estado, escribir) | 2 |
+| Lectura de caché (tokens) | 255 000 | 168 000 |
+| Escritura de caché = lo que crece el contexto (tokens) | 7500 | 4700 |
+| Salida (tokens) | 1500 | 1400 |
+| Costo (USD) | 0,07 | 0,05 |
+| Tiempo añadido al turno (segundos) | 12 | 9 |
+
+**Supuestos.** `SKILL.md` ocupa 2700 tokens y el estado 3200 (`history.md` mediano más la
+salida de git), a 2,07 caracteres por token, la mediana medida. El tiempo sale de la
+latencia mediana medida: 2,1 segundos una llamada corta y 6,8 una de 800 a 1500 tokens de
+salida.
+
+### 7.3 Comparación
+
+Cada opción se simuló sobre las 41 sesiones con turnos, con su contexto y sus pausas reales.
+Incluye releer en las llamadas siguientes lo que cada handoff añade al contexto. El
+porcentaje es sobre el gasto del leader; entre paréntesis, sobre el total con subagentes.
+
+| Opción | Handoffs por sesión (mediana / p90) | USD por sesión (mediana / p90) | Costo total añadido | Contexto añadido por sesión (mediana / p90) |
+|--------|------|------|------|------|
+| El leader, en todos los turnos | 11 / 28 | 0,79 / 2,65 | +97 % (13 %) | 54 000 / 133 000 |
+| El leader, en cada turno que espera al humano | 6 / 16 | 0,46 / 1,46 | +50 % (7 %) | 31 000 / 77 000 |
+| Igual, solo si hubo un commit desde el anterior | 3 / 9 | 0,26 / 0,87 | +28 % (4 %) | 17 000 / 45 000 |
+| Igual que la segunda, de memoria y sin comprobar el estado | 6 / 16 | 0,17 / 0,51 | +17 % (2 %) | 6000 / 17 000 |
+| Aviso a los 55 minutos (spec anterior) | 1 / 2 | 0,09 / 0,27 | +12 % (2 %), como máximo | 8000 / 12 000 |
+| **Hook en cada turno (elegida)** | **11 / 28** | **0** | **0** | **0** |
+
+El aviso a los 55 minutos cuenta como pausa larga cada final de sesión, aunque el humano la
+haya cerrado antes. Solo con las pausas medidas, el añadido baja a +7 %.
+
+**Qué significa.**
+
+- **En dinero** es poco frente al flujo completo, donde pesan los subagentes, pero encarece
+  la sesión del leader a la mitad más.
+- **En contexto** está el problema. Seis handoffs añaden 31 000 tokens a una sesión que en
+  la mediana llega a 100 000: la sesión se llena antes, justo lo que esta feature quiere
+  evitar.
+- **En tiempo,** unos 9 segundos más en cada turno que espera al humano, sobre una mediana
+  de 27 en todos los turnos.
+
+### 7.4 Por qué el hook en cada turno
+
+| | Hook en cada turno | Aviso a los 55 minutos | El leader en cada turno |
+|---|---|---|---|
+| Tokens | 0 | 0,08 USD por pausa larga | 0,05 a 0,07 USD por turno |
+| Tiempo | 0,5 a 0,9 s, en paralelo con el hook que ya ejecuta `init` (0,5 s) | Ninguno para el humano | 9 a 12 s por turno |
+| Al cerrar la sesión o suspender la PC sin avisar | Hay handoff | No hay | Hay handoff |
+| Con la caché de cinco minutos | Hay handoff | No hay | Hay handoff |
+| Piezas | Un hook que escribe un archivo | Espera en segundo plano, estado propio y lectura de un formato interno de los transcripts | Ninguna |
+| Contenido | Datos del repositorio y último mensaje del leader, literal | Redactado por el leader | Redactado por el leader |
+
+**Qué se pierde.** El hook no redacta: no reúne en una lista las decisiones que quedaron
+abiertas en turnos anteriores ni elige qué informe leer. Lo compensan el último mensaje del
+leader, que ya dice qué necesita del humano (R42), y los enlaces a `history.md` y a los
+informes. Para un handoff redactado siguen `/handoff` y el aviso de ausencia.
+
+**Por qué importa que exista antes de que venza la caché.** Con el contexto mediano de una
+pausa larga (89 000 tokens), releerlo desde la caché cuesta 0,01 USD y volver a escribirlo
+cuando ya venció, 0,36. Con el archivo ya en disco, se abre una sesión nueva y no se paga.
+
+### 7.5 Lo que no se pudo comprobar
+
+- Cuánto pesan estos tokens en los límites de una suscripción: la documentación consultada
+  no lo dice. Los dólares son el equivalente a precio de API, no un cobro.
+- El hook dentro de una sesión real de Claude Code: solo se ejecutó el prototipo de §4.6.
+- Si las sesiones futuras se parecerán a estas 43, de un solo humano y un solo repositorio.
+
