@@ -6,8 +6,8 @@
 
 ## Sesión actual
 
-- **Agente:** _—_
-- **Inicio:** _—_
+- **Agente:** leader
+- **Inicio:** 2026-12-29
 
 ### Plan
 
@@ -15,15 +15,15 @@ _—_
 
 ### Notas
 
-_—_
+- 2026-12-29 — leader: creados el issue #61 «Analizar como comando en un comando no inerte solo los literales que se ejecutan» (https://github.com/Emanuel5325/harness-sdd/issues/61) y el #62 «No tomar como destino de rm las palabras de un literal de echo tras punto y coma» (https://github.com/Emanuel5325/harness-sdd/issues/62), ambos scope harness y dependientes del #34
 
 ### Intervenciones del humano
 
-_—_
+- 2026-12-29 — decisión — agente: leader — el humano confirma crear los dos issues sugeridos por el reviewer (A: analizar como comando solo los literales que se ejecutan en un comando no inerte; B: no tomar como destino de `rm` las palabras de un literal de `echo` tras `;`) y autoriza el push de la rama `34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes`
 
 ### Próximo paso
 
-_—_
+Crear los issues A y B con `gh issue create`, hacer el push y preguntar por el PR.
 
 ## Bitácora
 
