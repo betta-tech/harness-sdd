@@ -20,6 +20,7 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 
 - 2026-12-29 — leader: terminó spec_author (revisión por Q4) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
 - 2026-12-29 — leader: terminó spec_author (análisis de costo) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_spec_author.md
+- 2026-12-29 — leader: inicio de la implementación (`in_progress`); rama — resume — origin/main 3727228
 
 ### Intervenciones del humano
 
@@ -30,10 +31,11 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 - 2026-12-29 — pedido de cambio — agente: leader — no aprueba todavía: que el spec_author analice si es muy costoso generar un handoff cada vez que se le devuelve el control al usuario
 - 2026-12-29 — aclaración — agente: leader — sobre Q7: «me gusta»; entiende que hay un handoff sin costo y otro más completo al avisar que se ausenta, y pregunta por qué el hook no cuesta. Todavía sin «aprobado» explícito
 - 2026-12-29 — aclaración — agente: leader — pregunta si el archivo que escribe el hook sirve cuando se corta todo y no queda contexto
+- 2026-12-29 — aprobación — agente: leader — «apruebo»: aprueba el spec revisado, con el hook que escribe el handoff al final de cada turno (Q7)
 
 ### Próximo paso
 
-Esperar la aprobación humana del spec (`spec_ready`).
+Implementación (`implementer`, vuelta 1/3).
 
 ## Bitácora
 
