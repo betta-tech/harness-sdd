@@ -2,10 +2,30 @@
 
 **Resultado:** done
 
-Vuelta 1/3. T1-T10 hechas. T11 queda para el cierre, tras `APPROVED`. Falta la promoción del
-draft (humano) y, después, las dos pruebas reales («Para el leader»).
+Vuelta 2/3. Atendidos los dos «Cambios requeridos» de `process_reviewer.md` y su observación
+sobre `docs/verification.md`. T1-T10 hechas; T11 queda para el cierre, tras `APPROVED`. El
+draft ya está promovido y no se tocó ningún archivo de enforcement: no hace falta otra
+promoción.
 
-## Archivos
+## Vuelta 2/3
+
+| Archivo | Cambio | Pedido |
+|---------|--------|--------|
+| `docs/architecture.md` | fila «Handoff» en la tabla «Componentes», aparte de «Enforcement» | cambio requerido 1 |
+| `docs/installation.md` | `.claude/hooks/handoff.mjs` entre los lugares que comprueban la versión de Node.js | cambio requerido 2 |
+| `docs/verification.md` | `handoff.mjs` entre los hooks sin tests automáticos («Tests automáticos del harness») | segunda observación |
+
+| Comprobación | Resultado esperado | Resultado obtenido |
+|--------------|--------------------|--------------------|
+| `grep -n "handoff" docs/architecture.md docs/installation.md docs/verification.md` | Las tres menciones | `architecture.md:18`, `installation.md:26`, `verification.md:521` |
+| `grep` de `26\b` en hooks, `scripts/`, `githooks/`, `init.sh`, `settings.json` y CI | Ningún otro lugar con la versión mínima que falte en la lista de `installation.md` | De los hooks, `guard.mjs:18`, `protocol.mjs:19` y `handoff.mjs:190`; los demás lugares ya estaban en la lista |
+| `node scripts/draft_flow.mjs check <name>` | Código 0 | `[OK]    draft de <name>: sin cambios pendientes`, código 0 |
+| `./init.sh` | Código 0 | `[OK]    docs/index.md: 148 enlaces locales apuntan a archivos existentes`, `[OK]    Entorno listo. Puedes empezar a trabajar.`, código 0; solo los `[WARN]` de los comandos `tbd` |
+
+El resto de este informe es de la vuelta 1/3, salvo las filas R21, R32 y R35, «Desviaciones
+del diseño», «Sin probar» y «Para el leader», actualizadas en esta vuelta.
+
+## Archivos (vuelta 1/3)
 
 | Archivo | Cambio |
 |---------|--------|
@@ -87,15 +107,15 @@ los arneses). Los resultados de las comprobaciones hechas allí están en «Traz
 | R18 | V13: `grep -n "skills/" README.md AGENTS.md` | Línea del árbol y fila del mapa | `README.md:132`, `AGENTS.md:46` |
 | R19 | V14: `grep -n "/handoff" docs/index.md` | Entrada en «Comandos y skills del leader» | Línea 133, bajo ese encabezado (127-140) |
 | R20 | V15: en `<S>`, mover `SKILL.md` fuera y `node scripts/init.mjs`; restaurar | `[FAIL]` que lo nombra, código 1 | `[FAIL]  Falta archivo base: .claude/skills/handoff/SKILL.md` (más el enlace roto de `docs/index.md`), código 1 |
-| R21 | V16: `node scripts/init.mjs` en `<S>`; `./init.sh` en el repositorio tras la promoción | Código 0 | `<S>`: 0. Repositorio: **pendiente de la promoción** |
+| R21 | V16: `node scripts/init.mjs` en `<S>`; `./init.sh` en el repositorio tras la promoción | Código 0 | `<S>`: 0. Repositorio, ya promovido (vuelta 2/3): 0 |
 | R22 | V17: sección del draft de `leader.md` comparada con el bloque de §4.5 | La ausencia como único caso | Igual |
 | R23 | V17 | Registro `aclaración` y momento del handoff | Igual |
 | R24 | V17 | Sin agentes, en el mismo turno | Igual |
 | R25 | V17 | La ausencia no autoriza nada | Igual |
-| R32 | V24: `git diff --no-index -- .claude/settings.json <draft>` | Solo lo de §4.7 | El hook en `Stop` y los 6 permisos; ningún hook quitado. V27 **pendiente** |
+| R32 | V24: `git diff --no-index -- .claude/settings.json <draft>` | Solo lo de §4.7 | El hook en `Stop` y los 6 permisos; ningún hook quitado. V27: cumple (nota del leader en `history.md`) |
 | R33 | V25: en `<S>`, mover `handoff.mjs` fuera y `node scripts/init.mjs`; restaurar | `[FAIL]` que lo nombra, código 1 | `[FAIL]  Falta archivo base: .claude/hooks/handoff.mjs`, código 1 |
 | R34 | V26: textos de `README.md`, `docs/index.md` (comparados con §4.2 y §4.4) y lectura de `docs/enforcement.md` | Los tres lo explican | README e índice iguales; la sección cubre los puntos de §4.8 |
-| R35 | V18: `command` real de `Stop` del `settings.json` de `<S>`, sin handoff previo | Código 0, stdout vacío, archivo escrito | `rc=0 stdout=""`; archivo en la ruta de V4. V27 **pendiente** |
+| R35 | V18: `command` real de `Stop` del `settings.json` de `<S>`, sin handoff previo | Código 0, stdout vacío, archivo escrito | `rc=0 stdout=""`; archivo en la ruta de V4. V27: cumple (nota del leader en `history.md`) |
 | R36 | V18, con un subagente y una tarea `shell` en `background_tasks`, archivo sin trackear y draft pendiente; V19 | Todos los datos; línea de promoción idéntica; corte a 5000 | Presentes; solo el subagente en «En curso»; línea idéntica. 6000: `[…]` y los últimos 5000; 4000: entero. Extra: con dos notas de vuelta, `vuelta 2/3, APPROVED`; con «Próximo paso» `_—_`, `sin dato` |
 | R37 | V18: encabezado | Lo escribió el hook, fecha y hora, vale el repositorio | Presentes |
 | R38 | V20: `Stop` tras un handoff de la skill (`git hash-object` antes y después); repetido con un commit citado que no es `HEAD` | Igual; después, reemplazado | `86301ba…` sin cambios; después, de `1846238…` a `d2c5862…`, el del hook. Ver «Desviaciones» |
@@ -119,21 +139,23 @@ los arneses). Los resultados de las comprobaciones hechas allí están en «Traz
   con ruta relativa se bloqueó por `agent_write_paths`: la resuelve contra la raíz del proyecto.
   El archivo se creó con `Write` y su ruta absoluta.
 
+## Desviaciones del diseño
+
+- **Vuelta 2/3.** `design.md` §2 no lista `docs/architecture.md`, `docs/installation.md` ni
+  `docs/verification.md`. Se cambiaron por el pedido del reviewer (los dos primeros) y por su
+  observación (el tercero). Ninguno es de enforcement.
+
 ## Sin probar
 
-- La skill invocada de verdad y el hook dentro de Claude Code (V27): necesitan la promoción.
+- La skill invocada de verdad por el humano: `history.md` no registra esa prueba. V27 (el hook
+  dentro de Claude Code) ya está anotada como cumplida.
 - La línea de `merge-command` en el hook (con un merge en curso): no hay V para ella y armar el
   merge exige commits.
 
 ## Para el leader
 
-1. Commit, `check` y `command`, y pedir la promoción al humano.
-2. Tras la promoción, `./init.sh` (código 0 esperado).
-3. **Prueba real del hook (V27),** antes que la de la skill: terminar un turno y, en el siguiente,
-   comprobar que existe `G:/proyectos/github/handoff_harness-sdd_30-crear-una-skill-de-handoff-para-retomar-sesiones.md`
-   con la hora de ese final de turno y el último mensaje. Anotarlo en `history.md`.
-4. **Prueba real de la skill:** pedir al humano que escriba
+1. Commit de los tres documentos y de este informe, y nueva revisión.
+2. **Prueba real de la skill:** pedir al humano que escriba
    `/handoff 30-crear-una-skill-de-handoff-para-retomar-sesiones` (si no aparece, primero
    `/reload-skills`) y anotar el resultado.
-5. `origin/main` (PR #56) también cambia `docs/enforcement.md`: al sincronizar puede haber
-   conflicto en ese archivo.
+3. `origin/main` (PR #56) también cambia `docs/enforcement.md`. No se hizo merge ni rebase.

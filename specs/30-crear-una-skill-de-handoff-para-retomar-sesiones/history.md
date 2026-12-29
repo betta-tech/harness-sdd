@@ -28,6 +28,8 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 - 2026-12-29 — leader: terminó implementer — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_implementer.md
 - 2026-12-29 — leader: V27 (prueba real del hook) — cumple: `handoff_harness-sdd_30-crear-una-skill-de-handoff-para-retomar-sesiones.md` escrito a las 13:15 en la carpeta madre, al final del turno, con la marca del hook, el commit `4ac3e05`, el `reviewer` en curso y el último mensaje literal
 - 2026-12-29 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_reviewer.md
+- 2026-12-29 — implementer (vuelta 2/3): corregidos `docs/architecture.md` y `docs/installation.md`, y añadido `handoff.mjs` en `docs/verification.md`. `./init.sh` con código 0. Sin archivos de enforcement. Detalle en `process_implementer.md`
+- 2026-12-29 — leader: terminó implementer (vuelta 2/3) — specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/process_implementer.md
 
 ### Intervenciones del humano
 
@@ -43,7 +45,7 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 
 ### Próximo paso
 
-Corrección de los dos documentos que pide el `reviewer` (`implementer`, vuelta 2/3) y nueva revisión.
+Revisión de las correcciones (`reviewer`, vuelta 2/3); con `APPROVED`, prueba de `/handoff` por el humano y cierre.
 
 ## Bitácora
 
