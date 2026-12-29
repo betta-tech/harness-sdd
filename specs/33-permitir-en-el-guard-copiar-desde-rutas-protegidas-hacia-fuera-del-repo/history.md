@@ -16,6 +16,7 @@ _—_
 ### Notas
 
 - 2026-12-29 — leader: sync-main: merge de origin/main (648fb49) sin conflictos (auto-merge de guard.mjs, de las tres definiciones de agentes, de docs/enforcement.md y de docs/verification.md); merge-prune sin drafts desfasados; ./init.sh código 0; ronda 1 del reviewer en modo merge
+- 2026-12-29 — leader: sync-main (segundo): merge de origin/main (e69d6e8) sin conflictos; trae solo docs/architecture.md, frontend/docs/architecture.md, backend/docs/architecture.md y carpetas de otras features; merge-prune sin drafts desfasados; ./init.sh código 0; ronda 1 del reviewer en modo merge de este merge
 
 ### Intervenciones del humano
 
@@ -95,6 +96,13 @@ _—_
 
 ### 2026-12-29 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (merge de origin/main)
 - **origin/main:** 648fb49
+- **Archivos en conflicto:** ninguno
+- **Archivos de enforcement promovidos:** ninguno
+- **Drafts desfasados borrados:** ninguno
+- **Informes:** [process_reviewer_merge.md](process_reviewer_merge.md)
+
+### 2026-12-29 — 33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo (merge de origin/main, segundo)
+- **origin/main:** e69d6e8
 - **Archivos en conflicto:** ninguno
 - **Archivos de enforcement promovidos:** ninguno
 - **Drafts desfasados borrados:** ninguno

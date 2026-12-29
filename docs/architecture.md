@@ -73,3 +73,25 @@ pruebas manuales reproducibles. Decisión, motivos y alternativas:
 - No añadir dependencias de terceros a los scripts.
 - No debilitar una capa de enforcement sin documentar la razón en el
   `design.md` de la feature.
+
+## Pendientes para el inicio de la app
+
+Trabajo decidido que espera a que exista código de la app. Cada pendiente se carga como
+user story (`docs/user-stories.md`) con scope `app` al principio del desarrollo de la app.
+Si todavía no está cargado, el `spec_author` de la primera feature `app` se lo recuerda al
+humano en las preguntas abiertas de su informe. La feature que lo desarrolla lo quita de
+aquí (`## Documentación que se corrige` de su `design.md`).
+
+### Comprobar automáticamente que el frontend solo llama al backend y que la API exige token
+
+Hoy las reglas de `frontend/docs/architecture.md`, «Acceso a datos», y
+`backend/docs/architecture.md`, «Seguridad de la API» y «Datos del exterior», solo las
+comprueba el `reviewer`. Criterios de aceptación:
+
+- [ ] Un test falla si una operación que no es una excepción se ejecuta sin un token válido, incluida la renovación con un token vencido
+- [ ] Un test falla si una operación que exige token no declara su acceso (roles concretos o cualquier token válido)
+- [ ] Un test falla si una operación que exige roles concretos se ejecuta con un token que no tiene ninguno de ellos, también con un token sin roles
+- [ ] Un test falla si una operación abierta a cualquier token válido rechaza un token sin roles
+- [ ] Un test falla si la API ejecuta una operación que no llega por HTTPS, también si es una excepción al token
+- [ ] Una comprobación falla si el frontend llama a otro origen para obtener o enviar datos, o al backend sin HTTPS
+- [ ] Una comprobación falla si el backend llama a un servicio externo sin HTTPS
