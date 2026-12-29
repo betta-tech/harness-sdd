@@ -20,6 +20,7 @@ _—_
 ### Intervenciones del humano
 
 - 2026-12-29 — pedido de cambio — agente: leader — el humano pide sincronizar la rama con origin/main (/sync-main), tras cerrar la feature en done (b8089fd)
+- 2026-12-29 — pedido de cambio — agente: leader — el humano ejecuta /sync-main otra vez: origin/main avanzó a e69d6e8 tras el merge 5371374 (648fb49)
 
 ### Próximo paso
 
