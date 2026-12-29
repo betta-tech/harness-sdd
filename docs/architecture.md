@@ -15,6 +15,7 @@
 | Configuración | `harness.json`, `.claude/settings.json` | Rutas protegidas, hooks, permisos, agente principal |
 | Enforcement | `.claude/hooks/guard.mjs`, `.claude/hooks/protocol.mjs`, `scripts/harness_gate.mjs`, `scripts/harness_common.mjs`, `githooks/pre-commit`, `githooks/pre-merge-commit`, `.github/workflows/harness.yml` | Capas 2 y 3 de `docs/enforcement.md` |
 | Draft de enforcement | `scripts/draft_flow.mjs`, `specs/<name>/draft/` | Los archivos de enforcement se proponen en el draft y los activa el humano (`docs/enforcement.md`) |
+| Handoff | `.claude/skills/handoff/SKILL.md`, `.claude/hooks/handoff.mjs` | Resumen del estado de una feature, fuera del repositorio, para retomarla en una sesión nueva: lo redacta el leader con la skill o lo escribe el hook al final de cada turno. No impone ni bloquea nada |
 | Ramas y PR | `scripts/branch_flow.mjs`, `permissions.ask` de `.claude/settings.json` | Nombre de rama, regla de rama del pre-commit y la CI, comprobación antes de crear o cambiar de rama, título y cuerpo del PR |
 | Verificación | `init.sh`, `scripts/init.mjs` | Valida archivos y estructura del harness, instala hooks y corre los tests, la cobertura y la auditoría de cada entrada de `dev_dirs` |
 | Estado | `specs/<name>/`, `progress/` | Una carpeta por feature; historia del harness |

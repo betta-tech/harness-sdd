@@ -43,6 +43,7 @@
 | `CHECKPOINTS.md`             | Criterios objetivos de "estado final correcto"                              | Para auto-evaluarte |
 | `.claude/agents/`            | Definiciones de subagentes (`leader`, `spec_author`, `implementer`, `reviewer`, `merger`) | Si orquestas trabajo |
 | `.claude/commands/`          | Skills del leader: `/import-issue` y `/sync-main` (merge revisado de `origin/main`) | Al importar un issue o sincronizar la rama |
+| `.claude/skills/`            | Skill `/handoff <name>`: resumen del estado, fuera del repo, para retomar en una sesión nueva (la invoca el humano; el leader, solo en el caso de «Handoff automático») | Al pasar el trabajo a otra sesión |
 | `harness.json`               | Rutas protegidas: solo el `implementer` puede modificarlas (las de enforcement, solo por el draft) | Antes de tocar cualquier archivo |
 | `docs/enforcement.md`        | Bloqueo del vibe coding: hook, pre-commit, CI, commits y push               | Si un cambio es bloqueado |
 | `.claude/hooks/`, `scripts/`, `githooks/` | Scripts que imponen el harness                                 | Para implementar features del harness |
@@ -56,6 +57,23 @@
 - **Solo el leader hace commits.** Los commits de una feature van en su rama
   `<id>_<slug>`. Push únicamente si el humano lo pide o lo confirma, y el PR
   solo se crea con la confirmación del humano.
+- **Edita solo con `Edit` o `Write`.** Los archivos del repositorio se crean y modifican
+  con esas herramientas, no con scripts escritos para la ocasión (`node -e`,
+  `python -c`), heredocs hacia un intérprete (`node <<'EOF'`) ni redirecciones de `Bash`
+  (`>`, `>>`): el guard analiza ese texto como comandos y puede bloquearlo
+  (`docs/enforcement.md`, «Limitaciones conocidas»). Excepción: un agente sin `Edit` ni
+  `Write` (el `reviewer`) escribe su informe con `cat > <ruta absoluta> <<'EOF'` en una
+  llamada propia, sin encadenar nada.
+- **Un `git commit` con mensaje multilínea va solo en su llamada.** No le encadenes otra
+  comprobación ni ningún otro comando (`&& ./init.sh`, `; gh pr list`): el guard puede
+  leer el mensaje como comandos y bloquearlo, p. ej. por un correo entre `<` y `>`. Regla
+  temporal, hasta que el guard corrija ese falso positivo (issue #41 del repositorio del
+  harness).
+- **Para escribir o borrar con `Bash`, rutas absolutas.** Al borrar, mover o copiar
+  archivos, o al escribir fuera del repositorio, usa la ruta absoluta (en Windows,
+  `C:/...`), no `cd` seguido de una ruta relativa: el guard la resuelve contra la raíz del
+  repositorio y bloquea aunque el destino esté fuera de él. Regla temporal, hasta que el
+  guard lo corrija (issue #41 del repositorio del harness).
 - **El flujo sigue el diagrama de `docs/protocol.md`.** El leader commitea tras
   cada agente y no se lanza ningún agente con el worktree sucio (lo impone un
   hook). Los agentes se comunican solo por sus informes.

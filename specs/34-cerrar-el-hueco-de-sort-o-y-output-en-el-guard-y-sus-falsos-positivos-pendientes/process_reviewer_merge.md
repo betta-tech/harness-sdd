@@ -2,125 +2,151 @@
 
 **Veredicto:** APPROVED
 
-Merge de `origin/main` (`MERGE_HEAD` = `3727228`, PR #56) sobre `HEAD` = `e0ff143`.
-Base común: `14245ba`. Ronda 1. Sin archivos en conflicto (`git diff --name-only --diff-filter=U`
-vacío). No hay `process_merger.md` ni `process_implementer_merge.md` del merge en curso
-(no existen en `specs/34-…/`).
+Merge de `origin/main` (`MERGE_HEAD` = `741b071`, features 30 y 55) sobre `HEAD` =
+`f87763e`. Base común: `3727228`. Sin archivos en conflicto; no hay
+`process_merger.md` ni `process_implementer_merge.md` del merge en curso (en
+`specs/34-…/` solo están los informes de la feature y el `process_reviewer_merge.md`
+de un merge anterior, que este informe sobrescribe).
 
 ## Conjunto de cambios del merge
 
-Los dos lados son disjuntos: ninguna ruta aparece en ambos.
+Unión de `git diff --name-only HEAD...MERGE_HEAD` y `git diff --name-only MERGE_HEAD...HEAD`.
 
 | Ruta | Lado (propio / fusionado / ambos) |
 |------|-----------------------------------|
-| `specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/design.md` | propio |
-| `specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/feature.json` | propio |
-| `specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/history.md` | propio |
-| `specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_spec_author.md` | propio |
-| `specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/requirements.md` | propio |
-| `specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/tasks.md` | propio |
-| `.claude/agents/implementer.md` | fusionado |
+| `docs/enforcement.md` | ambos |
+| `docs/verification.md` | ambos |
+| `.claude/hooks/guard.mjs` | propio |
+| `docs/protocol.md` | propio |
+| `specs/34-…/design.md` | propio |
+| `specs/34-…/feature.json` | propio |
+| `specs/34-…/history.md` | propio |
+| `specs/34-…/process_implementer.md` | propio |
+| `specs/34-…/process_reviewer.md` | propio |
+| `specs/34-…/process_reviewer_merge.md` | propio |
+| `specs/34-…/process_spec_author.md` | propio |
+| `specs/34-…/requirements.md` | propio |
+| `specs/34-…/tasks.md` | propio |
 | `.claude/agents/leader.md` | fusionado |
 | `.claude/agents/reviewer.md` | fusionado |
-| `.claude/agents/spec_author.md` | fusionado |
-| `.claude/commands/import-issue.md` | fusionado |
-| `.claude/hooks/guard.mjs` | fusionado |
+| `.claude/hooks/handoff.mjs` | fusionado (nuevo) |
+| `.claude/settings.json` | fusionado |
+| `.claude/skills/handoff/SKILL.md` | fusionado (nuevo) |
 | `AGENTS.md` | fusionado |
-| `CHECKPOINTS.md` | fusionado |
-| `backend/docs/architecture.md` | fusionado |
+| `README.md` | fusionado |
 | `docs/architecture.md` | fusionado |
-| `docs/conventions.md` | fusionado |
-| `docs/enforcement.md` | fusionado |
 | `docs/index.md` | fusionado |
-| `docs/specs.md` | fusionado |
-| `docs/user-stories.md` | fusionado |
-| `docs/verification.md` | fusionado |
-| `frontend/docs/architecture.md` | fusionado |
-| `scripts/harness_common.mjs` | fusionado |
-| `scripts/harness_gate.mjs` | fusionado |
+| `docs/installation.md` | fusionado |
 | `scripts/init.mjs` | fusionado |
-| `scripts/issue_import.mjs` | fusionado |
-| `specs/29-separar-features-del-harness-y-de-la-app-con-un-scope/` (9 archivos, nuevos) | fusionado |
-| `specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/` (9 archivos, nuevos) | fusionado |
-| `specs/37-alinear-el-issue-29-con-lo-entregado-por-26-y-corregir-el-ejemplo-de-trazabilidad/` (8 archivos, nuevos) | fusionado |
-| `specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/` (8 archivos, nuevos) | fusionado |
-| `specs/49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues/` (8 archivos, nuevos) | fusionado |
-| `specs/{3,4,5,6,7,9,10,11,12,13,24,25,27,28,202612051440-…,202612051515-…,202612052042-…}-*/feature.json` (17 archivos) | fusionado |
+| `specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/` (9 archivos: `design.md`, `feature.json`, `history.md`, `process_implementer.md`, `process_reviewer.md`, `process_reviewer_merge.md`, `process_spec_author.md`, `requirements.md`, `tasks.md`) | fusionado (nuevos) |
+| `specs/55-documentar-como-editar-y-commitear-sin-chocar-con-el-guard/` (8 archivos: `design.md`, `feature.json`, `history.md`, `process_implementer.md`, `process_reviewer.md`, `process_spec_author.md`, `requirements.md`, `tasks.md`) | fusionado (nuevos) |
 
-Los 17 `feature.json` de features anteriores solo añaden la línea `"scope": "harness",`
-(comprobado con el diff de `HEAD` a `MERGE_HEAD` de cada uno: única línea `+`, ninguna `-`);
-es la migración de la feature 29 (`docs/specs.md`, «Scope de una feature», «Obligatorio»).
+Comprobaciones de que el árbol es la combinación exacta de los dos lados:
+
+- Cada ruta solo del lado fusionado: `git diff --quiet MERGE_HEAD -- <ruta>` sale con 0
+  en las 29 (árbol = `MERGE_HEAD`).
+- Cada ruta solo del lado propio: `git diff --quiet HEAD -- <ruta>` sale con 0 en las
+  11 (árbol = `HEAD`; en particular `.claude/hooks/guard.mjs` y `docs/protocol.md` son
+  los de la feature 34 sin cambios).
 
 ## Resoluciones (conjunto de resolución)
 
-Conjunto de resolución vacío: la intersección de `git diff --cached --name-only --no-renames`
-(solo las 6 rutas de `specs/34-…/`) y `git diff --cached --name-only --no-renames MERGE_HEAD`
-(las mismas 6 rutas) aparece solo para rutas del lado propio, cuyo contenido en el índice es
-idéntico a `HEAD` (`git diff --cached --name-only HEAD -- specs/34-…/` vacío). Las rutas del lado
-fusionado están en el índice idénticas a `MERGE_HEAD` (`git diff --cached --name-only MERGE_HEAD`
-fuera de `specs/34-…/` vacío). No hay cambios del árbol de trabajo sin añadir
-(`git diff --name-only` y archivos sin trackear vacíos). No hubo merger.
+Conjunto de resolución (intersección de `git diff --cached --name-only --no-renames` y
+`git diff --cached --name-only --no-renames MERGE_HEAD`; nada sin añadir en
+`git status`): `docs/enforcement.md` y `docs/verification.md`, fusionados
+automáticamente por git (sin merger, así que no hay decisiones que citen documentos).
+
+Método: `git patch-id --stable` de cada lado frente a la base `3727228` comparado con el
+del árbol frente al otro lado.
 
 | Archivo / región | ¿Solo combina? | ¿Documento citado y respalda? | ¿Contradice requirements? |
 |------------------|----------------|-------------------------------|---------------------------|
-| (ninguno: merge sin conflictos, cada ruta toma su único lado) | Sí | No aplica (sin `process_merger.md`) | No |
+| `docs/enforcement.md`, hunks de la feature 34 (líneas 52-61 «Cómo se detectan `git commit`…», 77-79 y 93 opciones de salida de `sort`/`git`, 110-111 consumidor `git commit -F -`, 123-127 destinos reales, 197-200 asignaciones, 216-220 palabras de PowerShell, 364-377 «Qué escribe cada agente», 1059-1060 y 1101-1127 «Limitaciones conocidas» con #57 y #59) | Sí: patch-id de `base..HEAD` = patch-id de `MERGE_HEAD..árbol` = `1ffca228…` (idénticos) | No aplica (fusión automática, sin decisión del merger) | No |
+| `docs/enforcement.md`, hunk de `main` (líneas 626-663, sección «Hook de handoff `handoff.mjs`», feature 30) | Sí: patch-id de `base..MERGE_HEAD` = patch-id de `HEAD..árbol` = `fd5c864f…` | No aplica | No |
+| `docs/verification.md`, hunks de la feature 34 (título y 9 filas de «Casos obligatorios del guard… y opciones de salida», línea 332 y 356-364; fila de scope con `sort -o`, línea 392; «Cómo ejecutarlo sin armar rutas por partes», pasos 1-2 y párrafo del `reviewer`, líneas 396-429) | Sí: patch-id `d9ecd0ca…` en ambos cálculos | No aplica | No |
+| `docs/verification.md`, hunk de `main` (líneas 567-569, «Tests automáticos del harness»: añade `.claude/hooks/handoff.mjs` a los hooks sin tests) | Sí: patch-id `f0b22630…` en ambos cálculos | No aplica | No |
 
-**Contraste con `requirements.md` (paso 7).** Features con cambios: propio, 34 (`spec_ready`);
-fusionado, 29, 33, 37, 46 y 49 (`done`) y las 17 con solo `scope`.
+Coherencia de las secciones de la feature 34 tras la fusión (lo que pidió el leader):
 
-- 34 frente a lo fusionado: ningún `R<n>` de 34 está implementado aún (spec sin aprobar), y nada
-  de `main` hace imposible ni contradice R1-R40. La regla de scope de 29 admite todo lo que 34
-  planea tocar: con `scope` `harness`, `scopeAllows` da `true` para
-  `specs/34-x/draft/_claude/hooks/guard.mjs.draft`, `docs/enforcement.md`,
-  `docs/verification.md`, `docs/protocol.md` y `backend/docs/x.md`, y `false` para
-  `backend/src/a.js` (script de comprobación fuera del repo, sobre el `scripts/harness_common.mjs`
-  fusionado). `draftPathFor` sigue dando `…/draft/_claude/hooks/guard.mjs.draft` (R35).
-- Los cambios de 33 en `guard.mjs` (`cpDestinations`, `psCopyDestination`, `allowCp`, `degraded`)
-  y la regla de scope de 29 no tocan `sort`, opciones `--output`, asignaciones, subcomandos de
-  control, palabras de PowerShell ni `git commit -F -` (los hallazgos de 34).
-- Las tablas de requisitos reemplazados de 29 y 33 no reemplazan ningún `R<n>` de 34, y 34 no
-  reemplaza ninguno de 29, 33, 37, 46 ni 49. Los reemplazos de 34 sobre la feature 24 (R4, R5,
-  R9, R23) y la 3 (R96) no chocan con los de 33 sobre la 3 (R96, otra parte: los `cp`
-  analizables), porque cada uno acota su parte con «(solo …)».
+- Reglas de `sort`/`--output`: `docs/enforcement.md` líneas 77-79, 93, 123-127 y
+  364-366 intactas; «Opciones de salida de `sort`» en «Limitaciones conocidas»,
+  líneas 1115-1118.
+- «Limitaciones conocidas»: #57 en las líneas 1109 y 1114, #59 en la 1112; el ejemplo
+  de salto de línea tras `>` usa `git tag -F -` (línea 1059) y no presenta
+  `git commit -F - <<'EOF'` como falso positivo que se mantiene (R29).
+- Método del humo: `docs/verification.md` líneas 396-429, con los 6 KB por archivo, el
+  delimitador entrecomillado y el párrafo del `reviewer`.
+- Comprobación del autor de un commit (R33): está en `docs/protocol.md` («Comprobar el
+  autor de un commit», líneas 287-299), que solo cambia en el lado propio; no está en
+  `docs/verification.md` (R33 la pide en `protocol.md`). R34 ejecutado:
+  `git show -s --format=%B 9078fcc | grep -m1 '^Agente: '` imprime `Agente: humano`,
+  código 0.
+- La sección nueva de `main` («Hook de handoff») cae en «Capa 2», antes de «Capa 3 —
+  chequeo en git», sin solaparse con ninguna sección de la feature 34.
 
 ## Archivos de enforcement en conflicto
 
 ninguno
 
+(No hay archivos en conflicto. `.claude/settings.json` cambia solo en el lado
+fusionado y `.claude/hooks/guard.mjs` solo en el propio; aun así `node --check` sale con
+0 para `.claude/hooks/guard.mjs` y `.claude/hooks/handoff.mjs`, y el `settings.json`
+resultante conserva los `PreToolUse` de `guard.mjs` y `protocol.mjs`, `SubagentStart`,
+`SubagentStop`, `PostToolUse`, los dos hooks previos de `Stop` y las 6 entradas de
+`permissions.ask`; solo añade el hook `handoff.mjs` en `Stop` y 6 entradas a
+`permissions.allow`, todas del lado fusionado.)
+
 ## Corrección del implementer (si es un informe del merge en curso)
 
-No aplica: `specs/34-…/process_implementer_merge.md` no existe.
+No aplica: no existe `specs/34-…/process_implementer_merge.md`.
 
 ## Reglas del harness (si el merge afecta al harness)
 
-El merge afecta al harness (`docs/*.md`, `.claude/`, `scripts/`, `CHECKPOINTS.md`, `AGENTS.md`).
-Como los lados son disjuntos y las rutas del harness quedan en el árbol fusionado byte a byte
-como en `MERGE_HEAD` (ya revisado y aprobado en sus features), lo que hay que comprobar es que
-añadir `specs/34-…/` no rompe ninguna regla.
+El merge afecta al harness (`docs/`, `.claude/`, `AGENTS.md`, `README.md`,
+`scripts/init.mjs`). Features con cambios: 34 (propio), 30 y 55 (fusionado), las tres
+`done` y `harness`. Ninguna de las tres reemplaza requisitos de las otras.
 
 | Documento | R<n> o regla | ¿Se cumple? | Evidencia |
 |-----------|--------------|-------------|-----------|
-| `docs/specs.md` | `scope` obligatorio en toda feature (29 R1-R5) | Sí | `specs/34-…/feature.json` tiene `"scope": "harness"`; `./init.sh` código 0 |
-| `docs/specs.md` | Migración de features anteriores con `scope: "harness"` (29 R4, R8) | Sí | Los 17 `feature.json` solo añaden `scope` |
-| `docs/enforcement.md` / `CHECKPOINTS.md` C2, C6 | Regla de scope (29 R16-R26): una feature `harness` no modifica código de `dev_dirs` | Sí | Lado propio solo con `specs/34-…/`; `scopeAllows` sobre las rutas que planea 34 (ver arriba) |
-| `scripts/harness_gate.mjs` | Con merge en curso, el pre-commit va a `checkStagedMerge` antes de la regla de scope | Sí | `scripts/harness_gate.mjs:253` (`if (mergeHead(root)) return checkStagedMerge(...)`), antes de `scopeRuleErrors` (l. 263) |
-| `scripts/harness_gate.mjs` | El commit del merge exige `process_reviewer_merge.md` APPROVED en exactamente una feature y el draft sin pendientes | Sí | Este informe; `draft_flow.mjs check` código 0 |
-| `docs/verification.md` | Anclas que cita 34: punto 3 «Humo del hook», «Casos obligatorios del guard», «Cómo ejecutarlo sin armar rutas por partes», punto 5 «Prueba de guards con agentes reales» (R30, R31, R36, R37) | Sí | `docs/verification.md` l. 304, 332, 385, 414: siguen ahí con la misma numeración |
-| `docs/protocol.md` | «Formato del mensaje» (R33) | Sí | `docs/protocol.md:264` |
-| `docs/enforcement.md` | Viñeta de `git commit -F - <<'EOF'` en «Limitaciones conocidas» (R29 de 34, aún sin aplicar) | Sí | Sigue en `docs/enforcement.md:999`; 34 la corregirá al implementarse |
-| Repositorio | R34 de 34: existe el commit `9078fcc` | Sí | `git cat-file -t 9078fcc` → `commit` |
-| `CHECKPOINTS.md` C2 | Excepción de cambios traídos por el merge de `origin/main` y de los cambios de solo scope de un `feature.json` | Sí | Los cambios ajenos a `specs/34-…/` vienen todos de `MERGE_HEAD` |
+| `specs/34-…/requirements.md` | R1-R24, R41 (comportamiento del guard) | Sí | `.claude/hooks/guard.mjs` del árbol = el de `HEAD` (`git diff --quiet HEAD`, código 0), aprobado en la revisión de la feature; `main` no toca el guard ni `scripts/harness_common.mjs`; las tablas E1-E44 del catálogo no cambian en `main` (su único hunk en `docs/enforcement.md` es el de handoff) |
+| `specs/34-…/requirements.md` | R25-R29 (`docs/enforcement.md`) | Sí | Hunks de la feature idénticos tras la fusión (patch-id `1ffca228…`); líneas citadas en «Resoluciones» |
+| `specs/34-…/requirements.md` | R30-R31 (`docs/verification.md`) | Sí | Hunks idénticos (patch-id `d9ecd0ca…`) |
+| `specs/34-…/requirements.md` | R33-R34 (`docs/protocol.md`) | Sí | `docs/protocol.md` = `HEAD`; R34 imprime `Agente: humano` |
+| `specs/34-…/requirements.md` | R35, R40 (draft y cierre) | Sí | `node scripts/draft_flow.mjs check 34-…` sale con 0; `ls -d specs/*/draft` no encuentra nada; `./init.sh` código 0 |
+| `specs/34-…/requirements.md` | R24, R32, R36-R39 (registros de los informes) | Sí | `process_implementer.md` y `process_reviewer.md` de la feature no cambian en el merge |
+| `specs/30-…/requirements.md` | R14, R35-R41 (hook de handoff) | Sí | `.claude/hooks/handoff.mjs` = `MERGE_HEAD`; `node --check` 0; ningún cambio del lado propio lo toca |
+| `specs/30-…/requirements.md` | R18-R21, R32-R34 (documentación, `settings.json`, `init`) | Sí | `README.md`, `AGENTS.md`, `docs/index.md`, `scripts/init.mjs` y `.claude/settings.json` = `MERGE_HEAD`; sección «Hook de handoff» en `docs/enforcement.md` líneas 626-663; `./init.sh` imprime `[OK] Existe .claude/skills/handoff/SKILL.md` y `[OK] Existe .claude/hooks/handoff.mjs` |
+| `specs/30-…/requirements.md` | R22-R25, R42 (`leader.md`) | Sí | `.claude/agents/leader.md` = `MERGE_HEAD` («Handoff automático») |
+| `specs/55-…/requirements.md` | R1-R4, R7-R8 (`AGENTS.md`, «Reglas duras») | Sí | `AGENTS.md` líneas 60-76 = `MERGE_HEAD`. Coherentes con el guard de la feature 34: R3/R4 siguen siendo prudentes (un commit multilínea encadenado a un comando no inerte, p. ej. `&& ./init.sh`, sigue analizando sus literales, R11/R14 de la 34) y la excepción de R2 (`cat > <ruta absoluta> <<'…'` en llamada propia) es el mismo método que R31 de la 34; este informe se escribió así sin bloqueo |
+| `specs/55-…/requirements.md` | R5 (lectura de `AGENTS.md` en cada agente) | Sí | `.claude/agents/reviewer.md` = `MERGE_HEAD` (paso 1 lee `AGENTS.md`); los demás agentes no cambian en el lado propio |
+| `specs/55-…/requirements.md` | R6 (`README.md`, «Adoptarlo en un proyecto») | Sí | `README.md` = `MERGE_HEAD` |
+| `specs/55-…/requirements.md` | R9 (alcance de la feature 55) | Sí | Se refiere al diff de la feature 55, que el merge trae tal cual |
+| `docs/verification.md` | «Tests automáticos del harness» (hooks sin tests) | Sí | Lista `guard.mjs`, `protocol.mjs` y `handoff.mjs` (líneas 567-569) |
+| `docs/architecture.md` | Tabla de capas (fila «Handoff») | Sí | = `MERGE_HEAD`; la fila «Enforcement» sigue con `guard.mjs` |
+| `docs/installation.md` | Lugares que comprueban la versión de Node | Sí | = `MERGE_HEAD`; añade `handoff.mjs` |
+
+Observación, sin efecto en el veredicto: `AGENTS.md` (feature 55) dice que la regla de
+commits multilínea es temporal «hasta que el guard corrija ese falso positivo (issue
+#41)»; la feature 34 corrige parte de esos falsos positivos (R8-R10, R18-R22) pero no el
+caso de un commit encadenado a un comando no inerte, así que la regla sigue siendo
+correcta. Revisar su texto cuando se cierre #41 queda fuera de este merge.
 
 ## Marcadores de conflicto
 
-`git diff --check` (árbol de trabajo): sin salida, código 0.
-`git diff --cached --check` (índice): sin salida, código 0.
+- `git diff --check` (árbol de trabajo): sin salida, código 0.
+- `git diff --cached --check`: código 2 por una sola línea,
+  `specs/30-crear-una-skill-de-handoff-para-retomar-sesiones/design.md:547: new blank line at EOF.`
+  No es un marcador de conflicto: es un aviso de espacio en blanco del contenido de
+  `main` (el archivo del índice es idéntico a `MERGE_HEAD:` de esa ruta, diff vacío) y
+  `git diff --cached --check MERGE_HEAD` no informa de nada. Ningún marcador `<<<<<<<`,
+  `=======` ni `>>>>>>>`.
 
 ## ./init.sh
 
-Ejecutado por el reviewer sobre el árbol fusionado: código 0, `[OK]    Entorno listo. Puedes
-empezar a trabajar.`, sin líneas `[FAIL]`. Solo los `[WARN]` habituales de `frontend/` y
-`backend/` con comandos `tbd`.
+Ejecutado por el reviewer: código 0. Termina en `[OK] Entorno listo. Puedes empezar a
+trabajar.`, sin `[FAIL]`; solo los 6 `[WARN]` de `frontend/` y `backend/` con comandos
+`tbd` (tests, cobertura y auditoría), igual que antes del merge. Tabla de features: 30,
+34 y 55 en `done`.
 
 ## Draft de la feature
 
@@ -128,28 +154,7 @@ empezar a trabajar.`, sin líneas `[FAIL]`. Solo los `[WARN]` habituales de `fro
 [OK]    draft de 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes: sin cambios pendientes
 ```
 
-Código de salida 0. No existe `specs/34-…/draft/`.
-
-## Observaciones para el leader (no bloquean el merge)
-
-El spec de 34 está en `spec_ready`, pendiente de que el humano lo apruebe, y se redactó sobre el
-guard de `14245ba`. Con lo que entra de `main` hay tres detalles a tener en cuenta antes o durante
-esa aprobación. Ninguno es una contradicción con un `R<n>`:
-
-1. `design.md` §5.2 (l. 315-316) fija el título del sub-bloque como «texto citado, redirección
-   real y opciones de salida», pero `main` (feature 33) ya lo cambió a «texto citado, redirección
-   real y copias» (`docs/verification.md:332`). Si se aplica tal cual, se pierde «copias». Conviene
-   que el título sea «texto citado, redirección real, copias y opciones de salida». R30 solo exige
-   añadir filas, así que no lo contradice.
-2. `docs/verification.md` exige ahora, a toda feature que cambia `.claude/hooks/guard.mjs`, el
-   humo del «Catálogo de copias hacia fuera del repositorio» (l. 357-364) y los casos de «scope de
-   la feature» (l. 366-383). R36 de 34 ya los incluye por remisión («todos los casos
-   obligatorios… de `docs/verification.md`»), pero `design.md` §7/§8 no los mencionan.
-3. El «Estado de partida» de `requirements.md` y `design.md` §1 y la columna «Hoy» de §6 se
-   midieron sobre el guard de `14245ba`. Tras el merge, el «guard anterior» del glosario
-   (`git merge-base origin/main HEAD`) pasa a ser el de `3727228`, que incluye los cambios de `cp`
-   y `Copy-Item` de la feature 33. R23 y R24 siguen teniendo sentido (la comparación diferencial
-   se hará contra el guard fusionado), pero algunas cifras «Hoy» pueden haber cambiado.
+`node scripts/draft_flow.mjs check 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes`: código 0.
 
 ## Cambios requeridos (si aplica)
 

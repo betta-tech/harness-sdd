@@ -70,6 +70,12 @@
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/protocol.mjs\"",
             "description": "Protocolo: el leader no termina el turno con cambios sin commitear en una rama de feature, salvo con un agente del flujo en curso."
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/handoff.mjs\"",
+            "timeout": 30,
+            "description": "Handoff: escribe fuera del repositorio el estado de la feature y el último mensaje del leader, sin usar el modelo."
           }
         ]
       }
@@ -81,7 +87,13 @@
       "Bash(node scripts/init.mjs*)",
       "Bash(node --test*)",
       "PowerShell(node scripts/init.mjs*)",
-      "PowerShell(node --test*)"
+      "PowerShell(node --test*)",
+      "Read(//**/handoff_*_*.md)",
+      "Edit(//**/handoff_*_*.md)",
+      "Bash(node scripts/branch_flow.mjs name *)",
+      "Bash(node scripts/draft_flow.mjs check *)",
+      "Bash(node scripts/draft_flow.mjs command *)",
+      "Bash(node scripts/draft_flow.mjs merge-command *)"
     ],
     "ask": [
       "Bash(git push:*)",

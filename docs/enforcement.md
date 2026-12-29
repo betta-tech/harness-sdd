@@ -623,6 +623,45 @@ el commit que la devuelve a `in_progress`. `process_reviewer_merge.md` no cuenta
   `agent_id` `"sin-id"`; `SubagentStop` la quita aunque su payload tampoco traiga
   `agent_id` (o traiga uno distinto), igual que una pendiente.
 
+### Hook de handoff `handoff.mjs`
+
+`.claude/hooks/handoff.mjs` no impone nada ni es una capa del bloqueo: deja escrito,
+fuera del repositorio, el estado con el que retomar la feature en una sesión nueva
+(`README.md`, «Retomar en una sesión nueva»). Se ejecuta en `Stop`, al final de cada turno
+del leader, sin llamar al modelo; cualquier otro evento sale con 0. Escribe el mismo
+archivo que la skill `/handoff`, `<carpeta madre>/handoff_<repo>_<name>.md`, con la carpeta
+madre del repositorio principal calculada con
+`git rev-parse --path-format=absolute --git-common-dir`. No crea, modifica ni borra nada
+dentro del repositorio ni de sus worktrees: lee git con `--no-optional-locks`.
+
+| Caso | Qué hace |
+|------|----------|
+| Rama de una feature | Escribe el handoff entero, reemplazando el anterior |
+| El handoff que hay lo escribió la skill y cita el commit de `HEAD` | No lo reemplaza, hasta que haya un commit nuevo |
+| La rama no es de una feature | No escribe nada |
+| La carpeta madre no se puede calcular | No escribe nada y sale con 1 |
+| `HARNESS_HANDOFF_AUTO=0` | No escribe nada |
+
+**Contenido.** El encabezado dice que lo escribió el hook, la fecha y la hora, y que, si
+difiere del repositorio, vale el repositorio. Después: la rama y su worktree, la feature
+con su `status` y su última vuelta, el último commit, los cambios sin commitear, los
+subagentes en curso, el «Próximo paso» de la «Sesión actual» de `history.md`, la línea de
+promoción si hay un draft pendiente, los archivos a leer primero y el último mensaje del
+leader (hasta 5000 caracteres; si es más largo, `[…]` y los últimos 5000). Un dato que no
+se puede leer aparece como `sin dato`.
+
+**Códigos de salida.** 0 sin errores; 1 ante cualquier error, con una línea
+`[harness] Handoff: …` en stderr. Nunca sale con 2 ni escribe en stdout: no bloquea el fin
+del turno.
+
+**Limitaciones.**
+
+- El último mensaje del leader puede superar la extensión orientativa de la skill.
+- Si el turno se interrumpe o termina por un error de la API, `Stop` no corre y queda el
+  handoff del turno anterior.
+- Con dos sesiones en la misma feature, queda el de la última que terminó un turno.
+- Queda un archivo por feature en la carpeta madre; el humano los borra cuando quiera.
+
 ### Capa 3 — chequeo en git
 
 `./init.sh` instala los hooks de git con `git config core.hooksPath githooks`.

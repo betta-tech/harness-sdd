@@ -50,6 +50,35 @@ la guía [`docs/user-stories.md`](docs/user-stories.md) (formato, criterios, ord
 carga de varios issues y ejemplo completo). Las reglas exactas están en
 `docs/specs.md`, «Formato de una user story».
 
+## Retomar en una sesión nueva
+
+Cuando una sesión se alarga, conviene seguir en una nueva con un resumen corto del
+estado (handoff).
+
+1. **Genera el handoff.** En la sesión actual, escribe `/handoff <name>`, con el nombre de
+   la feature (su carpeta en `specs/`). La skill escribe `handoff_<repo>_<name>.md` en la
+   carpeta que contiene al repositorio principal, fuera del repositorio; desde cualquier
+   worktree queda en el mismo lugar. Si ya existía, lo reemplaza.
+2. **Retoma.** Abre `claude` en el worktree que indica el handoff y escribe: «Lee
+   `<ruta del handoff>` y retoma desde ahí». La skill te da la frase con la ruta.
+
+El handoff es un resumen: si difiere del repositorio, vale el repositorio
+(`specs/<name>/`). No sustituye ninguna aprobación tuya: el leader te la sigue pidiendo.
+Puedes borrarlo cuando ya no lo necesites.
+
+**Si no lo pediste, también tienes uno.** Al final de cada turno en la rama de una
+feature, un hook escribe ese mismo archivo, sin gastar tokens: el estado del repositorio y
+el último mensaje del leader. Sirve si cerraste la sesión sin avisar o si la caché venció.
+El de `/handoff` lo redacta el leader: es más corto y reúne las decisiones pendientes. El
+hook no lo reemplaza hasta que haya un commit nuevo.
+
+- **Vas a estar ausente:** díselo al leader. Sigue trabajando y redacta el handoff cuando
+  termina el último agente y ya no puede avanzar sin ti. Tu ausencia no autoriza nada.
+- **Límites del hook:** si interrumpes un turno o termina por un error de la API, queda el
+  handoff del turno anterior. Con dos sesiones en la misma feature, queda el de la última
+  que terminó un turno.
+- **Para desactivar el hook,** abre `claude` con `HARNESS_HANDOFF_AUTO=0`.
+
 ## Adoptarlo en un proyecto
 
 1. Copia al proyecto: `AGENTS.md`, `CLAUDE.md`, `CHECKPOINTS.md`, `init.sh`,
@@ -100,8 +129,10 @@ distintas no tocan los mismos archivos de estado.
 ├── .claude/
 │   ├── agents/              # leader, spec_author, implementer, reviewer, merger
 │   ├── commands/            # /import-issue, /sync-main
+│   ├── skills/              # /handoff
 │   ├── hooks/guard.mjs      # Hook PreToolUse (capa 2)
 │   ├── hooks/protocol.mjs   # Hook de protocolo: un agente del flujo a la vez, worktree limpio y límite de vueltas (capa 2)
+│   ├── hooks/handoff.mjs    # Hook de handoff: lo escribe al final de cada turno, sin usar el modelo
 │   └── settings.json        # agent: leader, hooks, permisos
 ├── githooks/                # pre-commit y pre-merge-commit: chequeo en git (capa 3)
 ├── scripts/                 # init, harness_gate, harness_common, issue_import, branch_flow (.mjs)

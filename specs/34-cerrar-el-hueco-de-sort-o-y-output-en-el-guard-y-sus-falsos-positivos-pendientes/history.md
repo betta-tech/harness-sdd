@@ -6,8 +6,8 @@
 
 ## Sesión actual
 
-- **Agente:** leader
-- **Inicio:** 2026-12-29
+- **Agente:** _—_
+- **Inicio:** _—_
 
 ### Plan
 
@@ -15,15 +15,15 @@ _—_
 
 ### Notas
 
-- 2026-12-29 — leader: rama resume 34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes; origin/main 741b071
+_—_
 
 ### Intervenciones del humano
 
-- 2026-12-29 — pedido de cambio — agente: leader — el humano pide sincronizar la rama con origin/main (/sync-main); origin/main 741b071 trae los issues 30 y 55
+_—_
 
 ### Próximo paso
 
-Sincronizar con origin/main según /sync-main.
+_—_
 
 ## Bitácora
 
@@ -130,3 +130,12 @@ Sincronizar con origin/main según /sync-main.
 - **Intervenciones del humano:**
   - 2026-12-29 — decisión — agente: leader — el humano pide hacer el push pendiente del commit de cierre de la sesión
 - **Próximo:** revisión e integración del PR #63 por el humano.
+
+### 2026-12-29 — 34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes (merge de origin/main)
+- **origin/main:** 741b071
+- **Archivos en conflicto:** ninguno
+- **Archivos de enforcement promovidos:** ninguno
+- **Drafts desfasados borrados:** ninguno
+- **Intervenciones del humano:**
+  - 2026-12-29 — pedido de cambio — agente: leader — el humano pide sincronizar la rama con origin/main (/sync-main); origin/main 741b071 trae los issues 30 y 55
+- **Informes:** [process_reviewer_merge.md](process_reviewer_merge.md)
