@@ -15,6 +15,7 @@
 
 ### Notas
 
+- 2026-12-29 — leader: vuelta 1/3 — APPROVED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
 - 2026-12-29 — leader: terminó implementer (vuelta 1/3, serie nueva) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_implementer.md; draft de guard.mjs pendiente de promoción (T24)
 - 2026-12-29 — implementer (vuelta 1/3, spec revisado): T20-T23 hechas. T20: tabla P1-P23 de la vuelta 1 vuelta a poner en `process_implementer.md` (de `469fb84`, sin repetir la medición). T21: `docs/enforcement.md` («Qué escribe cada agente» y supuesto de `cp`/`copy`) y `docs/verification.md` (fila 12 de R14, `cp -LP <dir>/x progress/x.md`). T22: en el `.draft` del guard, la excepción de `cp`/`copy` de `PS_COPY` cuenta todos los posicionales sin `-Destination` (R41). T23: verificado en una raíz de `stage` (154 casos del corpus, 44 del catálogo, 18 de la tabla de verification.md con las 12 de R14, 4 llamadas de R41; comparación con la vuelta 2: solo B88-B90 «0 → 2»; `./init.sh` verde). `check` sale con 1 con solo el guard pendiente. Pendiente: T24 (promoción del humano). Detalle en `process_implementer.md`.
 - 2026-12-28 — leader: terminó spec_author (cambio 1 del reviewer, vuelta 1/3 de la serie nueva) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
