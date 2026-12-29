@@ -1503,11 +1503,12 @@ function psCommandTargets(name, rawArgs, quoted = []) {
   if (PS_REMOVE_LIKE.has(name)) return [...named, ...split(positional)];
   if (PS_MOVE.has(name)) return [...named, ...split(positional)];
   if (PS_COPY.has(name)) {
-    // R41: con `cp` o `copy` y `-Path`/`-LiteralPath`/`-PSPath`/`-LP` por nombre, lo del guard de
-    // partida (fuera de Windows el `cp` nativo copia al último operando).
+    // R41: con `cp` o `copy` y `-Path`/`-LiteralPath`/`-PSPath`/`-LP` por nombre, cuentan los valores
+    // de esos parámetros y, sin `-Destination`, todos los posicionales (fail-closed): fuera de
+    // Windows el `cp` nativo copia al último operando y no sabemos cuál se ejecuta.
     if (sourceNamed && NATIVE_CP_NAMES.has(name)) {
       const hasDestination = args.some((a) => /^-destination\b/i.test(a));
-      return hasDestination ? named : [...named, ...split(positional.slice(1, 2))];
+      return hasDestination ? named : [...named, ...split(positional)];
     }
     // R31: de una copia con destino solo cuenta el destino; `-Path`/`-LiteralPath` es un origen.
     if (destinations.length) return destinations;
