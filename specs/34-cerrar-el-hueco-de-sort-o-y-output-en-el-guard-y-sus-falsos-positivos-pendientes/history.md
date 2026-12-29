@@ -21,6 +21,7 @@ _—_
 
 - 2026-12-27 — decisión — agente: leader — el humano pide desarrollar el issue 34 con scope harness
 - 2026-12-27 — pedido de cambio — agente: leader — el humano pide esperar otro desarrollo y detener al spec_author (no se pudo detener; terminó solo en spec_ready). No se avanza a la aprobación hasta nuevo aviso
+- 2026-12-29 — pedido de cambio — agente: leader — el humano pide sincronizar la rama con origin/main (/sync-main), que ya integra el issue 33 (origin/main 3727228)
 
 ### Próximo paso
 
