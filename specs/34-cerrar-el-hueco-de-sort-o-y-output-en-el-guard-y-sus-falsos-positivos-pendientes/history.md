@@ -19,6 +19,7 @@ Las tasks T1..T12 de specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-s
 - 2026-12-29 — leader: rama resume 34_cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes; origin/main 3727228
 - 2026-12-29 — leader: creado el issue #57 «Modelar más escrituras y ejecuciones de los comandos inertes del guard» (Q1 de esta feature) — https://github.com/Emanuel5325/harness-sdd/issues/57
 - 2026-12-29 — implementer (vuelta 1/3): T1-T11 hechas. Draft del guard (`specs/34-…/draft/_claude/hooks/guard.mjs.draft`) con las cinco correcciones; `docs/enforcement.md`, `docs/verification.md` y `docs/protocol.md` actualizados. Verificado en una raíz de `stage` con la rama de la feature: corpus completo sin fallos (85 de esta feature, 64 de la 24, 131 de la 33, E1-E44, obligatorios y scope), ejemplos L1-L18 como se esperaba, comparación diferencial sin regresiones. Pendiente: promoción del draft por el humano y T12 (cierre). Detalle en `process_implementer.md`.
+- 2026-12-29 — leader: creado el issue #59 «Cubrir envoltorios, subshells y grupos en el guard» (sugerido por el implementer) — https://github.com/Emanuel5325/harness-sdd/issues/59
 - 2026-12-29 — leader: terminó implementer — specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-sus-falsos-positivos-pendientes/process_implementer.md; draft pendiente de promoción (`check` sale con 1)
 
 ### Intervenciones del humano
@@ -29,6 +30,7 @@ Las tasks T1..T12 de specs/34-cerrar-el-hueco-de-sort-o-y-output-en-el-guard-y-s
 - 2026-12-29 — pedido de cambio — agente: leader — el humano pide cambios al spec: que el spec_author reanalice lo que escribió contra lo nuevo de origin/main (issue 33 y demás cambios integrados en el merge 238709e)
 - 2026-12-29 — aprobación — agente: leader — el humano aprueba el spec revisado (R1-R41, T1-T12) con las propuestas por defecto de Q1-Q10 y los requisitos reemplazados (24 R4, R5, R9 y R23; 3 R96)
 - 2026-12-29 — decisión — agente: leader — Q1: no corregir en esta feature las otras escrituras y ejecuciones que el guard no ve; el humano pide crear y subir a GitHub un issue aparte con ellas (`gh issue create`, scope harness)
+- 2026-12-29 — decisión — agente: leader — el humano confirma crear, a partir del «Issues sugeridos» del implementer, un issue aparte (no acumulado al #57) sobre envoltorios, subshells y grupos en el guard
 
 ### Próximo paso
 
