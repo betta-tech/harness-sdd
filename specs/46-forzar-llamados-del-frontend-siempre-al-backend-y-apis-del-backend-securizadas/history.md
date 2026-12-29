@@ -6,12 +6,12 @@
 
 ## Sesión actual
 
-- **Agente:** leader
-- **Inicio:** 2026-12-28
+- **Agente:** implementer
+- **Inicio:** 2026-12-29
 
 ### Plan
 
-Fase de spec (Caso A) y puerta de aprobación humana.
+Plan: las tasks T1..T4 de specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/tasks.md
 
 ### Notas
 
@@ -23,6 +23,7 @@ Fase de spec (Caso A) y puerta de aprobación humana.
 - 2026-12-29 — leader: terminó spec_author — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_spec_author.md
 
 - 2026-12-29 — leader: rama resume `46_forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas` (origin/main 648fb49); inicio de la implementación
+- 2026-12-29 — leader: terminó implementer — specs/46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas/process_implementer.md
 
 ### Intervenciones del humano
 
