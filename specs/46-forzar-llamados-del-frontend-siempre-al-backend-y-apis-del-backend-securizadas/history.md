@@ -72,3 +72,10 @@ _—_
 - **Intervenciones del humano:**
   - 2026-12-29 — decisión — agente: leader — pide el push de los commits de cierre («hace el push»)
 - **Próximo:** el humano revisa y mergea el PR.
+
+### 2026-12-29 — 46-forzar-llamados-del-frontend-siempre-al-backend-y-apis-del-backend-securizadas (issue sobre los bloqueos del guard)
+- **Agente:** leader.
+- **Cambios:** carga de un issue para documentar en el harness cómo evitar dos bloqueos del guard vistos en esta feature.
+- **Intervenciones del humano:**
+  - 2026-12-29 — decisión — agente: leader — confirma crear el issue y pide que, si las dos lecciones deben estar en la documentación del harness y no en la memoria, se carguen ambas en el mismo issue
+- **Próximo:** el humano revisa y mergea el PR.
