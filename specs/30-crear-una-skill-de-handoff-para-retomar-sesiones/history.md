@@ -29,6 +29,7 @@ Importar el issue #30, redactar el spec y parar en `spec_ready` para la aprobaci
 - 2026-12-29 — aclaración — agente: leader — Q6: «Quise decir "vencer en la caché"»
 - 2026-12-29 — pedido de cambio — agente: leader — no aprueba todavía: que el spec_author analice si es muy costoso generar un handoff cada vez que se le devuelve el control al usuario
 - 2026-12-29 — aclaración — agente: leader — sobre Q7: «me gusta»; entiende que hay un handoff sin costo y otro más completo al avisar que se ausenta, y pregunta por qué el hook no cuesta. Todavía sin «aprobado» explícito
+- 2026-12-29 — aclaración — agente: leader — pregunta si el archivo que escribe el hook sirve cuando se corta todo y no queda contexto
 
 ### Próximo paso
 
