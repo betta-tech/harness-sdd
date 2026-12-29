@@ -284,6 +284,20 @@ Closes #<issue>
 El commit que deja la feature en `done` incluye `Closes #<issue>` si la feature
 tiene `issue`.
 
+#### Comprobar el autor de un commit
+
+`Agente:` va en un párrafo propio del cuerpo, no en el bloque final de trailers (el de
+`Co-Authored-By` y `Claude-Session`), así que `%(trailers:key=Agente)` de
+`git log --format` la devuelve vacía. Se lee del cuerpo, desde la raíz:
+
+- Autor de un commit: `git show -s --format=%B <commit> | grep -m1 '^Agente: '`
+  imprime `Agente: <agente>` (sin salida y código 1 si el commit no la tiene).
+- Commits de un autor que tocan una ruta: `git log --grep='^Agente: <agente>$'
+  --format='%h %s' [<rango>] -- <ruta>` imprime un commit por línea.
+
+Ejemplo: `git show -s --format=%B 9078fcc | grep -m1 '^Agente: '` imprime
+`Agente: humano`.
+
 ## Worktree limpio
 
 **Cambios del worktree:** lo que lista

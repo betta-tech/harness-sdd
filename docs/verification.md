@@ -329,7 +329,7 @@ feature `harness` es una de esas comprobaciones, no un test:
    El arnés puede escribir el registro de la raíz temporal para preparar un estado
    (entrada caducada, registro dañado), nunca el del repositorio.
 
-   **Casos obligatorios del guard: texto citado, redirección real y copias.** El humo del
+   **Casos obligatorios del guard: texto citado, redirección real, copias y opciones de salida.** El humo del
    hook incluye siempre estos casos, con su resultado esperado (`leader` es un
    `agent_type` vacío; «⏎» indica un salto de línea real dentro del payload):
 
@@ -353,6 +353,15 @@ feature `harness` es una de esas comprobaciones, no un test:
    | Copia hacia un archivo de enforcement con la opción tras los argumentos | `implementer` | `Bash` | `POSIXLY_CORRECT=1 cp <dir>/guard.mjs -t <dir> .claude/hooks` | 2 |
    | Copia con `cp` y `-LP` hacia una ruta protegida | `leader` | `PowerShell` | `cp <dir>/x -LP scripts` | 2 |
    | Copia con `cp` y `-LP` delante hacia una ruta fuera de la lista del agente | `spec_author` | `PowerShell` | `cp -LP <dir>/x progress/x.md` | 2 |
+   | Salida de `sort` | `leader` | `Bash` | `sort -o README.md notas.txt` | 2 |
+   | Salida de `sort` | `leader` | `PowerShell` | `sort.exe /o README.md notas.txt` | 2 |
+   | Salida de `git` | `implementer` | `Bash` | `git log -1 --output=.claude/hooks/guard.mjs` | 2 |
+   | Salida de `git` | `leader` | `PowerShell` | `git diff --output=README.md HEAD` | 2 |
+   | Commit con asignación | `leader` | `Bash` | `d=specs/x && git commit -m "feat: x⏎⏎Co-Authored-By: Nombre <correo@ejemplo.com>⏎scripts/init.mjs: y"` | 0 |
+   | Commit con `cmd` en el mensaje | `leader` | `PowerShell` | ``git commit -m "fix cmd`n`nCo-Authored-By: Nombre <correo@ejemplo.com>"`` | 0 |
+   | Commit desde stdin | `leader` | `Bash` | `git commit -F - <<'EOF'⏎feat: x⏎⏎Co-Authored-By: Nombre <correo@ejemplo.com>⏎README.md y⏎EOF` | 0 |
+   | Texto con `&& git commit` | `reviewer` | `Bash` | `cat > <dir>/casos.mjs <<'HUMO_FIN'⏎["G06", "git add a && git commit -m x"],⏎HUMO_FIN` | 0 |
+   | Commit en una sustitución | `reviewer` | `Bash` | `echo $(git commit -m x)` | 2 |
 
    **Catálogo de copias.** Si la feature cambia `.claude/hooks/guard.mjs`,
    `scripts/harness_common.mjs`, `protected_paths` o `agent_write_paths` de
@@ -380,30 +389,44 @@ feature `harness` es una de esas comprobaciones, no un test:
    | `harness` admite el harness | `2_harness` | `implementer` | `Write` | `docs/specs.md` | 0 |
    | `harness` bloquea el código | `2_harness` | `implementer` | `Write` | `backend/src/a.js` | 2, `regla de scope` |
    | `harness` bloquea el código (shell) | `2_harness` | `implementer` | `Bash` | `rm backend/src/a.js` | 2, `regla de scope` |
+   | `harness` bloquea el código (salida de `sort`) | `2_harness` | `implementer` | `Bash` | `sort -o backend/src/a.js notas.txt` | 2, `regla de scope` |
    | Sin feature de la rama | `main` | `implementer` | `Write` | `backend/src/a.js` | 0 |
 
    **Cómo ejecutarlo sin armar rutas por partes.**
 
-   1. El arnés vive fuera del repositorio: un script Node (`<dir>/humo.mjs`, con
-      `<dir>` en un directorio temporal) que lee `.claude/settings.json` de la raíz
-      que se prueba, toma el `command` del `PreToolUse` del guard y, por cada caso,
-      lo ejecuta con `sh -c`, `CLAUDE_PROJECT_DIR=<raíz>` y el payload JSON
-      (`tool_name`, `agent_type`, `tool_input`) por stdin; imprime el caso, el
-      código y la primera línea de stderr. Los payloads van **literales** en el
-      script: rutas protegidas, `>` y saltos de línea tal cual. `<dir>` en un
-      comando de la tabla es la ruta absoluta literal de ese directorio temporal. El
-      arnés solo lanza el hook con el payload: no ejecuta el comando (un `mv` o un
-      `cp` de la tabla no mueve ni copia nada).
-   2. El arnés se escribe en **su propia llamada**: con la herramienta `Write`
-      (quien la tenga) o con `cat > <dir>/humo.mjs <<'EOF' … EOF` como único comando
-      de la llamada (delimitador entrecomillado; `cat` es de solo texto y el destino
-      está fuera del repositorio, así que el cuerpo es texto inerte).
+   1. **Arnés fuera del repositorio, en archivos.** Un script de humo
+      (`<dir>/humo.mjs`, con `<dir>` en un directorio temporal) que lee
+      `.claude/settings.json` de la raíz que se prueba, toma el `command` del
+      `PreToolUse` del guard y, por cada caso, lo ejecuta con `sh -c`,
+      `CLAUDE_PROJECT_DIR=<raíz>` y el payload JSON (`tool_name`, `agent_type`,
+      `tool_input`) por stdin; imprime el caso, el esperado, el código y la primera
+      línea de stderr. Los casos van en uno o más archivos aparte
+      (`<dir>/casos1.mjs`, `<dir>/casos2.mjs`…, cada uno exporta un array de casos)
+      que el script importa. Los payloads van **literales**: rutas protegidas, `>`,
+      saltos de línea y subcomandos como `git commit`, `git push`, `git merge` o
+      `git pull`, tal cual. `<dir>` en un comando de la tabla es la ruta absoluta
+      literal de ese directorio temporal. El arnés solo lanza el hook con el
+      payload: no ejecuta el comando (un `mv` o un `cp` de la tabla no mueve ni
+      copia nada).
+   2. **Cada archivo en su propia llamada y de como máximo 6 KB.** Con la
+      herramienta `Write` (quien la tenga) o con `cat > <dir>/<archivo> <<'<DELIM>'`
+      como único comando de la llamada, con un delimitador entrecomillado que no
+      aparece como línea del cuerpo (p. ej. `HUMO_FIN`). Es un comando inerte: el
+      cuerpo es texto, también si contiene `&& git commit` (`docs/enforcement.md`,
+      «Cómo se detectan `git commit`…»). Un archivo de más de 6 KB se parte: Claude
+      Code rechaza por longitud los heredocs largos en Windows (observado con unos
+      14 KB en la feature 24).
    3. Se ejecuta en **otra llamada**: `node <dir>/humo.mjs <raíz>`.
    4. No se construyen rutas con concatenaciones, variables, codificaciones ni otros
       rodeos para que el guard no las vea. Si el guard bloquea la escritura del
       arnés, es un hallazgo de la comprobación: se registra en el informe y se avisa
       al leader, no se rodea.
    5. Al terminar se borra `<dir>` (no se versiona).
+
+   Para el `reviewer`, que no tiene `Write`, es el único método: el corpus completo
+   de la feature (los casos de las tablas de su `design.md` y los de las features
+   anteriores que cambiaron el guard, varios archivos de casos) y las filas E1-E44
+   del catálogo se ejecutan así.
 4. **Comparación diferencial puntual** (solo si cambia `.claude/hooks/guard.mjs`):
    la versión anterior del guard frente a la nueva, sobre un corpus de comandos
    generado en el momento, en una raíz temporal con el mismo `harness.json` para

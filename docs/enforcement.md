@@ -49,6 +49,16 @@ nombre del agente (`agent_type`) y aplica los permisos de esta tabla.
 
 - `git merge` (en cualquier forma, incluidas `--continue` y `--abort`) y
   `git pull` son solo del leader. Ver "Merge de `origin/main`".
+- **Cómo se detectan `git commit`, `git push`, `git merge` y `git pull`.** Se buscan
+  como comando de un segmento: del nivel superior, de cada sustitución (también dentro
+  de comillas dobles y de los cuerpos de heredoc que se analizan) y del texto que
+  ejecutan `bash -c`, `sh -c` o `eval` (en PowerShell, `iex`, `cmd /c`,
+  `powershell -c`, `pwsh -c` y los bloques). En un comando inerte no cuentan los
+  cuerpos de heredoc que son texto inerte ni los literales enmascarados: un agente
+  puede escribir con `cat > <fuera del repo> <<'EOF'` un texto que contiene
+  `&& git commit`. En un comando que no es inerte, que no se puede delimitar o cuyo
+  análisis está degradado se busca además en el comando completo partido en
+  segmentos, sin enmascarar nada (fail-closed).
 - **Modelo y effort.** Cada subagente los declara en su frontmatter
   (`.claude/agents/<a>.md`) y `./init.sh` los exige; el leader no los pasa al
   lanzarlos. El `leader` no los declara porque **hereda los de la sesión**: se
@@ -64,7 +74,9 @@ nombre del agente (`agent_type`) y aplica los permisos de esta tabla.
   solo los intenta si el humano lo pidió o si lo propone y el humano confirma
   (ver "Commits, push y PR").
 - Para `Bash` el hook detecta redirecciones (`>`, `>>`), comandos de escritura
-  (`rm`, `mv`, `cp`, `tee`, `sed -i`, `touch`, …), `git checkout/restore/rm/mv`
+  (`rm`, `mv`, `cp`, `tee`, `sed -i`, `touch`, …), `git checkout/restore/rm/mv`,
+  las opciones de salida de `sort` (`-o`, `--output`) y de `git` (`--output`, `-o` de
+  `git archive` y de `git format-patch`, `--output-directory`)
   y scripts inline (`python -c`, `node -e`) que mencionan rutas protegidas.
   De un `cp` solo cuenta el destino: copiar una ruta protegida fuera del
   repositorio se permite (ver «Destino real de escritura vs. texto citado»).
@@ -78,6 +90,7 @@ nombre del agente (`agent_type`) y aplica los permisos de esta tabla.
   De un `Copy-Item` (`cp`, `copy`, `cpi`) analizable solo cuenta el destino: copiar
   una ruta protegida fuera del repositorio se permite (ver «Copias con `Copy-Item`
   en PowerShell»); `Move-Item` cuenta origen y destino.
+  `sort` y `sort.exe` con `-o`, `--output`, `/o` u `/output` escriben en su valor.
   Los comandos de solo lectura (`Get-Content`, `Select-String`, …) se permiten.
   `git commit` y `git push` siguen la misma tabla que en Bash.
 - Al `implementer`, que puede escribir las rutas protegidas, se le aplica el mismo
@@ -94,7 +107,8 @@ de analizar el comando:
 
 - Cuerpos de heredoc (`<<EOF`, `<<-EOF`, `<<'EOF'`, `<<"EOF"`), también los de
   dentro de una sustitución, cuyo consumidor es un consumidor de solo texto: `cat`,
-  `tee`, `echo`, `printf`, `grep`, `wc`, `head`, `tail`.
+  `tee`, `echo`, `printf`, `grep`, `wc`, `head`, `tail` y `git commit` cuando lee el
+  mensaje de la entrada estándar (`-F -`, `-F-`, `--file=-`, `--file -`).
 - Literales entre comillas simples, o entre comillas dobles sin `$(` ni acento
   grave (p. ej. `echo "a; rm scripts/x"`), **solo si todo el comando es inerte**
   (regla por comando, abajo).
@@ -106,10 +120,11 @@ de analizar el comando:
 
 Siguen leyéndose como destino real: las redirecciones `>`/`>>` fuera de comillas y
 de cuerpos, y los argumentos de `tee`, `mv` (origen y destino), `install`, `rsync`,
-`ln`, `sed -i`, `rm`, `touch`, etc. (también si la ruta va entre comillas:
-`rm "scripts/x"`). Un argumento entre comillas o escapado que empieza por `<` o `>`
-es un argumento, no una redirección: en `rm '<' specs/x/feature.json` se evalúan los
-dos destinos.
+`ln`, `sed -i`, `rm`, `touch`, la ruta de `sort -o|--output` y de `git … --output` (y
+de `git archive -o`, `git format-patch -o|--output-directory`), etc. (también si la
+ruta va entre comillas: `rm "scripts/x"`). Un argumento entre comillas o escapado que
+empieza por `<` o `>` es un argumento, no una redirección: en
+`rm '<' specs/x/feature.json` se evalúan los dos destinos.
 
 **Copias con `cp`.** De un `cp` solo cuenta como destino real el valor de
 `-t`/`--target-directory` o, sin él, el último argumento posicional; los orígenes
@@ -179,8 +194,10 @@ línea y `&` de segundo plano), también los de cada sustitución y sus anidadas
 empieza por un comando que solo emite o lee texto (`echo`, `printf`, `cat`,
 `grep`, `rg`, `wc`, `head`, `tail`, `ls`, `test`, `git` sin `-c`/`--config` ni
 subcomandos que ejecuten texto: `rebase -x`, `submodule`, `filter-branch`,
-`bisect`, `difftool -x`...), no hay segmentos que sean solo asignaciones
-(`X='...'`) ni prefijos `VAR=` con un valor con espacios, con `<>;&|` o con una
+`bisect`, `difftool -x`...), un segmento formado solo por asignaciones es inerte si
+cada valor, sin comillas, no tiene espacios, `<>;&|`, acentos graves ni `$(`
+(`d=specs/x`); con alguno de ellos (`X='rm a'`) el comando no es inerte. Tampoco hay
+prefijos `VAR=` con un valor con espacios, con `<>;&|` o con una
 sustitución (un `GIT_PAGER='cat > x' git log` ejecuta el valor). Si el comando no
 es inerte, el contenido de **todos** los literales (también los valores `VAR=`) se
 analiza como comandos: `echo 'echo x > scripts/a' | bash` se bloquea aunque el
@@ -196,10 +213,11 @@ por un comando de solo lectura o emisión: `Select-String`/`sls`,
 `Get-FileHash`, `git` (con las condiciones de `git` de la regla anterior), `grep`,
 `rg` y `findstr`. No es inerte si un segmento empieza por `$`, `&`, `.` o una
 comilla; si fuera de literales hay llaves, paréntesis o un `&` suelto; o si
-contiene `Invoke-Expression`, `iex`, `powershell`, `pwsh` o `cmd` en cualquier
-parte. En un comando inerte son texto los literales simples (`''` es una comilla
-interna) y los dobles sin `$(` (el acento grave escapa y `""` es una comilla; `\`
-no escapa). Tampoco se enmascara nada si hay una comilla sin cerrar, comillas
+contiene `Invoke-Expression`, `iex`, `powershell`, `pwsh` o `cmd` fuera de los
+literales simples y de los dobles sin `$(` (dentro de ellos, p. ej. en un mensaje de
+commit, no cuentan). En un comando inerte son texto los literales simples (`''` es
+una comilla interna) y los dobles sin `$(` (el acento grave escapa y `""` es una
+comilla; `\` no escapa). Tampoco se enmascara nada si hay una comilla sin cerrar, comillas
 tipográficas, un comentario `<# #>`, `--%`, un comentario `#` con comillas o un
 `$(` dentro de comillas dobles que no sea simple (sin comillas, separadores ni
 paréntesis). El texto que evalúa otro comando (`iex`, `cmd /c`, bloques) se
@@ -343,7 +361,9 @@ si tampoco existe `"*"` su lista es vacía (ninguna escritura dentro del repo).
 - `Bash` y `PowerShell`: se evalúan los destinos reales de escritura:
   redirecciones, `tee`, `rm`, `touch`, `mkdir`, `mv` (origen y destino),
   `cp`/`install`/`rsync`/`ln` (solo el destino), `sed -i`, `truncate`, `dd of=`,
-  `git rm|mv`, `git checkout|restore` con rutas tras `--`, y los cmdlets de
+  `git rm|mv`, `git checkout|restore` con rutas tras `--`, `sort -o|--output` (y
+  `/o|/output` en PowerShell), `git … --output`, `git archive -o`,
+  `git format-patch -o|--output-directory`, y los cmdlets de
   escritura de PowerShell con `-Path|-FilePath|-LiteralPath|-Destination` o el
   primer argumento posicional; de un `Copy-Item` o `cpi` con destino, solo el
   destino (`-Destination` o el posicional que le corresponde), no
@@ -353,7 +373,8 @@ si tampoco existe `"*"` su lista es vacía (ninguna escritura dentro del repo).
   `cp` nativo, que copia al último operando, y el guard no sabe cuál se ejecuta
   (`cp -LP /fuera/x progress/x.md` escribe `progress/x.md`). Las rutas que solo se
   leen (`cat x`, origen de `cp` o de `Copy-Item`, texto de `echo`, `-Value`), las
-  opciones (`-p`, `-r`, `+x`) y los destinos fuera del repo no bloquean.
+  opciones (`-p`, `-r`, `+x`), las opciones que solo se parecen
+  (`--output-indicator-new`) y los destinos fuera del repo no bloquean.
 - La comprobación de rutas protegidas va primero: ninguna entrada de
   `agent_write_paths` concede una ruta protegida a un agente distinto del
   `implementer`, con la única excepción de `@conflicted` para el `merger`
@@ -996,8 +1017,8 @@ está definida.
     el `grep` o usa `cut`, `head` o `sort`;
   - en un texto que se analiza como comando, un salto de línea entre `>` y la
     palabra siguiente no impide leerla como destino (p. ej. un
-    `git commit -F - <<'EOF'` con un correo entre `<>`, porque `git` no es un
-    consumidor de solo texto);
+    `git tag -F - <<'EOF'` con un correo entre `<>`: de `git`, solo
+    `git commit -F -` cuenta como consumidor de solo texto);
   - en `PowerShell`, un `Copy-Item`/`cp`/`copy`/`cpi` que no es analizable, que va en
     texto evaluado o en un bloque `{ }`, o en un comando sin delimitar, cuenta también
     su origen (ver «Copias con `Copy-Item` en PowerShell»): usa nombres de parámetro
@@ -1038,6 +1059,33 @@ está definida.
   `$c = 'Remove-Item scripts/a'; iex $c`, `pwsh -EncodedCommand ...`,
   `Invoke-Expression ('Remove-' + 'Item scripts/a')` y `bash -c 'rm scripts/a'`
   lanzado desde la herramienta PowerShell no se detectan.
+- **Escrituras que el guard no ve.** Comandos de la lista inerte y subcomandos de
+  git que escriben archivos sin que el guard lo tome como destino: `uniq <entrada>
+  <salida>`, `less -o|--log-file`, `file -C`, `git config --file`, `git init`,
+  `git clone`, `git worktree add`, `git bundle create`, `git checkout-index`,
+  `git stash`, `git reset --hard`, `git switch` y `git checkout <rama>` sin rutas
+  tras `--`, los archivos que nombra un parche de `git apply` o `git am`,
+  `--pathspec-from-file` y las variables `GIT_TRACE…=<ruta absoluta>` como prefijo.
+  Tampoco pasan por la lista de escritura ni por la regla de scope. Con un
+  envoltorio delante (`timeout 5 rm x`, `nice sort -o x`, `xargs`) el guard no ve el
+  destino de ningún comando, ni el subcomando de control dentro de `( … )` o
+  `{ …; }`. La capa 3 cubre lo que llegue a un commit. Modelarlo queda para el
+  issue #57.
+- **Programas que ejecutan texto en un comando inerte:** `git grep -O<programa>`
+  (`--open-files-in-pager`) y `rg --pre <programa>`. También en el issue #57.
+- **Opciones de salida de `sort`:** en PowerShell `sort` es el alias de
+  `Sort-Object`; con `-o` o `--output` se trata como el `sort` de GNU (bloquea de
+  más). Una agrupación de opciones cortas con `o` toma lo que sigue como destino
+  aunque la `o` sea el valor de otra opción (`sort -to x`).
+- **Subcomandos de control en un comando no inerte o con el análisis degradado:**
+  se buscan también en el texto completo, así que `node x.mjs "a && git commit"`,
+  `x=$(ls -l) && echo 'a && git commit'` o
+  `Set-Content <ruta> -Value @'…git commit…'@` bloquean a un agente que no es el
+  leader. Escribe el texto en su propia llamada con `cat > <ruta> <<'EOF'` (Bash) o
+  `Write-Output @'…'@ > <ruta>` (PowerShell), y deja en otra llamada las
+  asignaciones con `$(`.
+- **Asignaciones con espacios o `<>;&|`:** un segmento como `d='a b'` sigue haciendo
+  no inerte el comando y sus literales se analizan.
 - El guard no analiza lo que hace un script cuando un agente lo ejecuta con
   `node <script>`. Para los scripts de acción humana lo mitigan el rechazo de
   `--apply` con `CLAUDECODE` definida, las reglas de `implementer.md` y
