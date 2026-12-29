@@ -56,3 +56,10 @@ _—_
   - 2026-12-28 — decisión — agente: leader — el humano pide el push de la rama de la feature
   - 2026-12-28 — aprobación — agente: leader — tras el push, el humano pide crear el PR
 - **Próximo:** revisión y merge del PR por el humano.
+
+### 2026-12-28 — 49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (push del cierre)
+- **Agente:** leader.
+- **Cambios:** push al PR de los commits posteriores a su creación.
+- **Intervenciones del humano:**
+  - 2026-12-28 — decisión — agente: leader — el humano pide el push de los commits posteriores al PR
+- **Próximo:** revisión y merge del PR por el humano.
