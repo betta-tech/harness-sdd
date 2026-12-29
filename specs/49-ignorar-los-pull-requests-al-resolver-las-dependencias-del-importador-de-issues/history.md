@@ -6,12 +6,12 @@
 
 ## Sesión actual
 
-- **Agente:** leader
-- **Inicio:** 2026-12-28
+- **Agente:** _—_
+- **Inicio:** _—_
 
 ### Plan
 
-Push y PR de la feature cerrada.
+_—_
 
 ### Notas
 
@@ -19,8 +19,7 @@ _—_
 
 ### Intervenciones del humano
 
-- 2026-12-28 — decisión — agente: leader — el humano pide el push de la rama de la feature
-- 2026-12-28 — aprobación — agente: leader — tras el push, el humano pide crear el PR
+_—_
 
 ### Próximo paso
 
@@ -49,3 +48,11 @@ _—_
   - 2026-12-28 — aprobación — agente: leader — spec aprobado, incluidos los requisitos reemplazados de la feature 25 y las propuestas por defecto de Q1-Q3
   - 2026-12-28 — aclaración — agente: leader — ante el pedido de promover el draft, el humano responde «Revísalo.»; la promoción está aplicada (`draft_flow.mjs check` con código 0) y `./init.sh` termina con 0
 - **Próximo:** el leader commitea el cierre y propone push y PR al humano.
+
+### 2026-12-28 — 49-ignorar-los-pull-requests-al-resolver-las-dependencias-del-importador-de-issues (push y PR)
+- **Agente:** leader.
+- **Cambios:** push de la rama a `origin` y PR https://github.com/Emanuel5325/harness-sdd/pull/53 contra `main`.
+- **Intervenciones del humano:**
+  - 2026-12-28 — decisión — agente: leader — el humano pide el push de la rama de la feature
+  - 2026-12-28 — aprobación — agente: leader — tras el push, el humano pide crear el PR
+- **Próximo:** revisión y merge del PR por el humano.
