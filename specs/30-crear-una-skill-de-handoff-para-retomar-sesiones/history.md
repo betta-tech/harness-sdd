@@ -46,6 +46,7 @@ Plan: las tasks T1..T11 de specs/30-crear-una-skill-de-handoff-para-retomar-sesi
 - 2026-12-29 — decisión — agente: leader — informa que ejecutó la promoción del draft («Ya está promovido»)
 - 2026-12-29 — aclaración — agente: leader — probó `/handoff`: no pidió permisos. El resumen es para que el leader retome, no para el humano; pregunta si le serviría en una sesión limpia
 - 2026-12-29 — decisión — agente: leader — «Vamos a probar el cierre desde una sesión nueva»
+- 2026-12-29 — decisión — agente: leader — en la sesión nueva pide leer el handoff y retomar desde ahí
 
 ### Próximo paso
 
