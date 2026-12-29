@@ -345,13 +345,15 @@ si tampoco existe `"*"` su lista es vacía (ninguna escritura dentro del repo).
   `cp`/`install`/`rsync`/`ln` (solo el destino), `sed -i`, `truncate`, `dd of=`,
   `git rm|mv`, `git checkout|restore` con rutas tras `--`, y los cmdlets de
   escritura de PowerShell con `-Path|-FilePath|-LiteralPath|-Destination` o el
-  primer argumento posicional; de un `Copy-Item`/`cp`/`copy`/`cpi` con destino,
-  solo el destino (`-Destination` o el posicional que le corresponde), no
-  `-Path`/`-LiteralPath`, salvo en un `cp` o `copy` con `-Path`, `-LiteralPath`,
-  `-PSPath` o `-LP`, que cuenta también esos valores (fuera de Windows `cp` es el
-  `cp` nativo). Las rutas que solo se leen (`cat x`, origen de
-  `cp` o de `Copy-Item`, texto de `echo`, `-Value`), las opciones (`-p`, `-r`,
-  `+x`) y los destinos fuera del repo no bloquean.
+  primer argumento posicional; de un `Copy-Item` o `cpi` con destino, solo el
+  destino (`-Destination` o el posicional que le corresponde), no
+  `-Path`/`-LiteralPath`. De un `cp` o `copy` sin `-Path`, `-LiteralPath`, `-PSPath`
+  ni `-LP`, lo mismo. De un `cp` o `copy` con alguno de ellos cuentan sus valores y,
+  sin `-Destination`, todos los argumentos posicionales: fuera de Windows `cp` es el
+  `cp` nativo, que copia al último operando, y el guard no sabe cuál se ejecuta
+  (`cp -LP /fuera/x progress/x.md` escribe `progress/x.md`). Las rutas que solo se
+  leen (`cat x`, origen de `cp` o de `Copy-Item`, texto de `echo`, `-Value`), las
+  opciones (`-p`, `-r`, `+x`) y los destinos fuera del repo no bloquean.
 - La comprobación de rutas protegidas va primero: ninguna entrada de
   `agent_write_paths` concede una ruta protegida a un agente distinto del
   `implementer`, con la única excepción de `@conflicted` para el `merger`
@@ -985,7 +987,8 @@ está definida.
   nativo, que lee cada parámetro como opciones cortas: `-LP` es `-L -P` y
   `-PSPath` es `-P -S Path`, y con ellas copia al último operando. Por eso, con
   esos dos nombres, `-Path`, `-LiteralPath`, `-PSPath` y `-LP` hacen la copia no
-  analizable y cuentan en la lista de escritura. Con las demás formas admitidas,
+  analizable y, en la lista de escritura, cuentan sus valores y, sin
+  `-Destination`, todos los argumentos posicionales. Con las demás formas admitidas,
   el `cp` nativo (GNU) rechaza el parámetro sin copiar nada o, con solo argumentos
   posicionales, copia al último, que es el destino que toma el guard. Con un `cp`
   que no sea GNU ni BSD no está verificado.

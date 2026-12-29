@@ -7,14 +7,16 @@
 ## Sesión actual
 
 - **Agente:** implementer
-- **Inicio:** 2026-12-28 (vuelta 1/3 de la serie nueva; la serie anterior empezó el 2026-12-27)
+- **Inicio:** 2026-12-29 (vuelta 1/3 de la serie nueva, spec revisado con las tasks T20-T24; la serie anterior empezó el 2026-12-27)
 
 ### Plan
 
-- Plan: las tasks T1..T19 de specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/tasks.md. T1-T6, T9 y T10 ya estaban hechas; esta vuelta hace T11, T12, T17, T18, T13, T14, T19 y T15 (en ese orden). T16 es del humano y del leader; T7 y T8, del reviewer y del cierre.
+- Plan: las tasks T1..T24 de specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/tasks.md. T1-T15 y T17-T19 ya estaban hechas; esta vuelta hace T20, T21, T22 y T23 (en ese orden). T16 y T24 son del humano y del leader (promoción); T7 y T8, del reviewer y del cierre.
 
 ### Notas
 
+- 2026-12-29 — leader: terminó implementer (vuelta 1/3, serie nueva) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_implementer.md; draft de guard.mjs pendiente de promoción (T24)
+- 2026-12-29 — implementer (vuelta 1/3, spec revisado): T20-T23 hechas. T20: tabla P1-P23 de la vuelta 1 vuelta a poner en `process_implementer.md` (de `469fb84`, sin repetir la medición). T21: `docs/enforcement.md` («Qué escribe cada agente» y supuesto de `cp`/`copy`) y `docs/verification.md` (fila 12 de R14, `cp -LP <dir>/x progress/x.md`). T22: en el `.draft` del guard, la excepción de `cp`/`copy` de `PS_COPY` cuenta todos los posicionales sin `-Destination` (R41). T23: verificado en una raíz de `stage` (154 casos del corpus, 44 del catálogo, 18 de la tabla de verification.md con las 12 de R14, 4 llamadas de R41; comparación con la vuelta 2: solo B88-B90 «0 → 2»; `./init.sh` verde). `check` sale con 1 con solo el guard pendiente. Pendiente: T24 (promoción del humano). Detalle en `process_implementer.md`.
 - 2026-12-28 — leader: terminó spec_author (cambio 1 del reviewer, vuelta 1/3 de la serie nueva) — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_spec_author.md
 - 2026-12-28 — leader: prueba con el merger (cambio 2 del reviewer, vuelta 1/3): `Write` de `specs/33-…/process_merger.md` (dentro de su ámbito) → permitido; fuente: respuesta del merger. El leader no puede borrar el archivo de prueba (no está en su lista de escritura): se lo pido al humano.
 - 2026-12-28 — leader: vuelta 1/3 — CHANGES_REQUESTED — specs/33-permitir-en-el-guard-copiar-desde-rutas-protegidas-hacia-fuera-del-repo/process_reviewer.md
