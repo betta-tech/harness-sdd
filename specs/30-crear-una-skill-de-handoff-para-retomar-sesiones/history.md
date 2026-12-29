@@ -22,6 +22,7 @@ Push de la rama y, si el humano lo confirma, PR.
 - 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push de la rama, sin pedir sincronizar antes con `main`
 - 2026-12-29 — decisión — agente: leader — ejecuta `/sync-main`: sincronizar la rama con `origin/main`
 - 2026-12-29 — decisión — agente: leader — «hace el push»: autoriza el push del merge; todavía sin confirmar el PR
+- 2026-12-29 — aprobación — agente: leader — «crea el pr»: confirma la creación del PR hacia `main`
 
 ### Próximo paso
 
